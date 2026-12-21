@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type ComponentProps } from 'react'
 import { useMotionValueEvent, useReducedMotion } from 'motion/react'
-import { ACESFilmicToneMapping, AmbientLight, DirectionalLight, PerspectiveCamera, PMREMGenerator, Scene, SRGBColorSpace, TextureLoader, WebGLRenderer, type Texture } from 'three'
+import { ACESFilmicToneMapping, AmbientLight, DirectionalLight, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Texture } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { loadPhone } from './model'
 import { foldChoreography } from './fold-choreography'
@@ -8,13 +8,13 @@ import { useFoldablePhone } from './FoldablePhone'
 
 type PhoneModel = Awaited<ReturnType<typeof loadPhone>>
 type Surface = { model: PhoneModel; renderer: WebGLRenderer; draw: () => void }
-export type PhoneDeviceProps = ComponentProps<'div'> & { modelSrc: string; screenSrc: string; coverSrc?: string; rotation?: number; exposure?: number; blur?: number; parallax?: number; screenOverlaySrc?: string; coverOverlaySrc?: string; revealSrc?: string; onReady?: () => void }
+export type PhoneDeviceProps = ComponentProps<'div'> & { modelSrc: string; screenSrc: string; coverSrc?: string; rotation?: number; exposure?: number; blur?: number; parallax?: number; screenOverlaySrc?: string; coverOverlaySrc?: string; revealSrc?: string; onReady?: () => void; onScreenIconTap?: (x: number, y: number, isCover: boolean) => boolean; isScreenIconAt?: (x: number, y: number, isCover: boolean) => boolean }
 
 export function PhoneDevice(props: PhoneDeviceProps) {
   return <PhoneDeviceSurface key={props.modelSrc} {...props} />
 }
 
-function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, screenOverlaySrc, coverOverlaySrc, revealSrc, onReady, rotation = -6, exposure = 1.2, blur = 28, parallax = 1, className = '', ...props }: PhoneDeviceProps) {
+function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, screenOverlaySrc, coverOverlaySrc, revealSrc, onReady, onScreenIconTap, isScreenIconAt, rotation = -6, exposure = 1.2, blur = 28, parallax = 1, className = '', ...props }: PhoneDeviceProps) {
   const { progress, orientation, setValue, toggle } = useFoldablePhone()
   // Portrait rotation paused for now
   // const { setOrientation, goOrientation } = useFoldablePhone()
@@ -191,7 +191,27 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, screenO
       }}
       onPointerMove={event => {
         const start = drag.current
-        if (!start) return
+        if (!start) {
+          const current = surface.current
+          const target = canvas.current
+          let overIcon = false
+          if (current && target && isScreenIconAt) {
+            const rect = target.getBoundingClientRect()
+            const pointer = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
+            const raycaster = new Raycaster()
+            raycaster.setFromCamera(pointer, current.camera)
+            const hit = raycaster.intersectObject(current.model.body, true).find(item => {
+              const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
+              return materials.includes(current.model.cover) || materials.includes(current.model.screen)
+            })
+            if (hit?.uv) {
+              const materials = Array.isArray(hit.object.material) ? hit.object.material : [hit.object.material]
+              overIcon = isScreenIconAt(hit.uv.x, 1 - hit.uv.y, materials.includes(current.model.cover))
+            }
+          }
+          event.currentTarget.style.cursor = overIcon ? 'pointer' : 'grab'
+          return
+        }
         const dx = start.x - event.clientX
         const dy = event.clientY - start.y
         if (!start.axis) {
@@ -226,7 +246,28 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, screenO
         drag.current = undefined
         suppressClick.current = true
       }}
-      onClick={event => { if (!suppressClick.current) toggle(event.detail === 0); suppressClick.current = false }}
+      onPointerLeave={event => { if (!drag.current) event.currentTarget.style.cursor = 'grab' }}
+      onClick={event => {
+        if (suppressClick.current) { suppressClick.current = false; return }
+        const current = surface.current
+        const target = canvas.current
+        let iconHandled = false
+        if (current && target && onScreenIconTap && event.detail !== 0) {
+          const rect = target.getBoundingClientRect()
+          const pointer = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
+          const raycaster = new Raycaster()
+          raycaster.setFromCamera(pointer, current.camera)
+          const hit = raycaster.intersectObject(current.model.body, true).find(item => {
+            const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
+            return materials.includes(current.model.cover) || materials.includes(current.model.screen)
+          })
+          if (hit?.uv) {
+            const materials = Array.isArray(hit.object.material) ? hit.object.material : [hit.object.material]
+            iconHandled = onScreenIconTap(hit.uv.x, 1 - hit.uv.y, materials.includes(current.model.cover))
+          }
+        }
+        if (!iconHandled) toggle(event.detail === 0)
+      }}
     />
     {status && <p className="duo-status" role="status">{status}</p>}
   </div>

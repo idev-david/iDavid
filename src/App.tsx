@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useMotionValueEvent, useTransform } from 'motion/react'
 import { HelloLoader } from './HelloLoader'
-import { loadDuoIllustrations, renderCoverSpread, renderOpenSpread } from './duo-screens'
+import { getCoverIconAt, loadDuoIllustrations, renderCoverSpread, renderOpenSpread } from './duo-screens'
 import { FoldablePhone, PhoneBackground, useFoldablePhone } from './iphone-duo/FoldablePhone'
 import { SelectedWorkCarousel, type CarouselProject } from './SelectedWorkCarousel'
 
@@ -163,6 +163,10 @@ function getAudioContextConstructor(): typeof AudioContext | undefined {
 export default function App() {
   const [dark, setDark] = useState(false)
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null)
+  const [phoneOverlay, setPhoneOverlay] = useState<'time' | 'search' | 'wifi' | null>(null)
+  const [phoneTime, setPhoneTime] = useState(() => new Date())
+  const [searchQuery, setSearchQuery] = useState('')
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const [deviceReady, setDeviceReady] = useState(false)
   const [helloComplete, setHelloComplete] = useState(false)
   const [loaderLeaving, setLoaderLeaving] = useState(false)
@@ -410,7 +414,7 @@ export default function App() {
     const timestamp = minuteKey * 60000
     const [deskImg, loungeImg] = assets ?? [null, null]
     setScreen(renderOpenSpread(timestamp, deskImg, loungeImg, dark))
-    setCover(renderCoverSpread(timestamp, loungeImg, dark))
+    setCover(renderCoverSpread(timestamp, dark))
   }, [minuteKey, assets, dark])
 
   useEffect(() => {
@@ -420,8 +424,83 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [helloComplete])
 
+  useEffect(() => {
+    if (!phoneOverlay) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPhoneOverlay(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [phoneOverlay])
+
+  useEffect(() => {
+    if (phoneOverlay !== 'time') return
+    const update = () => setPhoneTime(new Date())
+    update()
+    const timer = window.setInterval(update, 1000)
+    return () => window.clearInterval(timer)
+  }, [phoneOverlay])
+
+  useEffect(() => {
+    if (phoneOverlay !== 'search') return
+    const timer = window.setTimeout(() => searchInputRef.current?.focus(), 40)
+    return () => window.clearTimeout(timer)
+  }, [phoneOverlay])
+
   const handleHelloComplete = useCallback(() => setHelloComplete(true), [])
   const visibleProjects = selectedSkill ? projects.filter(project => project.stack.includes(selectedSkill)) : projects
+  const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
+  const searchResults = normalizedQuery ? [
+    ...projects.filter(project => `${project.title} ${project.subtitle} ${project.description} ${project.type} ${project.stack.join(' ')}`.toLocaleLowerCase().includes(normalizedQuery)).map(project => ({
+      title: project.title,
+      detail: `${project.type} · ${project.stack.slice(0, 3).join(', ')}`,
+      target: project.id,
+      kind: 'Project',
+    })),
+    ...skills.filter(skill => skill.toLocaleLowerCase().includes(normalizedQuery)).map(skill => ({
+      title: skill,
+      detail: `${projects.filter(project => project.stack.includes(skill)).length} associated projects`,
+      target: 'skills',
+      kind: 'Skill',
+    })),
+    ...[
+      { title: 'Work', detail: 'Selected projects and experience', target: 'work', kind: 'Section' },
+      { title: 'Expertise', detail: 'Languages and technologies', target: 'skills', kind: 'Section' },
+      { title: 'Contact', detail: 'Start a conversation', target: 'contact', kind: 'Section' },
+      { title: 'Just David', detail: 'Independent software engineer', target: 'contact', kind: 'Profile' },
+      { title: 'Email', detail: 'hello@idavid.dev', target: 'mailto:hello@idavid.dev', kind: 'Link' },
+      { title: 'LinkedIn', detail: 'Professional profile', target: 'https://www.linkedin.com/in/idevdavid', kind: 'Link' },
+      { title: 'GitHub', detail: 'Code and repositories', target: 'https://github.com/ozoneeT', kind: 'Link' },
+      { title: 'WhatsApp', detail: 'Message David', target: 'https://web.whatsapp.com/', kind: 'Link' },
+      { title: 'Spotify', detail: 'Spotify profile', target: 'https://open.spotify.com/', kind: 'Link' },
+      { title: 'X', detail: 'Social profile', target: 'https://x.com/', kind: 'Link' },
+    ].filter(item => `${item.title} ${item.detail}`.toLocaleLowerCase().includes(normalizedQuery)),
+  ].slice(0, 12) : []
+
+  const openSearchResult = (target: string, kind: string, title: string) => {
+    setPhoneOverlay(null)
+    if (kind === 'Link') {
+      if (target.startsWith('mailto:')) window.location.href = target
+      else window.open(target, '_blank', 'noopener,noreferrer')
+      return
+    }
+    if (kind === 'Skill') setSelectedSkill(title)
+    else if (target === 'work') setSelectedSkill(null)
+    window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: target === 'skills' ? 'start' : 'center' }), 80)
+  }
+
+  const dateParts = (timeZone?: string) => {
+    const options = (extra: Intl.DateTimeFormatOptions = {}) => new Intl.DateTimeFormat(undefined, { ...(timeZone ? { timeZone } : {}), ...extra })
+    return {
+      date: options({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(phoneTime),
+      time: options({ hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(phoneTime),
+      zone: options({ timeZoneName: 'long' }).formatToParts(phoneTime).find(part => part.type === 'timeZoneName')?.value ?? 'Local time zone',
+      offset: options({ timeZoneName: 'longOffset' }).formatToParts(phoneTime).find(part => part.type === 'timeZoneName')?.value ?? '',
+      id: timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }
+  }
+  const visitorDate = dateParts()
+  const davidDate = dateParts('Africa/Lagos')
   return <main className={`portfolio ${dark ? 'portfolio-dark' : ''}`}>
     <header className="site-header">
       <a className="wordmark" href="#top" aria-label="iDavid home"><img src="/id-logo.svg" alt="" /><span>iDavid</span></a>
@@ -435,7 +514,52 @@ export default function App() {
           <AutoOpen active={deviceReady && !loaderVisible} />
           <PhoneBackground data-background="Studio" />
           <Suspense fallback={<div className="duo-device" aria-hidden="true" />}>
-            {screen && cover && <PhoneDevice modelSrc="/models/iphone-duo.glb" screenSrc={screen} coverSrc={cover} rotation={0} exposure={1.12} blur={44} parallax={1} onReady={() => setDeviceReady(true)} />}
+            {screen && cover && <PhoneDevice modelSrc="/models/iphone-duo.glb" screenSrc={screen} coverSrc={cover} rotation={0} exposure={1.12} blur={44} parallax={1} onReady={() => setDeviceReady(true)} isScreenIconAt={(u, v, isCover) => isCover && getCoverIconAt(u * 1024, v * 1488) !== null} onScreenIconTap={(u, v, isCover) => {
+              if (!isCover) return false
+              const icon = getCoverIconAt(u * 1024, v * 1488)
+              if (!icon) return false
+              if (icon === 'visitor-time' || icon === 'david-time' || icon === 'status-time') {
+                setPhoneTime(new Date())
+                setPhoneOverlay('time')
+                return true
+              }
+              if (icon === 'search') {
+                setSearchQuery('')
+                setPhoneOverlay('search')
+                return true
+              }
+              if (icon === 'wifi') {
+                setPhoneOverlay('wifi')
+                return true
+              }
+              if (icon === 'pages-home' || icon === 'pages-work') {
+                const target = icon === 'pages-home' ? 'top' : 'work'
+                document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                return true
+              }
+              const projectId = icon === 'sydhustle' ? 'sydhustle' : icon === 'homerun' ? 'homerun' : null
+              if (projectId) {
+                document.getElementById(projectId)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                return true
+              }
+              if (icon === 'notes') {
+                document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                return true
+              }
+              const destinations: Partial<Record<typeof icon, string>> = {
+                whatsapp: 'https://web.whatsapp.com/',
+                linkedin: 'https://www.linkedin.com/in/idevdavid',
+                github: 'https://github.com/ozoneeT',
+                x: 'https://x.com/',
+                mail: 'mailto:hello@idavid.dev',
+                spotify: 'https://open.spotify.com/',
+              }
+              const destination = destinations[icon]
+              if (!destination) return false
+              if (destination.startsWith('mailto:')) window.location.href = destination
+              else window.open(destination, '_blank', 'noopener,noreferrer')
+              return true
+            }} />}
           </Suspense>
           <FoldModeSwitch />
         </FoldablePhone>
@@ -466,6 +590,39 @@ export default function App() {
 
     <button className="theme-toggle" type="button" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><span />{dark ? 'Light' : 'Dark'}</button>
     <button className="sound-toggle" type="button" onClick={enablePhoneSounds} aria-pressed={soundEnabled && !soundBlocked} aria-label={soundEnabled && !soundBlocked ? 'Turn phone sounds off' : 'Enable phone sounds'}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" /><path className={soundEnabled && !soundBlocked ? 'sound-wave is-on' : 'sound-wave'} d="M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" /></svg>{!soundEnabled ? 'Sound off' : soundBlocked ? 'Tap sound' : 'Sound on'}</button>
+    {phoneOverlay && <div className="phone-overlay-backdrop" onClick={() => setPhoneOverlay(null)}>
+      <section className="phone-overlay" role="dialog" aria-modal="true" aria-labelledby="phone-overlay-title" onClick={event => event.stopPropagation()}>
+        <button className="phone-overlay-close" type="button" onClick={() => setPhoneOverlay(null)} aria-label="Close">×</button>
+        {phoneOverlay === 'time' && <>
+          <p className="phone-overlay-kicker">World clock · Live details</p>
+          <h2 id="phone-overlay-title">Time, fully explained.</h2>
+          <p className="phone-overlay-intro">Both clocks update live. Yours follows this browser’s time zone; Mine stays on David’s West Africa Time.</p>
+          <div className="time-detail-grid">
+            {[{ label: 'Yours · visitor local time', data: visitorDate }, { label: 'Mine · David’s time', data: davidDate }].map(({ label, data }) => <article className="time-detail-card" key={label}>
+              <span>{label}</span><strong>{data.time}</strong><b>{data.date}</b>
+              <dl><div><dt>Time zone</dt><dd>{data.zone}</dd></div><div><dt>Zone ID</dt><dd>{data.id}</dd></div><div><dt>UTC offset</dt><dd>{data.offset || 'UTC offset unavailable'}</dd></div></dl>
+            </article>)}
+          </div>
+          <p className="phone-overlay-footnote">Current date and time are read from your device clock. Daylight saving time is applied automatically where relevant.</p>
+        </>}
+        {phoneOverlay === 'search' && <>
+          <p className="phone-overlay-kicker">iDavid · Portfolio search</p>
+          <h2 id="phone-overlay-title">Find something.</h2>
+          <label className="portfolio-search-box"><span aria-hidden="true">⌕</span><input ref={searchInputRef} value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search projects, skills, and sections" aria-label="Search the portfolio" /><kbd>ESC</kbd></label>
+          <div className="portfolio-search-results" aria-live="polite">
+            {!normalizedQuery && <p className="search-empty">Search across projects, tools, experience, and portfolio sections.</p>}
+            {normalizedQuery && searchResults.length === 0 && <p className="search-empty">No matches for “{searchQuery.trim()}”. Try a project, skill, or section name.</p>}
+            {searchResults.map((result, index) => <button type="button" className="portfolio-search-result" key={`${result.kind}-${result.title}-${index}`} onClick={() => openSearchResult(result.target, result.kind, result.title)}><span className="search-result-kind">{result.kind}</span><span className="search-result-copy"><strong>{result.title}</strong><small>{result.detail}</small></span><span aria-hidden="true">↗</span></button>)}
+          </div>
+        </>}
+        {phoneOverlay === 'wifi' && <>
+          <p className="phone-overlay-kicker">Device status</p>
+          <h2 id="phone-overlay-title">You’re connected.</h2>
+          <p className="phone-overlay-intro">The Wi-Fi and page indicators are part of the iPhone Duo preview. The portfolio itself is ready to explore.</p>
+          <div className="status-detail"><span className="status-detail-dot" />Portfolio preview online<span>Interactive device · 2 screens</span></div>
+        </>}
+      </section>
+    </div>}
     {loaderVisible && <HelloLoader leaving={loaderLeaving} onCycle={handleHelloComplete} />}
   </main>
 }
