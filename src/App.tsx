@@ -4,6 +4,8 @@ import { HelloLoader } from './HelloLoader'
 import { getCoverIconAt, loadDuoIllustrations, renderCoverSpread, renderOpenSpread } from './duo-screens'
 import { FoldablePhone, PhoneBackground, useFoldablePhone } from './iphone-duo/FoldablePhone'
 import { SelectedWorkCarousel, type CarouselProject } from './SelectedWorkCarousel'
+import { ScrollCue } from './ScrollCue'
+import { createStoryLiveScreen } from './story-canvas'
 
 const PhoneDevice = lazy(() => import('./iphone-duo/PhoneDevice').then(module => ({ default: module.PhoneDevice })))
 
@@ -27,110 +29,116 @@ const projects: Project[] = [
 
 const skills = ['JavaScript', 'React', 'Next.js', 'HTML', 'CSS', 'TypeScript', 'React Native', 'Expo', 'Node.js', 'Express', 'Python', 'REST APIs', 'API integration', 'Webhooks', 'Three.js', 'Motion', 'WebGL', 'Vite', 'Git', 'GitHub', 'Claude Code', 'OpenAI Moderation API', 'AI agent workflows', 'Functional testing', 'Regression testing', 'POS testing', 'Bug reporting']
 
+const toolFolders = [
+  { name: 'JavaScript · TypeScript · React · Next.js · Vite', tools: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Vite'] },
+  { name: 'HTML · CSS', tools: ['HTML', 'CSS'] },
+  { name: 'Node.js · Express · Python · REST APIs · API Integration · Webhooks', tools: ['Node.js', 'Express', 'Python', 'REST APIs', 'API integration', 'Webhooks'] },
+  { name: 'React Native · Expo', tools: ['React Native', 'Expo'] },
+  { name: 'Three.js · Motion · WebGL', tools: ['Three.js', 'Motion', 'WebGL'] },
+  { name: 'Functional · Regression · POS Testing · Bug Reporting', tools: ['Functional testing', 'Regression testing', 'POS testing', 'Bug reporting'] },
+  { name: 'Git · GitHub · Claude Code', tools: ['Git', 'GitHub', 'Claude Code'] },
+  { name: 'OpenAI Moderation API · AI Agent Workflows', tools: ['OpenAI Moderation API', 'AI agent workflows'] },
+]
+
 function FoldModeSwitch() {
   const { progress, setValue, goTo } = useFoldablePhone()
-  // Portrait rotation paused for now
-  // const { orientation, toggleOrientation } = useFoldablePhone()
   const [open, setOpen] = useState(progress.get() >= 0.5)
-  // const [portrait, setPortrait] = useState(orientation.get() >= 0.5)
+  const [angle, setAngle] = useState(() => Math.round(progress.get() * 180))
   const track = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ startX: number; moved: boolean } | null>(null)
-  const thumbX = useTransform(progress, [0, 1], ['0%', '100%'])
-  const closedOpacity = useTransform(progress, [0, 1], [1, 0.52])
-  const openOpacity = useTransform(progress, [0, 1], [0.52, 1])
-  // const rotateDeg = useTransform(orientation, [0, 1], [0, 90])
+  const drag = useRef<{ active: boolean }>({ active: false })
+  const knobLeft = useTransform(progress, [0, 1], ['0%', '100%'])
+  const fillScale = useTransform(progress, [0, 1], [0, 1])
 
-  useMotionValueEvent(progress, 'change', value => setOpen(value >= 0.5))
-  // useMotionValueEvent(orientation, 'change', value => setPortrait(value >= 0.5))
+  useMotionValueEvent(progress, 'change', value => {
+    setOpen(value >= 0.5)
+    setAngle(Math.round(Math.max(0, Math.min(1, value)) * 180))
+  })
 
-  const valueFromClientX = (clientX: number, snap = false) => {
+  const valueFromClientX = (clientX: number) => {
     const rect = track.current?.getBoundingClientRect()
     if (!rect || rect.width <= 0) return 0
-    const pad = 5
-    const inner = Math.max(1, rect.width - pad * 2)
-    const raw = (clientX - rect.left - pad) / inner
-    if (snap) return raw < 0.5 ? 0 : 1
-    return Math.max(0, Math.min(1, (raw - 0.25) / 0.5))
+    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
   }
 
-  return <div className="duo-controls">
-    {/* Portrait rotation toggle paused for now
-    <button
-      type="button"
-      className={`duo-rotate-button${portrait ? ' is-portrait' : ''}`}
-      aria-label={portrait ? 'Rotate to landscape' : 'Rotate to portrait'}
-      aria-pressed={portrait}
-      title={portrait ? 'Rotate to landscape (or drag vertically on phone)' : 'Rotate to portrait (or drag vertically on phone)'}
-      onClick={event => toggleOrientation(event.detail === 0)}
-    >
-      <motion.svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        style={{ rotate: rotateDeg }}
-      >
-        <rect x="4" y="7" width="16" height="10" rx="2.5" />
-      </motion.svg>
-      <span>{portrait ? 'Portrait' : 'Landscape'}</span>
-    </button>
-    */}
-    <div
-      ref={track}
-      className="duo-mode-switch"
-      role="group"
-      aria-label="iPhone Duo fold state"
-      onPointerDown={event => {
-        if (event.button !== 0) return
-        drag.current = { startX: event.clientX, moved: false }
-        event.currentTarget.setPointerCapture(event.pointerId)
-      }}
-      onPointerMove={event => {
-        if (!drag.current) return
-        if (!drag.current.moved && Math.abs(event.clientX - drag.current.startX) < 5) return
-        drag.current.moved = true
-        setValue(valueFromClientX(event.clientX))
-      }}
-      onPointerUp={event => {
-        const state = drag.current
-        drag.current = null
-        if (!state) return
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-          event.currentTarget.releasePointerCapture(event.pointerId)
-        }
-        if (!state.moved) {
-          goTo(valueFromClientX(event.clientX, true), false)
-        }
-      }}
-      onPointerCancel={() => { drag.current = null }}
-    >
-      <motion.span className="duo-mode-thumb" aria-hidden="true" style={{ x: thumbX }} />
-      <motion.button
+  return <div className="duo-hinge-dock" role="group" aria-label="iPhone Duo fold control">
+    <div className="duo-hinge-bar">
+      <button
         type="button"
-        className={!open ? 'is-active' : ''}
-        style={{ opacity: closedOpacity }}
+        className={`duo-hinge-btn${!open ? ' is-active' : ''}`}
         aria-pressed={!open}
-        onClick={event => { if (event.detail === 0) goTo(0, true) }}
+        onClick={event => goTo(0, event.detail === 0)}
       >
         <span className="duo-mode-icon duo-mode-icon-closed" aria-hidden="true" />
         <span>Closed</span>
-      </motion.button>
-      <motion.button
+      </button>
+
+      <div
+        ref={track}
+        className="duo-hinge-track"
+        role="slider"
+        tabIndex={0}
+        aria-label="Fold angle"
+        aria-valuemin={0}
+        aria-valuemax={180}
+        aria-valuenow={angle}
+        aria-valuetext={`${angle} degrees open`}
+        onPointerDown={event => {
+          if (event.button !== 0) return
+          drag.current.active = true
+          event.currentTarget.setPointerCapture(event.pointerId)
+          setValue(valueFromClientX(event.clientX))
+        }}
+        onPointerMove={event => {
+          if (!drag.current.active) return
+          setValue(valueFromClientX(event.clientX))
+        }}
+        onPointerUp={event => {
+          if (!drag.current.active) return
+          drag.current.active = false
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId)
+          }
+        }}
+        onPointerCancel={() => { drag.current.active = false }}
+        onKeyDown={event => {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+            event.preventDefault()
+            setValue(progress.get() + 0.08)
+          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+            event.preventDefault()
+            setValue(progress.get() - 0.08)
+          } else if (event.key === 'Home') {
+            event.preventDefault()
+            goTo(0, true)
+          } else if (event.key === 'End') {
+            event.preventDefault()
+            goTo(1, true)
+          }
+        }}
+      >
+        <span className="duo-hinge-rail" aria-hidden="true">
+          <motion.span className="duo-hinge-fill" style={{ scaleX: fillScale }} />
+        </span>
+        <span className="duo-hinge-ticks" aria-hidden="true">
+          <i /><i /><i /><i /><i />
+        </span>
+        <motion.span className="duo-hinge-knob" aria-hidden="true" style={{ left: knobLeft }} />
+      </div>
+
+      <button
         type="button"
-        className={open ? 'is-active' : ''}
-        style={{ opacity: openOpacity }}
+        className={`duo-hinge-btn${open ? ' is-active' : ''}`}
         aria-pressed={open}
-        onClick={event => { if (event.detail === 0) goTo(1, true) }}
+        onClick={event => goTo(1, event.detail === 0)}
       >
         <span className="duo-mode-icon duo-mode-icon-open" aria-hidden="true" />
         <span>Open</span>
-      </motion.button>
+      </button>
     </div>
+    <p className="duo-hinge-readout" aria-hidden="true">
+      <span>{angle}°</span> · {angle === 0 ? 'Folded' : angle === 180 ? 'Fully open' : 'Unfolding'} · Drag phone or slide
+    </p>
+    <ScrollCue sectionId="top" targetId="skills" label="Scroll down to expertise" />
   </div>
 }
 
@@ -165,11 +173,18 @@ export default function App() {
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null)
   const [phoneOverlay, setPhoneOverlay] = useState<'time' | 'search' | 'wifi' | null>(null)
   const [openSkillFolder, setOpenSkillFolder] = useState<string | null>(null)
+  const [selectedPreviewProjectId, setSelectedPreviewProjectId] = useState<string | null>(null)
   const [phoneTime, setPhoneTime] = useState(() => new Date())
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [deviceReady, setDeviceReady] = useState(false)
   const [helloComplete, setHelloComplete] = useState(false)
+  const storyScreenRef = useRef<ReturnType<typeof createStoryLiveScreen> | null>(null)
+  if (!storyScreenRef.current && typeof document !== 'undefined') {
+    storyScreenRef.current = createStoryLiveScreen(() => {
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+    })
+  }
   const [loaderLeaving, setLoaderLeaving] = useState(false)
   const [loaderVisible, setLoaderVisible] = useState(true)
   // Preload and decode the phone cues via Web Audio so playback never waits on
@@ -293,6 +308,7 @@ export default function App() {
   }, [ensureDecoded, getAudioContext, startBuffer])
 
   const handlePhoneProgress = useCallback((value: number) => {
+    storyScreenRef.current?.setOpen(value >= 0.5)
     if (value > 0.001 && value < 0.999) {
       lastPhoneEndpoint.current = null
       return
@@ -357,7 +373,7 @@ export default function App() {
     const handleGesture = (event: Event) => {
       if (!soundEnabledRef.current) return
       const target = event.target
-      if (target instanceof Element && target.closest('.sound-toggle')) return
+      if (target instanceof Element && target.closest('[data-sound-toggle]')) return
 
       const ctx = getAudioContext()
       if (!ctx) return
@@ -414,9 +430,16 @@ export default function App() {
   useEffect(() => {
     const timestamp = minuteKey * 60000
     const [deskImg, loungeImg] = assets ?? [null, null]
+    storyScreenRef.current?.setDark(dark)
+    storyScreenRef.current?.setAvatar(loungeImg)
     setScreen(renderOpenSpread(timestamp, deskImg, loungeImg, dark))
     setCover(renderCoverSpread(timestamp, dark))
   }, [minuteKey, assets, dark])
+
+  useEffect(() => () => {
+    storyScreenRef.current?.dispose()
+    storyScreenRef.current = null
+  }, [])
 
   useEffect(() => {
     if (!helloComplete) return
@@ -431,11 +454,20 @@ export default function App() {
       if (event.key === 'Escape') {
         setPhoneOverlay(null)
         setOpenSkillFolder(null)
+      } else if (openSkillFolder && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        const folder = toolFolders.find(item => item.name === openSkillFolder)
+        const folderProjects = folder ? projects.filter(project => folder.tools.some(tool => project.stack.includes(tool))) : []
+        if (folderProjects.length > 1) {
+          event.preventDefault()
+          const currentIndex = Math.max(0, folderProjects.findIndex(project => project.id === selectedPreviewProjectId))
+          const nextIndex = (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + folderProjects.length) % folderProjects.length
+          setSelectedPreviewProjectId(folderProjects[nextIndex].id)
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [phoneOverlay, openSkillFolder])
+  }, [phoneOverlay, openSkillFolder, selectedPreviewProjectId])
 
   useEffect(() => {
     if (phoneOverlay !== 'time') return
@@ -452,8 +484,16 @@ export default function App() {
   }, [phoneOverlay])
 
   const handleHelloComplete = useCallback(() => setHelloComplete(true), [])
-  const visibleProjects = selectedSkill ? projects.filter(project => project.stack.includes(selectedSkill)) : projects
-  const folderProjects = openSkillFolder ? projects.filter(project => project.stack.includes(openSkillFolder)) : []
+  const selectedFolder = toolFolders.find(folder => folder.name === selectedSkill)
+  const visibleProjects = selectedFolder ? projects.filter(project => selectedFolder.tools.some(tool => project.stack.includes(tool))) : projects
+  const openFolder = toolFolders.find(folder => folder.name === openSkillFolder)
+  const folderProjects = openFolder ? projects.filter(project => openFolder.tools.some(tool => project.stack.includes(tool))) : []
+  const currentPreviewIndex = Math.max(0, folderProjects.findIndex(project => project.id === selectedPreviewProjectId))
+  const moveFolderPreview = (direction: -1 | 1) => {
+    if (!folderProjects.length) return
+    const nextIndex = (currentPreviewIndex + direction + folderProjects.length) % folderProjects.length
+    setSelectedPreviewProjectId(folderProjects[nextIndex].id)
+  }
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
   const searchResults = normalizedQuery ? [
     ...projects.filter(project => `${project.title} ${project.subtitle} ${project.description} ${project.type} ${project.stack.join(' ')}`.toLocaleLowerCase().includes(normalizedQuery)).map(project => ({
@@ -510,7 +550,45 @@ export default function App() {
     <header className="site-header">
       <a className="wordmark" href="#top" aria-label="iDavid home"><img src="/id-logo.svg" alt="" /><span>iDavid</span></a>
       <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#skills">Expertise</a><a href="#contact">Contact</a></nav>
-      <a className="availability" href="#contact"><span /> Available for select projects</a>
+      <div className="site-header-actions">
+        <a className="availability" href="#contact"><span /> Available for select projects</a>
+        <button
+          className="header-icon-btn"
+          type="button"
+          data-sound-toggle
+          onClick={enablePhoneSounds}
+          aria-pressed={soundEnabled && !soundBlocked}
+          aria-label={!soundEnabled ? 'Turn phone sounds on' : soundBlocked ? 'Tap to enable phone sounds' : 'Turn phone sounds off'}
+          title={!soundEnabled ? 'Sound off' : soundBlocked ? 'Enable sound' : 'Sound on'}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 8h3l4-3v10l-4-3H3z" />
+            {soundEnabled ? (
+              <path className={soundBlocked ? 'sound-wave' : 'sound-wave is-on'} d="M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" />
+            ) : (
+              <path d="M13 8l4 4m0-4l-4 4" />
+            )}
+          </svg>
+        </button>
+        <button
+          className="header-icon-btn"
+          type="button"
+          onClick={() => setDark(!dark)}
+          aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={dark ? 'Light mode' : 'Dark mode'}
+        >
+          {dark ? (
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.6" />
+              <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7 14 6M6 14l-1.3 1.3" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M15.8 11.8A6.2 6.2 0 0 1 8.2 4.2a6.4 6.4 0 1 0 7.6 7.6Z" />
+            </svg>
+          )}
+        </button>
+      </div>
     </header>
 
     <section className="hero" id="top" aria-label="Interactive iPhone Duo">
@@ -519,8 +597,13 @@ export default function App() {
           <AutoOpen active={deviceReady && !loaderVisible} />
           <PhoneBackground data-background="Studio" />
           <Suspense fallback={<div className="duo-device" aria-hidden="true" />}>
-            {screen && cover && <PhoneDevice modelSrc="/models/iphone-duo.glb" screenSrc={screen} coverSrc={cover} rotation={0} exposure={1.12} blur={44} parallax={1} onReady={() => setDeviceReady(true)} isScreenIconAt={(u, v, isCover) => isCover && getCoverIconAt(u * 1024, v * 1488) !== null} onScreenIconTap={(u, v, isCover) => {
-              if (!isCover) return false
+            {cover && <PhoneDevice modelSrc="/models/iphone-duo.glb" screenSrc={screen || cover} coverSrc={cover} liveScreen={storyScreenRef.current ?? undefined} rotation={0} exposure={1.12} blur={44} parallax={1} onReady={() => setDeviceReady(true)} isScreenIconAt={(u, v, isCover) => {
+              if (isCover) return getCoverIconAt(u * 1024, v * 1488) !== null
+              return storyScreenRef.current?.isInteractiveAt(u * 2048, v * 1440) ?? false
+            }} onScreenIconTap={(u, v, isCover) => {
+              if (!isCover) {
+                return storyScreenRef.current?.handleTap(u * 2048, v * 1440) ?? false
+              }
               const icon = getCoverIconAt(u * 1024, v * 1488)
               if (!icon) return false
               if (icon === 'visitor-time' || icon === 'david-time' || icon === 'status-time') {
@@ -572,12 +655,12 @@ export default function App() {
     </section>
 
     <section className="skills-section section-shell" id="skills">
-      <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Built with intention<span>.</span></h2></div><p className="section-aside">Open a tool folder to explore the projects built with it.</p></div>
+      <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Built with intention<span>.</span></h2></div><p className="section-aside">Open a folder to explore projects built with those tools.</p></div>
       <div className="skill-folder-grid" aria-label="Languages and technologies">
-        {skills.map(skill => {
-          const associatedProjects = projects.filter(project => project.stack.includes(skill))
+        {toolFolders.map(folder => {
+          const associatedProjects = projects.filter(project => folder.tools.some(tool => project.stack.includes(tool)))
           const previewProjects = associatedProjects.slice(0, 3)
-          return <button className={`skill-folder${selectedSkill === skill ? ' active' : ''}`} type="button" key={skill} aria-label={`Open ${skill} folder, ${associatedProjects.length} associated projects`} aria-haspopup="dialog" onClick={() => setOpenSkillFolder(skill)}>
+          return <button className={`skill-folder${selectedSkill === folder.name ? ' active' : ''}`} type="button" key={folder.name} aria-label={`Open ${folder.name} folder, ${associatedProjects.length} associated projects`} aria-haspopup="dialog" onClick={() => { setSelectedPreviewProjectId(associatedProjects[0]?.id ?? null); setOpenSkillFolder(folder.name) }}>
             <span className="skill-folder-art" aria-hidden="true">
               <span className="skill-folder-body">
                 <svg className="skill-folder-back" viewBox="0 0 456 386" aria-hidden="true">
@@ -598,12 +681,15 @@ export default function App() {
                 </span>
               </span>
             </span>
-            <span className="skill-folder-label">{skill}</span>
+            <span className="skill-folder-label">{folder.name}</span>
             <span className="skill-folder-count">{associatedProjects.length} {associatedProjects.length === 1 ? 'project' : 'projects'}</span>
           </button>
         })}
       </div>
-      <p className="skill-hint">Hover a folder to preview its projects <span>·</span> Open one to explore the work</p>
+      <p className="skill-hint">Each folder groups related tools <span>·</span> Open one to explore the work</p>
+      <div className="section-scroll-cue">
+        <ScrollCue sectionId="skills" targetId="work" label="Scroll down to selected work" />
+      </div>
     </section>
 
     <SelectedWorkCarousel
@@ -617,31 +703,64 @@ export default function App() {
       <div className="contact-bottom"><span>Just David · Independent software engineer</span><div className="footer-links"><a href="mailto:hello@idavid.dev">Email</a><a href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/ozoneeT" target="_blank" rel="noreferrer">GitHub</a><a href="#top">Back to top ↑</a></div></div>
     </section>
     <footer className="site-footer"><span>© {new Date().getFullYear()} iDavid</span><span>Made with curiosity and care.</span><span>Designed for people, not just pixels.</span></footer>
-
-    <button className="theme-toggle" type="button" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><span />{dark ? 'Light' : 'Dark'}</button>
-    <button className="sound-toggle" type="button" onClick={enablePhoneSounds} aria-pressed={soundEnabled && !soundBlocked} aria-label={soundEnabled && !soundBlocked ? 'Turn phone sounds off' : 'Enable phone sounds'}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" /><path className={soundEnabled && !soundBlocked ? 'sound-wave is-on' : 'sound-wave'} d="M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" /></svg>{!soundEnabled ? 'Sound off' : soundBlocked ? 'Tap sound' : 'Sound on'}</button>
-    {openSkillFolder && <div className="skill-folder-backdrop" onClick={() => setOpenSkillFolder(null)}>
-      <section className="skill-folder-modal" role="dialog" aria-modal="true" aria-labelledby="skill-folder-title" onClick={event => event.stopPropagation()}>
-        <button className="skill-folder-close" type="button" onClick={() => setOpenSkillFolder(null)} aria-label="Close folder preview">×</button>
-        <div className="skill-folder-modal-header">
-          <p className="phone-overlay-kicker">Tool folder · {folderProjects.length} {folderProjects.length === 1 ? 'project' : 'projects'}</p>
-          <h2 id="skill-folder-title">{openSkillFolder}</h2>
-          <p>{folderProjects.length ? `A closer look at the work built with ${openSkillFolder}.` : `This skill is part of the toolkit. Project mappings for ${openSkillFolder} are not listed yet.`}</p>
-        </div>
-        {folderProjects.length > 0 ? <div className="skill-folder-projects">
-          {folderProjects.map((project, index) => <button type="button" className="skill-folder-project" key={project.id} onClick={() => {
-            setSelectedSkill(openSkillFolder)
-            setOpenSkillFolder(null)
-            window.setTimeout(() => document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
-          }}>
-            <span className="skill-folder-project-image"><img src={`/work/${project.id}.jpg`} alt="" loading={index > 1 ? 'lazy' : undefined} /></span>
-            <span className="skill-folder-project-copy"><span>{project.type}</span><strong>{project.title}</strong><small>{project.subtitle}</small><span className="skill-folder-project-stack">{project.stack.slice(0, 5).join(' · ')}</span></span>
-            <span className="skill-folder-project-arrow" aria-hidden="true">↗</span>
-          </button>)}
-        </div> : <div className="skill-folder-no-projects"><span>⌘</span><p>No named projects are currently mapped to this tool. The folder is ready for future work.</p></div>}
-        <div className="skill-folder-modal-footer"><span>iDavid · Tools behind the work</span><button type="button" onClick={() => { setSelectedSkill(folderProjects.length ? openSkillFolder : null); setOpenSkillFolder(null); document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{folderProjects.length ? `Show all ${openSkillFolder} work` : 'Browse all projects'} <span aria-hidden="true">↗</span></button></div>
-      </section>
-    </div>}
+    {openSkillFolder && (() => {
+      const selectedIndex = Math.max(0, folderProjects.findIndex(project => project.id === selectedPreviewProjectId))
+      const selectedProject = folderProjects[selectedIndex] ?? folderProjects[0]
+      return <div className="skill-folder-backdrop" onClick={() => setOpenSkillFolder(null)}>
+        <section className="skill-folder-modal" role="dialog" aria-modal="true" aria-labelledby="skill-folder-title" onClick={event => event.stopPropagation()}>
+          {selectedProject && <div className="skill-folder-gallery-ambient" aria-hidden="true">
+            <img src={`/work/${selectedProject.id}.jpg`} alt="" />
+          </div>}
+          <header className="skill-folder-gallery-header">
+            <div className="skill-folder-gallery-heading">
+              <h2 id="skill-folder-title">{openSkillFolder}</h2>
+              <p>
+                {folderProjects.length} {folderProjects.length === 1 ? 'project' : 'projects'}
+                {folderProjects.length > 1 && selectedProject && <span> · {String(selectedIndex + 1).padStart(2, '0')} / {String(folderProjects.length).padStart(2, '0')}</span>}
+              </p>
+            </div>
+            <button className="skill-folder-close" type="button" onClick={() => setOpenSkillFolder(null)} aria-label="Close folder preview">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+            </button>
+          </header>
+          {selectedProject ? <>
+            <div className="skill-folder-gallery-stage">
+              <div className="skill-folder-gallery-frame">
+                {folderProjects.length > 1 && <button className="skill-folder-gallery-arrow is-left" type="button" onClick={() => moveFolderPreview(-1)} aria-label="Previous project">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+                </button>}
+                <div key={selectedProject.id} className="skill-folder-gallery-split">
+                  <div className="skill-folder-gallery-media">
+                    <img className="skill-folder-gallery-image" src={`/work/${selectedProject.id}.jpg`} alt={`${selectedProject.title} project preview`} />
+                  </div>
+                  <div className="skill-folder-gallery-details">
+                    <p className="skill-folder-gallery-kicker">{selectedProject.type}</p>
+                    <h3 className="skill-folder-gallery-title">{selectedProject.title}</h3>
+                    <p className="skill-folder-gallery-subtitle">{selectedProject.subtitle}</p>
+                    <p className="skill-folder-gallery-description">{selectedProject.description}</p>
+                    <div className="skill-folder-gallery-meta">
+                      <span className="skill-folder-gallery-meta-label">Built with</span>
+                      <ul className="skill-folder-gallery-tags" aria-label="Technologies used">
+                        {selectedProject.stack.map(item => <li key={item}>{item}</li>)}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                {folderProjects.length > 1 && <button className="skill-folder-gallery-arrow is-right" type="button" onClick={() => moveFolderPreview(1)} aria-label="Next project">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
+                </button>}
+              </div>
+            </div>
+            <div className="skill-folder-gallery-thumbnails" aria-label="Projects in this folder">
+              {folderProjects.map(project => <button type="button" className={`skill-folder-gallery-thumb${selectedProject.id === project.id ? ' active' : ''}`} key={project.id} onClick={() => setSelectedPreviewProjectId(project.id)} aria-label={`Preview ${project.title}`} aria-pressed={selectedProject.id === project.id}>
+                <img src={`/work/${project.id}.jpg`} alt="" loading="lazy" />
+              </button>)}
+            </div>
+          </> : <div className="skill-folder-gallery-empty">No projects in this folder yet.</div>}
+          <button className="skill-folder-gallery-action" type="button" onClick={() => { setSelectedSkill(folderProjects.length ? openSkillFolder : null); setOpenSkillFolder(null); document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{folderProjects.length ? `View ${openSkillFolder} projects` : 'Browse all projects'} <span aria-hidden="true">↗</span></button>
+        </section>
+      </div>
+    })()}
     {phoneOverlay && <div className="phone-overlay-backdrop" onClick={() => setPhoneOverlay(null)}>
       <section className="phone-overlay" role="dialog" aria-modal="true" aria-labelledby="phone-overlay-title" onClick={event => event.stopPropagation()}>
         <button className="phone-overlay-close" type="button" onClick={() => setPhoneOverlay(null)} aria-label="Close">×</button>

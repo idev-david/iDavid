@@ -1,3 +1,5 @@
+import { WAVEFORM_BARS } from './AboutMeStory'
+
 const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif'
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -197,8 +199,8 @@ function drawStatusDot(ctx: CanvasRenderingContext2D, x: number, y: number, r: n
 }
 
 export function renderOpenSpread(
-  now: number,
-  deskImg: HTMLImageElement | null,
+  _now: number,
+  _deskImg: HTMLImageElement | null,
   loungeImg: HTMLImageElement | null,
   dark = false,
 ) {
@@ -210,129 +212,178 @@ export function renderOpenSpread(
   const ctx = canvas.getContext('2d')
   if (!ctx) return ''
 
-  const p = dark ? DARK_PALETTE : LIGHT_PALETTE
+  const bg = dark ? '#141413' : '#ffffff'
+  const ink = dark ? '#f5f5f7' : '#1d1d1f'
+  const muted = dark ? '#a1a1a6' : '#8e8e93'
+  const dimBar = dark ? 'rgba(245,245,247,0.20)' : 'rgba(29,29,31,0.18)'
+  const seam = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)'
+  const pillBg = dark ? '#232325' : '#f5f5f7'
+  const pillBorder = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)'
 
-  // Crisp editorial paper background
-  ctx.fillStyle = p.bg
+  // Match .story-screen background exactly so unfolding & open overlay are seamless
+  ctx.fillStyle = bg
   ctx.fillRect(0, 0, W, H)
 
-  // Very subtle center crease guideline
-  const crease = ctx.createLinearGradient(W / 2 - 22, 0, W / 2 + 22, 0)
+  // Center vertical hinge seam
+  const crease = ctx.createLinearGradient(W / 2 - 2, 0, W / 2 + 2, 0)
   crease.addColorStop(0, 'rgba(0,0,0,0)')
-  crease.addColorStop(0.5, p.crease)
+  crease.addColorStop(0.5, seam)
   crease.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.fillStyle = crease
-  ctx.fillRect(W / 2 - 22, 72, 44, H - 144)
+  ctx.fillRect(W / 2 - 2, 160, 4, H - 320)
 
-  const davidTime = formatTime(now, 'Africa/Lagos')
-
-  // ---------------- LEFT PAGE ----------------
+  // ---------------- LEFT PANE: AUDIO CONTROLLER ----------------
   const leftX = 128
 
-  // Top meta line
-  ctx.fillStyle = p.meta
-  ctx.font = `600 21px ${SANS}`
-  ctx.fillText('iDAVID  ·  SOFTWARE ENGINEER', leftX, 128)
-
-  // Hero greeting
-  ctx.fillStyle = p.ink
-  ctx.font = `400 84px ${SANS}`
-  drawWrappedLines(ctx, ['Hi There !', 'I am David'], leftX, 248, 102)
-
-  // Subtitle pills / discipline line
-  ctx.fillStyle = p.body
-  ctx.font = `400 27px ${SANS}`
-  ctx.fillText('Full-Stack  ·  Mobile  ·  Backend & APIs', leftX, 420)
-
-  // Desk & floating objects illustration
-  if (deskImg) {
-    drawContained(ctx, deskImg, 118, 492, 790, 765, 'bottom', dark)
-  }
-
-  // Left page hairline footer
-  ctx.strokeStyle = p.line
-  ctx.lineWidth = 2
+  // Meta row
+  ctx.fillStyle = ink
   ctx.beginPath()
-  ctx.moveTo(leftX, 1298)
-  ctx.lineTo(920, 1298)
-  ctx.stroke()
-
-  ctx.fillStyle = p.meta
-  ctx.font = `500 22px ${SANS}`
-  ctx.fillText('M.Sc. Computer Science  ·  idavid.dev', leftX, 1346)
-
-  // ---------------- RIGHT PAGE ----------------
-  const rightX = 1126
-
-  // Top-right availability + David's live WAT time
-  drawStatusDot(ctx, rightX + 8, 121, 7, p)
-  ctx.fillStyle = p.availability
-  ctx.font = `500 22px ${SANS}`
-  ctx.fillText(`Available for select work`, rightX + 28, 129)
-
-  ctx.fillStyle = p.meta
-  ctx.font = `500 22px ${SANS}`
-  ctx.textAlign = 'right'
-  ctx.fillText(`WAT  ${davidTime}`, 1920, 129)
+  ctx.roundRect(leftX, 424, 34, 34, 8)
+  ctx.fill()
+  ctx.fillStyle = bg
+  ctx.font = `700 16px ${SANS}`
+  ctx.textAlign = 'center'
+  ctx.fillText('iD', leftX + 17, 447)
   ctx.textAlign = 'left'
 
-  // Lounge coding illustration
-  if (loungeImg) {
-    drawContained(ctx, loungeImg, 1126, 165, 790, 650, 'center', dark)
+  ctx.fillStyle = muted
+  ctx.font = `450 25px ${SANS}`
+  ctx.fillText('About ↗  ·  22 Dec 2026  ·  4 min listen', leftX + 48, 450)
+
+  // Title
+  ctx.fillStyle = ink
+  ctx.font = `660 88px ${SANS}`
+  drawWrappedLines(ctx, ['A little more', 'about me'], leftX, 558, 94)
+
+  // Handwritten note + curved arrow (2-line layout matching live HTML)
+  ctx.strokeStyle = muted
+  ctx.lineWidth = 2.8
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.beginPath()
+  ctx.moveTo(leftX + 54, 718)
+  ctx.quadraticCurveTo(leftX + 18, 716, leftX + 10, 754)
+  ctx.moveTo(leftX + 10, 754)
+  ctx.lineTo(leftX + 4, 738)
+  ctx.moveTo(leftX + 10, 754)
+  ctx.lineTo(leftX + 24, 746)
+  ctx.stroke()
+
+  ctx.fillStyle = muted
+  ctx.font = `italic 400 26px Georgia, serif`
+  ctx.fillText('you’re now listening to ', leftX + 68, 734)
+  const notePrefixW = ctx.measureText('you’re now listening to ').width
+  ctx.fillStyle = ink
+  ctx.font = `700 26px Georgia, serif`
+  ctx.fillText('A Little About Me', leftX + 68 + notePrefixW, 734)
+
+  ctx.fillStyle = muted
+  ctx.font = `italic 400 25px Georgia, serif`
+  const subNote = 'let me know what you think'
+  ctx.fillText(subNote, leftX + 68, 770)
+  const subNoteW = ctx.measureText(subNote).width
+  ctx.strokeStyle = muted
+  ctx.lineWidth = 1.6
+  ctx.beginPath()
+  ctx.moveTo(leftX + 68, 776)
+  ctx.lineTo(leftX + 68 + subNoteW, 776)
+  ctx.stroke()
+
+  // Play button
+  const playCx = leftX + 48
+  const playCy = 860
+  const playR = 46
+  ctx.fillStyle = ink
+  ctx.beginPath()
+  ctx.arc(playCx, playCy, playR, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = bg
+  ctx.beginPath()
+  ctx.moveTo(playCx - 10, playCy - 16)
+  ctx.lineTo(playCx + 18, playCy)
+  ctx.lineTo(playCx - 10, playCy + 16)
+  ctx.closePath()
+  ctx.fill()
+
+  // Exact real WAVEFORM_BARS from AboutMeStory.tsx
+  const wfStart = leftX + 124
+  const wfEnd = 900
+  const barCount = WAVEFORM_BARS.length
+  const gap = (wfEnd - wfStart) / barCount
+  ctx.fillStyle = dimBar
+  for (let i = 0; i < barCount; i++) {
+    const bh = Math.max(12, Math.min(82, WAVEFORM_BARS[i] * 82))
+    const bx = wfStart + i * gap
+    ctx.beginPath()
+    ctx.roundRect(bx, playCy - bh / 2, Math.max(3, gap * 0.52), bh, 3)
+    ctx.fill()
   }
 
-  // Positioning headline
-  ctx.fillStyle = p.heading
-  ctx.font = `500 48px ${SANS}`
-  drawWrappedLines(
-    ctx,
-    ['I build digital products', 'that feel as good as they work.'],
-    rightX,
-    892,
-    60,
-  )
+  // Time + speed pill with real lounge avatar
+  ctx.fillStyle = ink
+  ctx.font = `600 25px ${SANS}`
+  ctx.fillText('0:00', leftX + 124, 962)
+  ctx.fillStyle = muted
+  ctx.font = `450 25px ${SANS}`
+  ctx.fillText(' / 4:36', leftX + 182, 962)
 
-  // Editorial bio paragraph
-  ctx.fillStyle = p.body
-  ctx.font = `400 33px ${SANS}`
+  ctx.fillStyle = pillBg
+  ctx.strokeStyle = pillBorder
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.roundRect(790, 924, 110, 56, 28)
+  ctx.fill()
+  ctx.stroke()
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(818, 952, 22, 0, Math.PI * 2)
+  ctx.clip()
+  ctx.fillStyle = dark ? '#3a3a3c' : '#e5e5ea'
+  ctx.fillRect(796, 930, 44, 44)
+  if (loungeImg) {
+    if (dark) {
+      ctx.drawImage(getDarkInkCanvas(loungeImg), 796, 930, 44, 44)
+    } else {
+      ctx.drawImage(loungeImg, 796, 930, 44, 44)
+    }
+  }
+  ctx.restore()
+
+  ctx.fillStyle = ink
+  ctx.font = `560 25px ${SANS}`
+  ctx.fillText('1×', 852, 961)
+
+  // ---------------- RIGHT PANE: LYRICS CAPTIONS ----------------
+  const rightX = 1134
+  ctx.textAlign = 'left'
+
+  // Focal active line (100% opaque, aligned to right pane optical center)
+  ctx.fillStyle = ink
+  ctx.font = `560 44px ${SANS}`
+  ctx.fillText('Good day, and thanks for tuning in.', rightX, 466)
+
+  // Nearby dimmed lines
+  ctx.fillStyle = dark ? 'rgba(245,245,247,0.34)' : 'rgba(29,29,31,0.34)'
+  ctx.font = `520 42px ${SANS}`
+  ctx.fillText("I'm David.", rightX, 578)
+
+  // Further cascading dimmed lines
+  ctx.fillStyle = dark ? 'rgba(245,245,247,0.18)' : 'rgba(29,29,31,0.18)'
   drawWrappedLines(
     ctx,
     [
-      'Across web, mobile, and backend systems —',
-      'turning ideas into reliable software with',
-      'React, React Native, Node.js, and Python.',
-      'Careful engineering, from API to interface.',
+      "In today's episode, I'll be sharing a little",
+      'about myself, my journey into software',
+      'engineering, the experiences that have',
+      'shaped how I build, and why I have',
+      'developed such a strong appreciation',
+      'for the details.',
     ],
     rightX,
-    1034,
-    49,
+    690,
+    58,
   )
-
-  // Right page hairline footer with compact stack highlights
-  ctx.strokeStyle = p.line
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.moveTo(rightX, 1298)
-  ctx.lineTo(1920, 1298)
-  ctx.stroke()
-
-  const chips = ['React', 'React Native', 'Node.js', 'Python', 'APIs']
-  let cx = rightX
-  ctx.font = `500 20px ${SANS}`
-  for (const chip of chips) {
-    const tw = ctx.measureText(chip).width
-    const pw = tw + 34
-    const ph = 42
-    const py = 1317
-    ctx.strokeStyle = p.chipBorder
-    ctx.lineWidth = 1.6
-    ctx.beginPath()
-    ctx.roundRect(cx, py, pw, ph, 21)
-    ctx.stroke()
-    ctx.fillStyle = p.chipText
-    ctx.fillText(chip, cx + 17, py + 28)
-    cx += pw + 12
-  }
 
   return canvas.toDataURL('image/png')
 }

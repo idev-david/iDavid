@@ -1,25 +1,34 @@
 import { useEffect, useEffectEvent, useRef, useState, type ComponentProps } from 'react'
 import { useMotionValueEvent, useReducedMotion } from 'motion/react'
-import { ACESFilmicToneMapping, AmbientLight, DirectionalLight, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Texture } from 'three'
+import { ACESFilmicToneMapping, AmbientLight, CanvasTexture, DirectionalLight, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Texture } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { loadPhone } from './model'
 import { foldChoreography } from './fold-choreography'
 import { useFoldablePhone } from './FoldablePhone'
 
+export type LiveScreen = {
+  canvas: HTMLCanvasElement
+  tick: () => boolean
+  isInteractiveAt: (x: number, y: number) => boolean
+  handleTap: (x: number, y: number) => boolean
+  handleWheel: (x: number, y: number, deltaY: number) => boolean
+}
+
 type PhoneModel = Awaited<ReturnType<typeof loadPhone>>
 type Surface = { model: PhoneModel; renderer: WebGLRenderer; draw: () => void }
-export type PhoneDeviceProps = ComponentProps<'div'> & { modelSrc: string; screenSrc: string; coverSrc?: string; rotation?: number; exposure?: number; blur?: number; parallax?: number; screenOverlaySrc?: string; coverOverlaySrc?: string; revealSrc?: string; onReady?: () => void; onScreenIconTap?: (x: number, y: number, isCover: boolean) => boolean; isScreenIconAt?: (x: number, y: number, isCover: boolean) => boolean }
+export type PhoneDeviceProps = ComponentProps<'div'> & { modelSrc: string; screenSrc: string; coverSrc?: string; liveScreen?: LiveScreen; rotation?: number; exposure?: number; blur?: number; parallax?: number; screenOverlaySrc?: string; coverOverlaySrc?: string; revealSrc?: string; onReady?: () => void; onScreenIconTap?: (x: number, y: number, isCover: boolean) => boolean; isScreenIconAt?: (x: number, y: number, isCover: boolean) => boolean }
 
 export function PhoneDevice(props: PhoneDeviceProps) {
   return <PhoneDeviceSurface key={props.modelSrc} {...props} />
 }
 
-function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, screenOverlaySrc, coverOverlaySrc, revealSrc, onReady, onScreenIconTap, isScreenIconAt, rotation = -6, exposure = 1.2, blur = 28, parallax = 1, className = '', ...props }: PhoneDeviceProps) {
+function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScreen, screenOverlaySrc, coverOverlaySrc, revealSrc, onReady, onScreenIconTap, isScreenIconAt, rotation = -6, exposure = 1.2, blur = 28, parallax = 1, className = '', ...props }: PhoneDeviceProps) {
   const { progress, orientation, setValue, toggle } = useFoldablePhone()
   // Portrait rotation paused for now
   // const { setOrientation, goOrientation } = useFoldablePhone()
   const reducedMotion = useReducedMotion()
   const canvas = useRef<HTMLCanvasElement>(null)
+  const targetRef = useRef<HTMLButtonElement>(null)
   const surface = useRef<Surface & { camera: PerspectiveCamera; resize: () => void } | undefined>(undefined)
   const drag = useRef<{ x: number; y: number; value: number; orient: number; axis: 'x' | 'y' | null; moved: boolean; allowRotate: boolean } | undefined>(undefined)
   const suppressClick = useRef(false)
@@ -134,16 +143,21 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, screenO
     let cancelled = false
     const textures: Texture[] = []
     const loader = new TextureLoader()
-    Promise.all([screenSrc, coverSrc].map(src => loader.loadAsync(src).then(texture => {
+    const loadList = liveScreen ? [coverSrc] : [screenSrc, coverSrc]
+    Promise.all(loadList.map(src => loader.loadAsync(src).then(texture => {
       texture.colorSpace = SRGBColorSpace
       texture.anisotropy = Math.min(8, current.renderer.capabilities.getMaxAnisotropy())
       if (cancelled) texture.dispose()
       else textures.push(texture)
       return texture
-    }))).then(([screen, cover]) => {
+    }))).then(loaded => {
       if (cancelled) return
-      current.model.screen.uniforms.screenMap.value = screen
-      current.model.screen.uniforms.resolution.value.set(screen.image.width, screen.image.height)
+      const cover = liveScreen ? loaded[0] : loaded[1]
+      if (!liveScreen) {
+        const screen = loaded[0]
+        current.model.screen.uniforms.screenMap.value = screen
+        current.model.screen.uniforms.resolution.value.set(screen.image.width, screen.image.height)
+      }
       current.model.cover.uniforms.screenMap.value = cover
       current.model.cover.uniforms.resolution.value.set(cover.image.width, cover.image.height)
       current.draw()
@@ -151,7 +165,53 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, screenO
       notifyReady()
     }).catch(() => { if (!cancelled) setStatus('A screen image could not load. Choose another image.') })
     return () => { cancelled = true; for (const texture of textures) texture.dispose() }
-  }, [screenSrc, coverSrc, ready])
+  }, [screenSrc, coverSrc, ready, liveScreen])
+  useEffect(() => {
+    if (!ready || !surface.current || !liveScreen) return
+    const current = surface.current
+    const liveTex = new CanvasTexture(liveScreen.canvas)
+    liveTex.colorSpace = SRGBColorSpace
+    liveTex.anisotropy = Math.min(8, current.renderer.capabilities.getMaxAnisotropy())
+    liveTex.needsUpdate = true
+    current.model.screen.uniforms.screenMap.value = liveTex
+    current.model.screen.uniforms.resolution.value.set(liveScreen.canvas.width, liveScreen.canvas.height)
+    current.draw()
+    let rafId = 0
+    const loop = () => {
+      if (liveScreen.tick()) {
+        liveTex.needsUpdate = true
+        current.draw()
+      }
+      rafId = window.requestAnimationFrame(loop)
+    }
+    rafId = window.requestAnimationFrame(loop)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      liveTex.dispose()
+    }
+  }, [ready, liveScreen])
+  useEffect(() => {
+    const btn = targetRef.current
+    if (!btn || !liveScreen) return
+    const onWheel = (event: WheelEvent) => {
+      const current = surface.current
+      const target = canvas.current
+      if (!current || !target || progress.get() < 0.5) return
+      const rect = target.getBoundingClientRect()
+      const pointer = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
+      const raycaster = new Raycaster()
+      raycaster.setFromCamera(pointer, current.camera)
+      const hit = raycaster.intersectObject(current.model.body, true).find(item => {
+        const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
+        return materials.includes(current.model.screen)
+      })
+      if (hit?.uv && liveScreen.handleWheel(hit.uv.x * liveScreen.canvas.width, (1 - hit.uv.y) * liveScreen.canvas.height, event.deltaY)) {
+        event.preventDefault()
+      }
+    }
+    btn.addEventListener('wheel', onWheel, { passive: false })
+    return () => btn.removeEventListener('wheel', onWheel)
+  }, [liveScreen, progress])
   useEffect(() => {
     if (!ready || !surface.current) return
     const current = surface.current
@@ -175,7 +235,7 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, screenO
   return <div {...props} className={`duo-device ${className}`} data-progress={amount.toFixed(3)} data-ready={ready}
   >
     <canvas ref={canvas} aria-hidden="true" />
-    <button className="duo-device-target" type="button" aria-label="Fold or unfold phone" aria-pressed={amount >= 0.5} disabled={!ready}
+    <button ref={targetRef} className="duo-device-target" type="button" aria-label="Fold or unfold phone" aria-pressed={amount >= 0.5} disabled={!ready}
       onPointerDown={event => {
         if (event.button !== 0) return
         drag.current = {

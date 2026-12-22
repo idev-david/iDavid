@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { AppleCredit } from './iphone-duo/FoldablePhone'
+import { ScrollCue } from './ScrollCue'
 
 export type CarouselProject = {
   id: string
@@ -778,6 +779,10 @@ export function SelectedWorkCarousel({
           </div>
         </>
       )}
+
+      <div className="invites-scroll-cue">
+        <ScrollCue sectionId="work" targetId="contact" label="Scroll down to contact" tone="light" hideWhenVisible="#contact" />
+      </div>
 
       {/* Apple-style frosted detail modal */}
       <AnimatePresence>
