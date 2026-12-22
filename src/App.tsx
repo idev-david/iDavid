@@ -188,8 +188,7 @@ export default function App() {
   const [loaderLeaving, setLoaderLeaving] = useState(false)
   const [loaderVisible, setLoaderVisible] = useState(true)
   // Preload and decode the phone cues via Web Audio so playback never waits on
-  // `<audio>` readyState/seeking. If the browser still blocks un-gestured
-  // autoplay, queue the cue and unlock automatically on the first interaction.
+  // `<audio>` readyState/seeking. Never queue blocked cues for later replay.
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [soundBlocked, setSoundBlocked] = useState(false)
   const soundEnabledRef = useRef(true)
@@ -206,7 +205,6 @@ export default function App() {
   const decodingSoundsRef = useRef<Partial<Record<SoundEndpoint, Promise<AudioBuffer | null>>>>({})
   const activeSourceRef = useRef<AudioBufferSourceNode | null>(null)
   const lastPhoneEndpoint = useRef<SoundEndpoint | null>('closed')
-  const pendingPhoneSound = useRef<SoundEndpoint | null>(null)
 
   const stopActiveSound = useCallback(() => {
     const source = activeSourceRef.current
@@ -273,35 +271,37 @@ export default function App() {
   }, [stopActiveSound])
 
   const playPhoneSound = useCallback((endpoint: SoundEndpoint, force = false) => {
-    if (!soundEnabledRef.current && !force) {
-      pendingPhoneSound.current = endpoint
-      return
-    }
+    if (!soundEnabledRef.current && !force) return
     const ctx = getAudioContext()
     if (!ctx) return
 
     const buffer = decodedSoundsRef.current[endpoint]
     if (ctx.state === 'running' && buffer) {
-      pendingPhoneSound.current = null
       setSoundBlocked(false)
       startBuffer(ctx, buffer)
       return
     }
 
-    // Queue immediately so we can play as soon as decode/resume completes.
-    pendingPhoneSound.current = endpoint
-    const resumeAttempt = ctx.state === 'suspended' ? ctx.resume().catch(() => undefined) : Promise.resolve()
+    if (ctx.state !== 'running') {
+      void ctx.resume().then(() => {
+        if (ctx.state === 'running') {
+          setSoundBlocked(false)
+          if (force) {
+            void ensureDecoded(endpoint).then(decoded => {
+              if (decoded && ctx.state === 'running') startBuffer(ctx, decoded)
+            })
+          }
+        } else {
+          setSoundBlocked(true)
+        }
+      }).catch(() => setSoundBlocked(true))
+      return
+    }
 
-    void Promise.all([resumeAttempt, ensureDecoded(endpoint)]).then(([, decoded]) => {
+    void ensureDecoded(endpoint).then(decoded => {
       if (!soundEnabledRef.current && !force) return
-      if (ctx.state !== 'running') {
-        setSoundBlocked(true)
-        return
-      }
-      setSoundBlocked(false)
-      // Only play the latest queued cue so rapid toggles don't overlap stale sounds.
-      if (decoded && (pendingPhoneSound.current === endpoint || force)) {
-        pendingPhoneSound.current = null
+      if (decoded && ctx.state === 'running') {
+        setSoundBlocked(false)
         startBuffer(ctx, decoded)
       }
     })
@@ -323,7 +323,6 @@ export default function App() {
     if (soundEnabledRef.current && !soundBlockedRef.current) {
       setSoundEnabled(false)
       setSoundBlocked(false)
-      pendingPhoneSound.current = null
       stopActiveSound()
       return
     }
@@ -333,41 +332,20 @@ export default function App() {
       void ctx.resume().then(() => {
         if (ctx.state === 'running') setSoundBlocked(false)
       }).catch(() => undefined)
-    }
-    void ensureDecoded('open')
-    void ensureDecoded('closed')
-    const pending = pendingPhoneSound.current
-    if (pending) {
-      pendingPhoneSound.current = null
-      playPhoneSound(pending, true)
     } else if (ctx && ctx.state === 'running') {
       setSoundBlocked(false)
     }
-  }, [ensureDecoded, getAudioContext, playPhoneSound, stopActiveSound])
+    void ensureDecoded('open')
+    void ensureDecoded('closed')
+  }, [ensureDecoded, getAudioContext, stopActiveSound])
 
   // Pre-fetch and decode both sound files immediately on mount so they're ready
   // before the hello animation finishes and the phone opens.
   useEffect(() => {
-    let cancelled = false
     for (const endpoint of ['open', 'closed'] as const) {
-      void ensureDecoded(endpoint).then(buffer => {
-        if (cancelled || !buffer) return
-        const ctx = audioContextRef.current
-        if (
-          soundEnabledRef.current &&
-          pendingPhoneSound.current === endpoint &&
-          ctx?.state === 'running'
-        ) {
-          pendingPhoneSound.current = null
-          setSoundBlocked(false)
-          startBuffer(ctx, buffer)
-        }
-      })
+      void ensureDecoded(endpoint)
     }
-    return () => {
-      cancelled = true
-    }
-  }, [ensureDecoded, startBuffer])
+  }, [ensureDecoded])
 
   useEffect(() => {
     const handleGesture = (event: Event) => {
@@ -376,18 +354,11 @@ export default function App() {
       if (target instanceof Element && target.closest('[data-sound-toggle]')) return
 
       const ctx = getAudioContext()
-      if (!ctx) return
-      const pending = pendingPhoneSound.current
-      if (ctx.state === 'running' && !pending && !soundBlockedRef.current) return
+      if (!ctx || ctx.state === 'running') return
 
-      const resumePromise = ctx.state === 'suspended' ? ctx.resume().catch(() => undefined) : Promise.resolve()
-      void resumePromise.then(() => {
+      void ctx.resume().then(() => {
         if (ctx.state === 'running') setSoundBlocked(false)
-        if (pending && soundEnabledRef.current && ctx.state === 'running') {
-          pendingPhoneSound.current = null
-          playPhoneSound(pending)
-        }
-      })
+      }).catch(() => undefined)
     }
 
     const listenerOptions: AddEventListenerOptions = { capture: true, passive: true }

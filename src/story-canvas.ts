@@ -41,20 +41,22 @@ function formatClock(sec: number) {
 // Hitboxes in 2048 x 1440 canvas coordinates
 const HIT = {
   playCx: 176,
-  playCy: 860,
+  playCy: 690,
   playR: 54,
-  waveX0: 248,
-  waveX1: 904,
-  waveY0: 804,
-  waveY1: 916,
+  waveX0: 244,
+  waveX1: 908,
+  waveY0: 624,
+  waveY1: 756,
   speedX0: 780,
   speedX1: 912,
-  speedY0: 914,
-  speedY1: 988,
+  speedY0: 744,
+  speedY1: 818,
   noteLinkX0: 190,
   noteLinkX1: 520,
-  noteLinkY0: 746,
-  noteLinkY1: 790,
+  noteLinkY0: 576,
+  noteLinkY1: 620,
+  dockY0: 880,
+  dockY1: 1050,
   nowX0: 1456,
   nowX1: 1624,
   nowY0: 1280,
@@ -62,6 +64,13 @@ const HIT = {
   rightX0: 1030,
   rightX1: 2048,
 }
+
+const DOCK_ITEMS = [
+  { id: 'cv', label: 'MyCv', cx: 214 },
+  { id: 'whatsapp', label: 'WhatsApp', cx: 414 },
+  { id: 'mail', label: 'Mail', cx: 614 },
+  { id: 'work', label: 'MyWork', cx: 814 },
+] as const
 
 const LYRICS_X = 1130
 const LYRICS_MAX_W = 790
@@ -74,6 +83,9 @@ export type StoryLiveScreen = {
   canvas: HTMLCanvasElement
   tick: () => boolean
   isInteractiveAt: (x: number, y: number) => boolean
+  startScrub: (x: number, y: number) => boolean
+  moveScrub: (x: number) => void
+  endScrub: () => void
   handleTap: (x: number, y: number) => boolean
   handleWheel: (x: number, y: number, deltaY: number) => boolean
   setDark: (dark: boolean) => void
@@ -126,7 +138,7 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
   audio.preload = 'metadata'
 
   // Reading starts on "I’m a software engineer..." (index MAIN_START_INDEX) before audio plays
-  const LYRICS_READING_TOP_Y = 360
+  const LYRICS_READING_TOP_Y = 330
 
   let dark = false
   let playing = false
@@ -135,9 +147,13 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
   let duration = TOTAL_DURATION
   let avatar: HTMLImageElement | null = null
   // Start centered cleanly on "I’m a software engineer..." with no "Now" pill
-  let scrollY = Math.max(minScrollY, Math.min(maxScrollY, (layout[MAIN_START_INDEX]?.top ?? 0) - LYRICS_READING_TOP_Y))
+  const idleScrollY = Math.max(minScrollY, Math.min(maxScrollY, (layout[MAIN_START_INDEX]?.top ?? 0) - LYRICS_READING_TOP_Y))
+  let scrollY = idleScrollY
   let targetScrollY = scrollY
   let userScrolled = false
+  let playPillScale = 1
+  let scrollTravel = 0
+  let lastWheelAt = -Infinity
   let dirty = true
   let lastDrawTime = -1
   let lastRaf = performance.now()
@@ -261,13 +277,15 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
 
       const dist = Math.abs(i - activeIdx)
       const isActive = i === activeIdx
-      const baseAlpha = isActive ? 1 : dist === 1 ? 0.34 : i < activeIdx ? 0.22 : 0.16
+      // - When paused or idle (!playing): all text stays full ink for effortless reading.
+      // - When playing: past paragraphs & spoken words remain full ink, while upcoming text is dimmed.
+      const baseAlpha = !playing ? 1 : i <= activeIdx ? 1 : dist === 1 ? 0.34 : 0.18
 
       for (const w of p.words) {
         const wy = w.y - scrollY
         if (wy < -60 || wy > H + 60) continue
 
-        if (isActive && !isIdle) {
+        if (isActive && playing) {
           if (currentTime >= w.start && currentTime < w.end) {
             ctx.fillStyle = ink
             ctx.globalAlpha = 1
@@ -306,8 +324,45 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     ctx.fillStyle = botFade
     ctx.fillRect(W / 2 + 2, H - 360, W / 2 - 2, 360)
 
-    // Floating "Now" pill when scrolled away
-    if (userScrolled) {
+    // Bottom-right floating pill:
+    // - While reading (idle): "▶ Play" pill that shrinks out while scrolling and returns 100ms after scroll stops
+    // - While listening: "← Now" pill when the user scrolls away from active lyrics
+    if (isIdle && playPillScale > 0.03) {
+      const pw = HIT.nowX1 - HIT.nowX0
+      const ph = HIT.nowY1 - HIT.nowY0
+      const cx = HIT.nowX0 + pw / 2
+      const cy = HIT.nowY0 + ph / 2
+      ctx.save()
+      ctx.globalAlpha = playPillScale
+      ctx.translate(cx, cy)
+      ctx.scale(playPillScale, playPillScale)
+      ctx.translate(-cx, -cy)
+      ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.22)'
+      ctx.shadowBlur = 24
+      ctx.shadowOffsetY = 8
+      ctx.fillStyle = ink
+      ctx.beginPath()
+      ctx.roundRect(HIT.nowX0, HIT.nowY0, pw, ph, ph / 2)
+      ctx.fill()
+      ctx.restore()
+
+      ctx.save()
+      ctx.globalAlpha = playPillScale
+      ctx.translate(cx, cy)
+      ctx.scale(playPillScale, playPillScale)
+      ctx.translate(-cx, -cy)
+      ctx.fillStyle = bg
+      ctx.beginPath()
+      ctx.moveTo(HIT.nowX0 + 38, cy - 11)
+      ctx.lineTo(HIT.nowX0 + 55, cy)
+      ctx.lineTo(HIT.nowX0 + 38, cy + 11)
+      ctx.closePath()
+      ctx.fill()
+
+      ctx.font = `600 28px ${SANS}`
+      ctx.fillText('Play', HIT.nowX0 + 72, HIT.nowY0 + 52)
+      ctx.restore()
+    } else if (!isIdle && userScrolled) {
       const pw = HIT.nowX1 - HIT.nowX0
       const ph = HIT.nowY1 - HIT.nowY0
       ctx.save()
@@ -320,18 +375,31 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
       ctx.fill()
       ctx.restore()
 
+      // Point ↑ if user scrolled below the active line, or ↓ if above it
+      const activeWordY = getWordYAtTime(currentTime)
+      const activeFocusY = activeWordY !== null
+        ? Math.max(minScrollY, Math.min(maxScrollY, activeWordY - LYRICS_FOCUS_Y))
+        : Math.max(minScrollY, Math.min(maxScrollY, (layout[activeIdx]?.centerY ?? 0) - LYRICS_FOCUS_Y))
+      const pointUp = scrollY > activeFocusY
+
       ctx.strokeStyle = bg
       ctx.lineWidth = 3.6
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
-      const ix = HIT.nowX0 + 38
+      const ix = HIT.nowX0 + 46
       const iy = HIT.nowY0 + ph / 2
       ctx.beginPath()
-      ctx.moveTo(ix + 10, iy - 10)
-      ctx.lineTo(ix, iy)
-      ctx.lineTo(ix + 10, iy + 10)
-      ctx.moveTo(ix + 2, iy)
-      ctx.lineTo(ix + 18, iy)
+      ctx.moveTo(ix, iy - 10)
+      ctx.lineTo(ix, iy + 10)
+      if (pointUp) {
+        ctx.moveTo(ix - 8, iy - 2)
+        ctx.lineTo(ix, iy - 10)
+        ctx.lineTo(ix + 8, iy - 2)
+      } else {
+        ctx.moveTo(ix - 8, iy + 2)
+        ctx.lineTo(ix, iy + 10)
+        ctx.lineTo(ix + 8, iy + 2)
+      }
       ctx.stroke()
 
       ctx.fillStyle = bg
@@ -344,26 +412,10 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     // ---------------- LEFT PANE: AUDIO CONTROLLER ----------------
     const leftX = 128
 
-    // Meta row
-    ctx.fillStyle = ink
-    ctx.beginPath()
-    ctx.roundRect(leftX, 424, 34, 34, 8)
-    ctx.fill()
-    ctx.fillStyle = bg
-    ctx.font = `700 16px ${SANS}`
-    ctx.textAlign = 'center'
-    ctx.fillText('iD', leftX + 17, 447)
-    ctx.textAlign = 'left'
-
-    ctx.fillStyle = muted
-    ctx.font = `450 25px ${SANS}`
-    ctx.fillText('About ↗  ·  22 Dec 2026  ·  4 min listen', leftX + 48, 450)
-
     // Title
     ctx.fillStyle = ink
-    ctx.font = `660 88px ${SANS}`
-    ctx.fillText('A little more', leftX, 558)
-    ctx.fillText('about me', leftX, 652)
+    ctx.font = `680 82px ${SANS}`
+    ctx.fillText('A little About Me', leftX, 468)
 
     // Handwritten note + curved arrow
     ctx.strokeStyle = muted
@@ -371,32 +423,32 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     ctx.beginPath()
-    ctx.moveTo(leftX + 54, 718)
-    ctx.quadraticCurveTo(leftX + 18, 716, leftX + 10, 754)
-    ctx.moveTo(leftX + 10, 754)
-    ctx.lineTo(leftX + 4, 738)
-    ctx.moveTo(leftX + 10, 754)
-    ctx.lineTo(leftX + 24, 746)
+    ctx.moveTo(leftX + 54, 548)
+    ctx.quadraticCurveTo(leftX + 18, 546, leftX + 10, 584)
+    ctx.moveTo(leftX + 10, 584)
+    ctx.lineTo(leftX + 4, 568)
+    ctx.moveTo(leftX + 10, 584)
+    ctx.lineTo(leftX + 24, 576)
     ctx.stroke()
 
     ctx.fillStyle = muted
     ctx.font = `italic 400 26px Georgia, serif`
-    ctx.fillText('you’re now listening to ', leftX + 68, 734)
+    ctx.fillText('you’re now listening to ', leftX + 68, 564)
     const notePrefixW = ctx.measureText('you’re now listening to ').width
     ctx.fillStyle = ink
     ctx.font = `700 26px Georgia, serif`
-    ctx.fillText('A Little About Me', leftX + 68 + notePrefixW, 734)
+    ctx.fillText('A Little About Me', leftX + 68 + notePrefixW, 564)
 
     ctx.fillStyle = muted
     ctx.font = `italic 400 25px Georgia, serif`
     const subNote = 'let me know what you think'
-    ctx.fillText(subNote, leftX + 68, 770)
+    ctx.fillText(subNote, leftX + 68, 600)
     const subNoteW = ctx.measureText(subNote).width
     ctx.strokeStyle = muted
     ctx.lineWidth = 1.6
     ctx.beginPath()
-    ctx.moveTo(leftX + 68, 776)
-    ctx.lineTo(leftX + 68 + subNoteW, 776)
+    ctx.moveTo(leftX + 68, 606)
+    ctx.lineTo(leftX + 68 + subNoteW, 606)
     ctx.stroke()
 
     // Play / Pause circle button
@@ -443,39 +495,186 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     ctx.fillStyle = ink
     ctx.font = `600 25px ${SANS}`
     const curStr = formatClock(currentTime)
-    ctx.fillText(curStr, wfStart, 962)
+    ctx.fillText(curStr, wfStart, 792)
     const curW = ctx.measureText(curStr).width
     ctx.fillStyle = muted
     ctx.font = `450 25px ${SANS}`
-    ctx.fillText(` / ${formatClock(duration)}`, wfStart + curW, 962)
+    ctx.fillText(` / ${formatClock(duration)}`, wfStart + curW, 792)
 
     // Speed pill with real avatar
     ctx.fillStyle = pillBg
     ctx.strokeStyle = pillBorder
     ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.roundRect(790, 924, 110, 56, 28)
+    ctx.roundRect(790, 754, 110, 56, 28)
     ctx.fill()
     ctx.stroke()
 
     ctx.save()
     ctx.beginPath()
-    ctx.arc(818, 952, 22, 0, Math.PI * 2)
+    ctx.arc(818, 782, 22, 0, Math.PI * 2)
     ctx.clip()
     ctx.fillStyle = dark ? '#3a3a3c' : '#e5e5ea'
-    ctx.fillRect(796, 930, 44, 44)
+    ctx.fillRect(796, 760, 44, 44)
     if (avatar) {
-      ctx.drawImage(avatar, 796, 930, 44, 44)
+      ctx.drawImage(avatar, 796, 760, 44, 44)
     }
     ctx.restore()
 
     ctx.fillStyle = ink
     ctx.font = `560 25px ${SANS}`
-    ctx.fillText(`${SPEEDS[speedIndex]}×`, 850, 961)
+    ctx.fillText(`${SPEEDS[speedIndex]}×`, 850, 791)
+
+    // ---------------- QUICK ACTION DOCK UNDER AUDIO CONTROLLER ----------------
+    const iconSize = 104
+    const iconTop = 892
+    for (const item of DOCK_ITEMS) {
+      const ix = item.cx - iconSize / 2
+      const iy = iconTop
+
+      if (item.id === 'cv') {
+        // Neutral Apple-style folder icon for MyCv
+        ctx.save()
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0.10)'
+        ctx.shadowBlur = 18
+        ctx.shadowOffsetY = 6
+        ctx.fillStyle = dark ? '#323236' : '#d4d4d8'
+        ctx.beginPath()
+        ctx.roundRect(ix, iy + 10, 44, 24, 9)
+        ctx.roundRect(ix, iy + 18, iconSize, iconSize - 26, 20)
+        ctx.fill()
+        ctx.restore()
+
+        ctx.fillStyle = dark ? '#252528' : '#f2f2f5'
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.roundRect(ix, iy + 28, iconSize, iconSize - 28, 20)
+        ctx.fill()
+        ctx.stroke()
+
+        // Mini document glyph inside folder
+        ctx.strokeStyle = dark ? '#8e8e93' : '#a1a1aa'
+        ctx.lineWidth = 2.6
+        ctx.beginPath()
+        ctx.roundRect(item.cx - 16, iy + 45, 32, 36, 6)
+        ctx.moveTo(item.cx - 8, iy + 57)
+        ctx.lineTo(item.cx + 8, iy + 57)
+        ctx.moveTo(item.cx - 8, iy + 67)
+        ctx.lineTo(item.cx + 4, iy + 67)
+        ctx.stroke()
+      } else if (item.id === 'whatsapp') {
+        const g = ctx.createLinearGradient(ix, iy, ix, iy + iconSize)
+        g.addColorStop(0, '#4be377')
+        g.addColorStop(1, '#1fb554')
+        ctx.save()
+        ctx.shadowColor = 'rgba(31,181,84,0.22)'
+        ctx.shadowBlur = 18
+        ctx.shadowOffsetY = 6
+        ctx.fillStyle = g
+        ctx.beginPath()
+        ctx.roundRect(ix, iy, iconSize, iconSize, 24)
+        ctx.fill()
+        ctx.restore()
+
+        // White chat bubble + phone glyph
+        ctx.strokeStyle = '#ffffff'
+        ctx.lineWidth = 5
+        ctx.beginPath()
+        ctx.arc(item.cx, iy + iconSize / 2 - 2, 26, 0.72 * Math.PI, 2.52 * Math.PI)
+        ctx.lineTo(item.cx - 24, iy + iconSize / 2 + 24)
+        ctx.closePath()
+        ctx.stroke()
+
+        ctx.fillStyle = '#ffffff'
+        ctx.beginPath()
+        ctx.arc(item.cx - 8, iy + iconSize / 2 - 9, 5, 0, Math.PI * 2)
+        ctx.arc(item.cx + 9, iy + iconSize / 2 + 7, 5, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = '#ffffff'
+        ctx.lineWidth = 4.5
+        ctx.beginPath()
+        ctx.moveTo(item.cx - 8, iy + iconSize / 2 - 8)
+        ctx.quadraticCurveTo(item.cx - 7, iy + iconSize / 2 + 7, item.cx + 8, iy + iconSize / 2 + 7)
+        ctx.stroke()
+      } else if (item.id === 'mail') {
+        const g = ctx.createLinearGradient(ix, iy, ix, iy + iconSize)
+        g.addColorStop(0, '#5ac8fa')
+        g.addColorStop(1, '#0a84ff')
+        ctx.save()
+        ctx.shadowColor = 'rgba(10,132,255,0.22)'
+        ctx.shadowBlur = 18
+        ctx.shadowOffsetY = 6
+        ctx.fillStyle = g
+        ctx.beginPath()
+        ctx.roundRect(ix, iy, iconSize, iconSize, 24)
+        ctx.fill()
+        ctx.restore()
+
+        ctx.fillStyle = '#ffffff'
+        ctx.beginPath()
+        ctx.roundRect(item.cx - 28, iy + 32, 56, 40, 8)
+        ctx.fill()
+        ctx.strokeStyle = '#0a84ff'
+        ctx.lineWidth = 3.6
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        ctx.beginPath()
+        ctx.moveTo(item.cx - 25, iy + 36)
+        ctx.lineTo(item.cx, iy + 55)
+        ctx.lineTo(item.cx + 25, iy + 36)
+        ctx.stroke()
+      } else if (item.id === 'work') {
+        ctx.save()
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.18)'
+        ctx.shadowBlur = 18
+        ctx.shadowOffsetY = 6
+        ctx.fillStyle = dark ? '#2c2c2e' : '#1d1d1f'
+        ctx.beginPath()
+        ctx.roundRect(ix, iy, iconSize, iconSize, 24)
+        ctx.fill()
+        ctx.restore()
+
+        // Layered work / arrow-down glyph
+        ctx.strokeStyle = '#ffffff'
+        ctx.lineWidth = 4
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        ctx.beginPath()
+        ctx.roundRect(item.cx - 22, iy + 27, 44, 30, 7)
+        ctx.moveTo(item.cx, iy + 65)
+        ctx.lineTo(item.cx, iy + 81)
+        ctx.moveTo(item.cx - 8, iy + 73)
+        ctx.lineTo(item.cx, iy + 81)
+        ctx.lineTo(item.cx + 8, iy + 73)
+        ctx.stroke()
+      }
+
+      // Label under each icon
+      ctx.fillStyle = muted
+      ctx.font = `500 22px ${SANS}`
+      ctx.textAlign = 'center'
+      ctx.fillText(item.label, item.cx, iy + iconSize + 34)
+      ctx.textAlign = 'left'
+    }
   }
 
   // Initial draw
   draw()
+
+  function scrubToX(x: number) {
+    const ratio = Math.max(0, Math.min(1, (x - HIT.waveX0) / (HIT.waveX1 - HIT.waveX0)))
+    const nextTime = ratio * (duration || TOTAL_DURATION)
+    audio.currentTime = nextTime
+    currentTime = nextTime
+    userScrolled = false
+    const idx = getActiveIndex(nextTime)
+    lastActiveIdx = idx
+    focusTime(nextTime)
+    dirty = true
+  }
+
+  let scrubbing = false
 
   return {
     canvas,
@@ -514,6 +713,21 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
         dirty = true
       }
 
+      const isIdle = !playing && currentTime === 0
+      const isResting = (now - lastWheelAt) >= 2000 && Math.abs(targetScrollY - scrollY) <= 1
+      if (isResting) scrollTravel = 0
+      const targetPill = isIdle
+        ? (isResting ? 1 : Math.max(0, Math.min(1, 1 - scrollTravel / 180)))
+        : 0
+      const pillDiff = targetPill - playPillScale
+      if (Math.abs(pillDiff) > 0.004) {
+        playPillScale += pillDiff * Math.min(1, dt * 12)
+        dirty = true
+      } else if (playPillScale !== targetPill) {
+        playPillScale = targetPill
+        dirty = true
+      }
+
       if (!dirty) return false
       dirty = false
       lastDrawTime = currentTime
@@ -525,12 +739,30 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
       if (x >= HIT.waveX0 && x <= HIT.waveX1 && y >= HIT.waveY0 && y <= HIT.waveY1) return true
       if (x >= HIT.speedX0 && x <= HIT.speedX1 && y >= HIT.speedY0 && y <= HIT.speedY1) return true
       if (x >= HIT.noteLinkX0 && x <= HIT.noteLinkX1 && y >= HIT.noteLinkY0 && y <= HIT.noteLinkY1) return true
-      if (userScrolled && x >= HIT.nowX0 && x <= HIT.nowX1 && y >= HIT.nowY0 && y <= HIT.nowY1) return true
+      if (y >= HIT.dockY0 && y <= HIT.dockY1 && DOCK_ITEMS.some(item => Math.abs(x - item.cx) <= 64)) return true
+      const isIdle = !playing && currentTime === 0
+      const playPillVisible = isIdle && playPillScale > 0.25
+      if ((playPillVisible || (!isIdle && userScrolled)) && x >= HIT.nowX0 && x <= HIT.nowX1 && y >= HIT.nowY0 && y <= HIT.nowY1) return true
       if (x >= HIT.rightX0 && x <= HIT.rightX1) {
         const contentY = y + scrollY
         return layout.some(p => contentY >= p.top && contentY <= p.bottom)
       }
       return false
+    },
+    startScrub(x, y) {
+      if (x >= HIT.waveX0 && x <= HIT.waveX1 && y >= HIT.waveY0 && y <= HIT.waveY1) {
+        scrubbing = true
+        scrubToX(x)
+        return true
+      }
+      return false
+    },
+    moveScrub(x) {
+      if (!scrubbing) return
+      scrubToX(x)
+    },
+    endScrub() {
+      scrubbing = false
     },
     handleTap(x, y) {
       // Play / pause
@@ -583,8 +815,31 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
         return true
       }
 
-      // Floating "Now" pill
-      if (userScrolled && x >= HIT.nowX0 && x <= HIT.nowX1 && y >= HIT.nowY0 && y <= HIT.nowY1) {
+      // Quick action dock: MyCv, WhatsApp, Mail, MyWork
+      if (y >= HIT.dockY0 && y <= HIT.dockY1) {
+        const hitDock = DOCK_ITEMS.find(item => Math.abs(x - item.cx) <= 64)
+        if (hitDock) {
+          if (hitDock.id === 'cv') window.open('/cv/Alatise_David_Professional_CV.pdf', '_blank', 'noopener,noreferrer')
+          else if (hitDock.id === 'whatsapp') window.open('https://web.whatsapp.com/', '_blank', 'noopener,noreferrer')
+          else if (hitDock.id === 'mail') window.location.href = 'mailto:hello@idavid.dev'
+          else if (hitDock.id === 'work') document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' })
+          return true
+        }
+      }
+
+      // Floating "Play" pill (while reading) or "Now" pill (when scrolled away during playback)
+      const isIdle = !playing && currentTime === 0
+      if (isIdle && playPillScale > 0.25 && x >= HIT.nowX0 && x <= HIT.nowX1 && y >= HIT.nowY0 && y <= HIT.nowY1) {
+        audio.currentTime = 0
+        currentTime = 0
+        userScrolled = false
+        lastActiveIdx = 0
+        targetScrollY = Math.max(minScrollY, Math.min(maxScrollY, (layout[0]?.centerY ?? 0) - LYRICS_FOCUS_Y))
+        void audio.play().then(() => { playing = true; dirty = true }).catch(() => { playing = false })
+        dirty = true
+        return true
+      }
+      if (!isIdle && userScrolled && x >= HIT.nowX0 && x <= HIT.nowX1 && y >= HIT.nowY0 && y <= HIT.nowY1) {
         userScrolled = false
         focusParagraph(getFocusIndex())
         dirty = true
@@ -612,14 +867,18 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     },
     handleWheel(x, _y, deltaY) {
       if (x < HIT.rightX0 || x > HIT.rightX1) return false
+      lastWheelAt = performance.now()
+      scrollTravel = Math.min(220, scrollTravel + Math.abs(deltaY) * 1.45)
       targetScrollY = Math.max(minScrollY, Math.min(maxScrollY, targetScrollY + deltaY * 1.45))
-      const focusIdx = getFocusIndex()
-      const active = layout[focusIdx]
-      if (active) {
-        const focusedY = !playing && currentTime === 0 && focusIdx === MAIN_START_INDEX
-          ? Math.max(minScrollY, Math.min(maxScrollY, active.top - LYRICS_READING_TOP_Y))
-          : Math.max(minScrollY, Math.min(maxScrollY, active.centerY - LYRICS_FOCUS_Y))
-        userScrolled = Math.abs(targetScrollY - focusedY) > 150
+      if (!playing && currentTime === 0) {
+        userScrolled = false
+      } else {
+        const focusIdx = getFocusIndex()
+        const active = layout[focusIdx]
+        if (active) {
+          const focusedY = Math.max(minScrollY, Math.min(maxScrollY, active.centerY - LYRICS_FOCUS_Y))
+          userScrolled = Math.abs(targetScrollY - focusedY) > 150
+        }
       }
       dirty = true
       return true

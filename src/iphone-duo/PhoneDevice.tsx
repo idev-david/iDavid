@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type ComponentProps } from 'react'
 import { useMotionValueEvent, useReducedMotion } from 'motion/react'
-import { ACESFilmicToneMapping, AmbientLight, CanvasTexture, DirectionalLight, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Texture } from 'three'
+import { ACESFilmicToneMapping, AmbientLight, Box3, CanvasTexture, DirectionalLight, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Texture } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { loadPhone } from './model'
 import { foldChoreography } from './fold-choreography'
@@ -10,6 +10,9 @@ export type LiveScreen = {
   canvas: HTMLCanvasElement
   tick: () => boolean
   isInteractiveAt: (x: number, y: number) => boolean
+  startScrub?: (x: number, y: number) => boolean
+  moveScrub?: (x: number) => void
+  endScrub?: () => void
   handleTap: (x: number, y: number) => boolean
   handleWheel: (x: number, y: number, deltaY: number) => boolean
 }
@@ -30,11 +33,44 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
   const canvas = useRef<HTMLCanvasElement>(null)
   const targetRef = useRef<HTMLButtonElement>(null)
   const surface = useRef<Surface & { camera: PerspectiveCamera; resize: () => void } | undefined>(undefined)
-  const drag = useRef<{ x: number; y: number; value: number; orient: number; axis: 'x' | 'y' | null; moved: boolean; allowRotate: boolean } | undefined>(undefined)
+  const drag = useRef<{ x: number; y: number; value: number; orient: number; axis: 'x' | 'y' | null; moved: boolean; allowRotate: boolean; scrubbing?: boolean } | undefined>(undefined)
   const suppressClick = useRef(false)
   const [status, setStatus] = useState('Loading Apple model…')
   const [ready, setReady] = useState(false)
   const [amount, setAmount] = useState(progress.get())
+  const syncTargetBounds = (model: PhoneModel, camera: PerspectiveCamera) => {
+    const btn = targetRef.current
+    if (!btn) return
+    const box = new Box3().setFromObject(model.body)
+    if (box.isEmpty()) return
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+    const corner = new Vector3()
+    for (let ix = 0; ix < 2; ix++) {
+      for (let iy = 0; iy < 2; iy++) {
+        for (let iz = 0; iz < 2; iz++) {
+          corner.set(
+            ix ? box.max.x : box.min.x,
+            iy ? box.max.y : box.min.y,
+            iz ? box.max.z : box.min.z,
+          ).project(camera)
+          minX = Math.min(minX, corner.x)
+          maxX = Math.max(maxX, corner.x)
+          minY = Math.min(minY, corner.y)
+          maxY = Math.max(maxY, corner.y)
+        }
+      }
+    }
+    const left = Math.max(0, (minX * 0.5 + 0.5) * 100)
+    const right = Math.min(100, (maxX * 0.5 + 0.5) * 100)
+    const top = Math.max(0, (-maxY * 0.5 + 0.5) * 100)
+    const bottom = Math.min(100, (-minY * 0.5 + 0.5) * 100)
+    btn.style.left = `${left.toFixed(2)}%`
+    btn.style.top = `${top.toFixed(2)}%`
+    btn.style.width = `${Math.max(1, right - left).toFixed(2)}%`
+    btn.style.height = `${Math.max(1, bottom - top).toFixed(2)}%`
+    btn.style.right = 'auto'
+    btn.style.bottom = 'auto'
+  }
   const update = useEffectEvent(() => {
     const current = surface.current
     if (!current) return
@@ -69,6 +105,7 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
     current.model.cover.uniforms.bodyInverse.value.copy(current.model.body.matrixWorld).invert()
     current.renderer.toneMappingExposure = exposure
     current.draw()
+    syncTargetBounds(current.model, current.camera)
   })
   const notifyReady = useEffectEvent(() => onReady?.())
   useMotionValueEvent(progress, 'change', setAmount)
@@ -111,6 +148,7 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
       camera.fov = 2 * Math.atan(span / 88) * 180 / Math.PI
       camera.updateProjectionMatrix()
       render()
+      if (model) syncTargetBounds(model, camera)
     }
     const observer = new ResizeObserver(resize)
     observer.observe(element)
@@ -238,6 +276,36 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
     <button ref={targetRef} className="duo-device-target" type="button" aria-label="Fold or unfold phone" aria-pressed={amount >= 0.5} disabled={!ready}
       onPointerDown={event => {
         if (event.button !== 0) return
+        const current = surface.current
+        const target = canvas.current
+        if (current && target) {
+          const rect = target.getBoundingClientRect()
+          const pointer = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
+          const raycaster = new Raycaster()
+          raycaster.setFromCamera(pointer, current.camera)
+          const hits = raycaster.intersectObject(current.model.body, true)
+          if (hits.length === 0) return
+          if (liveScreen?.startScrub && progress.get() >= 0.5) {
+            const screenHit = hits.find(item => {
+              const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
+              return materials.includes(current.model.screen)
+            })
+            if (screenHit?.uv && liveScreen.startScrub(screenHit.uv.x * liveScreen.canvas.width, (1 - screenHit.uv.y) * liveScreen.canvas.height)) {
+              drag.current = {
+                x: event.clientX,
+                y: event.clientY,
+                value: progress.get(),
+                orient: orientation.get(),
+                axis: null,
+                moved: true,
+                allowRotate: false,
+                scrubbing: true,
+              }
+              event.currentTarget.setPointerCapture(event.pointerId)
+              return
+            }
+          }
+        }
         drag.current = {
           x: event.clientX,
           y: event.clientY,
@@ -251,25 +319,48 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
       }}
       onPointerMove={event => {
         const start = drag.current
-        if (!start) {
+        if (start?.scrubbing) {
           const current = surface.current
           const target = canvas.current
-          let overIcon = false
-          if (current && target && isScreenIconAt) {
+          if (current && target && liveScreen?.moveScrub) {
             const rect = target.getBoundingClientRect()
             const pointer = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
             const raycaster = new Raycaster()
             raycaster.setFromCamera(pointer, current.camera)
-            const hit = raycaster.intersectObject(current.model.body, true).find(item => {
+            const screenHit = raycaster.intersectObject(current.model.body, true).find(item => {
               const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
-              return materials.includes(current.model.cover) || materials.includes(current.model.screen)
+              return materials.includes(current.model.screen)
             })
-            if (hit?.uv) {
-              const materials = Array.isArray(hit.object.material) ? hit.object.material : [hit.object.material]
-              overIcon = isScreenIconAt(hit.uv.x, 1 - hit.uv.y, materials.includes(current.model.cover))
+            if (screenHit?.uv) {
+              liveScreen.moveScrub(screenHit.uv.x * liveScreen.canvas.width)
             }
           }
-          event.currentTarget.style.cursor = overIcon ? 'pointer' : 'grab'
+          return
+        }
+        if (!start) {
+          const current = surface.current
+          const target = canvas.current
+          let overBody = false
+          let overIcon = false
+          if (current && target) {
+            const rect = target.getBoundingClientRect()
+            const pointer = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
+            const raycaster = new Raycaster()
+            raycaster.setFromCamera(pointer, current.camera)
+            const hits = raycaster.intersectObject(current.model.body, true)
+            overBody = hits.length > 0
+            if (overBody && isScreenIconAt) {
+              const hit = hits.find(item => {
+                const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
+                return materials.includes(current.model.cover) || materials.includes(current.model.screen)
+              })
+              if (hit?.uv) {
+                const materials = Array.isArray(hit.object.material) ? hit.object.material : [hit.object.material]
+                overIcon = isScreenIconAt(hit.uv.x, 1 - hit.uv.y, materials.includes(current.model.cover))
+              }
+            }
+          }
+          event.currentTarget.style.cursor = overIcon ? 'pointer' : overBody ? 'grab' : 'default'
           return
         }
         const dx = start.x - event.clientX
@@ -285,24 +376,20 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
         // if (start.axis === 'y') {
         //   setOrientation(start.orient + dy / Math.max(180, event.currentTarget.clientHeight * 0.48))
         // } else {
-        setValue(start.value + dx / (event.currentTarget.clientWidth * 0.5))
+        const dragSpan = (canvas.current?.clientWidth || event.currentTarget.clientWidth) * 0.5
+        setValue(start.value + dx / dragSpan)
         // }
       }}
       onPointerUp={() => {
         const finished = drag.current
+        if (finished?.scrubbing) liveScreen?.endScrub?.()
         suppressClick.current = finished?.moved ?? false
         drag.current = undefined
-        // Portrait rotation paused for now
-        // if (finished?.axis === 'y') {
-        //   goOrientation(orientation.get() >= 0.5 ? 1 : 0, false)
-        // }
       }}
       onPointerCancel={() => {
         const cancelled = drag.current
-        // Portrait rotation paused for now
-        // if (cancelled?.axis === 'y') setOrientation(cancelled.orient)
-        // else
-        if (cancelled) setValue(cancelled.value)
+        if (cancelled?.scrubbing) liveScreen?.endScrub?.()
+        else if (cancelled) setValue(cancelled.value)
         drag.current = undefined
         suppressClick.current = true
       }}
@@ -312,18 +399,22 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
         const current = surface.current
         const target = canvas.current
         let iconHandled = false
-        if (current && target && onScreenIconTap && event.detail !== 0) {
+        if (current && target && event.detail !== 0) {
           const rect = target.getBoundingClientRect()
           const pointer = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
           const raycaster = new Raycaster()
           raycaster.setFromCamera(pointer, current.camera)
-          const hit = raycaster.intersectObject(current.model.body, true).find(item => {
-            const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
-            return materials.includes(current.model.cover) || materials.includes(current.model.screen)
-          })
-          if (hit?.uv) {
-            const materials = Array.isArray(hit.object.material) ? hit.object.material : [hit.object.material]
-            iconHandled = onScreenIconTap(hit.uv.x, 1 - hit.uv.y, materials.includes(current.model.cover))
+          const hits = raycaster.intersectObject(current.model.body, true)
+          if (hits.length === 0) return
+          if (onScreenIconTap) {
+            const hit = hits.find(item => {
+              const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
+              return materials.includes(current.model.cover) || materials.includes(current.model.screen)
+            })
+            if (hit?.uv) {
+              const materials = Array.isArray(hit.object.material) ? hit.object.material : [hit.object.material]
+              iconHandled = onScreenIconTap(hit.uv.x, 1 - hit.uv.y, materials.includes(current.model.cover))
+            }
           }
         }
         if (!iconHandled) toggle(event.detail === 0)

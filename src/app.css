@@ -45,7 +45,7 @@ a { color: inherit; }
 .portfolio-phone { display: flex; width: 100%; flex-direction: column; align-items: center; padding: 0; }
 .portfolio-phone .duo-background { border-radius: 0; background: transparent; }
 .portfolio-phone .duo-device { position: relative; height: min(74svh, 800px); min-height: 460px; }
-.portfolio-phone .duo-device-target { inset: 0; cursor: grab; }
+.portfolio-phone .duo-device-target { border-radius: clamp(24px, 3.4vw, 42px); cursor: grab; }
 .portfolio-phone .duo-device-target:active { cursor: grabbing; }
 .story-screen { position: absolute; z-index: 4; overflow: hidden; border-radius: clamp(22px, 3.2vw, 38px); background: #fff; color: #1d1d1f; opacity: 0; pointer-events: none; transition: opacity .34s cubic-bezier(.22, 1, .36, 1), background .3s ease, color .3s ease; }
 .story-screen.is-visible { opacity: 1; pointer-events: auto; }
