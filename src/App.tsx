@@ -164,6 +164,7 @@ export default function App() {
   const [dark, setDark] = useState(false)
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null)
   const [phoneOverlay, setPhoneOverlay] = useState<'time' | 'search' | 'wifi' | null>(null)
+  const [openSkillFolder, setOpenSkillFolder] = useState<string | null>(null)
   const [phoneTime, setPhoneTime] = useState(() => new Date())
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -425,13 +426,16 @@ export default function App() {
   }, [helloComplete])
 
   useEffect(() => {
-    if (!phoneOverlay) return
+    if (!phoneOverlay && !openSkillFolder) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPhoneOverlay(null)
+      if (event.key === 'Escape') {
+        setPhoneOverlay(null)
+        setOpenSkillFolder(null)
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [phoneOverlay])
+  }, [phoneOverlay, openSkillFolder])
 
   useEffect(() => {
     if (phoneOverlay !== 'time') return
@@ -449,6 +453,7 @@ export default function App() {
 
   const handleHelloComplete = useCallback(() => setHelloComplete(true), [])
   const visibleProjects = selectedSkill ? projects.filter(project => project.stack.includes(selectedSkill)) : projects
+  const folderProjects = openSkillFolder ? projects.filter(project => project.stack.includes(openSkillFolder)) : []
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
   const searchResults = normalizedQuery ? [
     ...projects.filter(project => `${project.title} ${project.subtitle} ${project.description} ${project.type} ${project.stack.join(' ')}`.toLocaleLowerCase().includes(normalizedQuery)).map(project => ({
@@ -567,13 +572,38 @@ export default function App() {
     </section>
 
     <section className="skills-section section-shell" id="skills">
-      <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Built with intention<span>.</span></h2></div><p className="section-aside">Select a tool to see the projects where it comes to life.</p></div>
-      <div className="skill-carousel" aria-label="Languages and technologies">
-        {skills.map((skill, index) => <button className={`skill-card${selectedSkill === skill ? ' active' : ''}`} type="button" key={skill} aria-label={`${skill}: ${projects.filter(project => project.stack.includes(skill)).length} associated projects`} onClick={() => { setSelectedSkill(selectedSkill === skill ? null : skill); document.querySelector('#work')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
-          <span className="skill-index">{String(index + 1).padStart(2, '0')}</span><span className="skill-name">{skill}</span><span className="skill-count">{projects.filter(project => project.stack.includes(skill)).length} {projects.filter(project => project.stack.includes(skill)).length === 1 ? 'project' : 'projects'}</span><span className="skill-arrow" aria-hidden="true">↗</span>
-        </button>)}
+      <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Built with intention<span>.</span></h2></div><p className="section-aside">Open a tool folder to explore the projects built with it.</p></div>
+      <div className="skill-folder-grid" aria-label="Languages and technologies">
+        {skills.map(skill => {
+          const associatedProjects = projects.filter(project => project.stack.includes(skill))
+          const previewProjects = associatedProjects.slice(0, 3)
+          return <button className={`skill-folder${selectedSkill === skill ? ' active' : ''}`} type="button" key={skill} aria-label={`Open ${skill} folder, ${associatedProjects.length} associated projects`} aria-haspopup="dialog" onClick={() => setOpenSkillFolder(skill)}>
+            <span className="skill-folder-art" aria-hidden="true">
+              <span className="skill-folder-body">
+                <svg className="skill-folder-back" viewBox="0 0 456 386" aria-hidden="true">
+                  <path d="M0 34C0 15.222 15.222 0 34 0h112c20 0 28 6 35 16s15 16 34 16h209c17.673 0 32 14.327 32 32v290c0 17.673-14.327 32-32 32H32c-17.673 0-32-14.327-32-32Z" />
+                </svg>
+                <span className={`skill-folder-preview count-${previewProjects.length}`}>
+                  {previewProjects.map((project, previewIndex) => (
+                    <span className={`skill-folder-thumb thumb-${previewIndex + 1}`} key={project.id}>
+                      <img src={`/work/${project.id}.jpg`} alt="" />
+                    </span>
+                  ))}
+                </span>
+                <span className="skill-folder-front">
+                  <svg className="skill-folder-glyph" viewBox="0 0 48 40" aria-hidden="true">
+                    <rect className="glyph-back" x="5" y="7" width="23" height="18" rx="5" transform="rotate(-9 16.5 16)" />
+                    <rect className="glyph-front" x="19" y="13" width="23" height="18" rx="5" />
+                  </svg>
+                </span>
+              </span>
+            </span>
+            <span className="skill-folder-label">{skill}</span>
+            <span className="skill-folder-count">{associatedProjects.length} {associatedProjects.length === 1 ? 'project' : 'projects'}</span>
+          </button>
+        })}
       </div>
-      <p className="skill-hint">Hover to preview project count <span>·</span> Select to filter work</p>
+      <p className="skill-hint">Hover a folder to preview its projects <span>·</span> Open one to explore the work</p>
     </section>
 
     <SelectedWorkCarousel
@@ -590,6 +620,28 @@ export default function App() {
 
     <button className="theme-toggle" type="button" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><span />{dark ? 'Light' : 'Dark'}</button>
     <button className="sound-toggle" type="button" onClick={enablePhoneSounds} aria-pressed={soundEnabled && !soundBlocked} aria-label={soundEnabled && !soundBlocked ? 'Turn phone sounds off' : 'Enable phone sounds'}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" /><path className={soundEnabled && !soundBlocked ? 'sound-wave is-on' : 'sound-wave'} d="M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" /></svg>{!soundEnabled ? 'Sound off' : soundBlocked ? 'Tap sound' : 'Sound on'}</button>
+    {openSkillFolder && <div className="skill-folder-backdrop" onClick={() => setOpenSkillFolder(null)}>
+      <section className="skill-folder-modal" role="dialog" aria-modal="true" aria-labelledby="skill-folder-title" onClick={event => event.stopPropagation()}>
+        <button className="skill-folder-close" type="button" onClick={() => setOpenSkillFolder(null)} aria-label="Close folder preview">×</button>
+        <div className="skill-folder-modal-header">
+          <p className="phone-overlay-kicker">Tool folder · {folderProjects.length} {folderProjects.length === 1 ? 'project' : 'projects'}</p>
+          <h2 id="skill-folder-title">{openSkillFolder}</h2>
+          <p>{folderProjects.length ? `A closer look at the work built with ${openSkillFolder}.` : `This skill is part of the toolkit. Project mappings for ${openSkillFolder} are not listed yet.`}</p>
+        </div>
+        {folderProjects.length > 0 ? <div className="skill-folder-projects">
+          {folderProjects.map((project, index) => <button type="button" className="skill-folder-project" key={project.id} onClick={() => {
+            setSelectedSkill(openSkillFolder)
+            setOpenSkillFolder(null)
+            window.setTimeout(() => document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
+          }}>
+            <span className="skill-folder-project-image"><img src={`/work/${project.id}.jpg`} alt="" loading={index > 1 ? 'lazy' : undefined} /></span>
+            <span className="skill-folder-project-copy"><span>{project.type}</span><strong>{project.title}</strong><small>{project.subtitle}</small><span className="skill-folder-project-stack">{project.stack.slice(0, 5).join(' · ')}</span></span>
+            <span className="skill-folder-project-arrow" aria-hidden="true">↗</span>
+          </button>)}
+        </div> : <div className="skill-folder-no-projects"><span>⌘</span><p>No named projects are currently mapped to this tool. The folder is ready for future work.</p></div>}
+        <div className="skill-folder-modal-footer"><span>iDavid · Tools behind the work</span><button type="button" onClick={() => { setSelectedSkill(folderProjects.length ? openSkillFolder : null); setOpenSkillFolder(null); document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{folderProjects.length ? `Show all ${openSkillFolder} work` : 'Browse all projects'} <span aria-hidden="true">↗</span></button></div>
+      </section>
+    </div>}
     {phoneOverlay && <div className="phone-overlay-backdrop" onClick={() => setPhoneOverlay(null)}>
       <section className="phone-overlay" role="dialog" aria-modal="true" aria-labelledby="phone-overlay-title" onClick={event => event.stopPropagation()}>
         <button className="phone-overlay-close" type="button" onClick={() => setPhoneOverlay(null)} aria-label="Close">×</button>
