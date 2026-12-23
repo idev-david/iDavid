@@ -776,8 +776,8 @@ export default function App() {
         <div
           className="nav-dropdown"
           ref={contactMenuRef}
-          onMouseEnter={() => openMenu('contact')}
-          onMouseLeave={scheduleCloseMenu}
+          onPointerEnter={e => { if (e.pointerType === 'mouse') openMenu('contact') }}
+          onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleCloseMenu() }}
         >
           <button
             type="button"
@@ -798,8 +798,8 @@ export default function App() {
         <div
           className="nav-dropdown"
           ref={availableMenuRef}
-          onMouseEnter={() => openMenu('available')}
-          onMouseLeave={scheduleCloseMenu}
+          onPointerEnter={e => { if (e.pointerType === 'mouse') openMenu('available') }}
+          onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleCloseMenu() }}
         >
           <button
             type="button"

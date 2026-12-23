@@ -11,7 +11,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; }
-button, a { -webkit-tap-highlight-color: transparent; }
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 a { color: inherit; }
 .portfolio { --paper: #f5f5f7; --elevated: #fff; --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7; --soft: #ececef; min-height: 100vh; overflow: hidden; background: var(--paper); color: var(--ink); transition: color .35s ease, background .35s ease; }
 .portfolio-dark { --paper: #101010; --elevated: #1a1a19; --ink: #f4f4f2; --muted: #a0a09c; --line: #30302f; --soft: #191918; color-scheme: dark; }
@@ -596,6 +596,15 @@ a { color: inherit; }
   .invites-headline { font-size: clamp(28px, 3.2vw, 40px); }
   .invites-actions { margin-top: 12px; }
   .invites-nav { margin-top: 10px; }
+}
+@media (hover: none) {
+  .skill-folder:hover .skill-folder-back,
+  .skill-folder:hover .skill-folder-front,
+  .skill-folder:hover .skill-folder-tab-logos,
+  .skill-folder:hover .skill-folder-thumb,
+  .skill-folder:hover .skill-folder-label,
+  .skill-folder:hover .skill-folder-count { transform: none; opacity: inherit; }
+  .skill-folder:hover .skill-folder-count { opacity: .76; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
