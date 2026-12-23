@@ -612,6 +612,12 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (isMobile) return
+    void import('./iphone-duo/PhoneDevice')
+    void fetch('/models/iphone-duo.glb').catch(() => undefined)
+  }, [isMobile])
+
+  useEffect(() => {
     if (!helloComplete) return
     setLoaderLeaving(true)
     const timer = window.setTimeout(() => setLoaderVisible(false), 220)
@@ -767,6 +773,7 @@ export default function App() {
   const visitorDate = dateParts()
   const davidDate = dateParts('Africa/Lagos')
   return <main className={`portfolio ${dark ? 'portfolio-dark' : ''}`}>
+    {helloComplete && <>
     <header className="site-header">
       <a className="wordmark" href="#top" aria-label="iDavid home"><img src="/id-logo.svg" alt="" /><span>iDavid</span></a>
       <nav className="desktop-nav" aria-label="Main navigation">
@@ -950,7 +957,7 @@ export default function App() {
             </div>
             {!deviceReady ? (
               <div className="duo-hinge-dock">
-                <p className="duo-hinge-readout">Lightweight view · Loading 3D iPhone Duo in background…</p>
+                <p className="duo-hinge-readout">Lightweight device mounted · Slow connection detected, 3D device loading in background…</p>
                 <ScrollCue sectionId="top" targetId="skills" label="Scroll down to expertise" />
               </div>
             ) : (
@@ -1126,6 +1133,7 @@ export default function App() {
         </>}
       </section>
     </div>}
+    </>}
     {loaderVisible && <HelloLoader leaving={loaderLeaving} onCycle={handleHelloComplete} />}
   </main>
 }

@@ -493,7 +493,7 @@ a { color: inherit; }
 .status-detail > span:last-child { grid-column: 2; color: var(--muted); font-size: 11px; font-weight: 400; }
 .status-detail-dot { width: 9px; height: 9px; border-radius: 50%; background: #4b9f70; box-shadow: 0 0 0 4px rgb(75 159 112 / .12); }
 @keyframes phone-overlay-in { from { opacity: 0; } to { opacity: 1; } }
-.hello-loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; color: #fff; background: #000; opacity: 1; transition: opacity .22s ease, visibility 0s linear .22s; }
+.hello-loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; color: #fff; background: #000; opacity: 1; touch-action: none; overscroll-behavior: none; transition: opacity .22s ease, visibility 0s linear .22s; }
 .hello-loader.is-leaving { visibility: hidden; opacity: 0; pointer-events: none; }
 .hello-loader-mark { width: min(74vw, 530px); }
 .hello-loader-mark svg { display: block; width: 100%; height: auto; overflow: visible; transform: scale(0.5); transform-origin: 50% 50%; }
