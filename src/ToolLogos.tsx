@@ -150,6 +150,18 @@ export function ToolLogo({ tool }: { tool: string }) {
     )
   }
 
+  if (key === 'flutter') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect width="24" height="24" fill="#ffffff" />
+        <path d="M13.6 3.5 5.2 11.9l2.6 2.6L18.8 3.5h-5.2Z" fill="#47C5FB" />
+        <path d="m13.6 11.4-4.5 4.5 2.6 2.6 2-2 5.1-5.1h-5.2Z" fill="#47C5FB" />
+        <path d="m11.7 18.5 1.9 1.9h5.2l-4.5-4.5-2.6 2.6Z" fill="#00569E" />
+        <path d="m9.1 15.9 2.6-2.6 2.6 2.6-2.6 2.6-2.6-2.6Z" fill="#00B5F8" />
+      </svg>
+    )
+  }
+
   if (key === 'three.js') {
     // Authentic Three.js 4x4 subdivided wireframe triangle
     return (
