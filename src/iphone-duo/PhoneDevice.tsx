@@ -1,10 +1,16 @@
 import { useEffect, useEffectEvent, useRef, useState, type ComponentProps } from 'react'
 import { useMotionValueEvent, useReducedMotion } from 'motion/react'
-import { ACESFilmicToneMapping, AmbientLight, Box3, CanvasTexture, DirectionalLight, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Texture } from 'three'
+import { ACESFilmicToneMapping, AmbientLight, Box3, CanvasTexture, DirectionalLight, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Material, type Mesh, type Object3D, type Texture } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { loadPhone } from './model'
 import { foldChoreography } from './fold-choreography'
 import { useFoldablePhone } from './FoldablePhone'
+
+function getMaterials(object: Object3D): Material[] {
+  if (!('material' in object)) return []
+  const mat = (object as Mesh).material
+  return Array.isArray(mat) ? mat : [mat]
+}
 
 export type LiveScreen = {
   canvas: HTMLCanvasElement
@@ -239,10 +245,9 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
       const pointer = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
       const raycaster = new Raycaster()
       raycaster.setFromCamera(pointer, current.camera)
-      const hit = raycaster.intersectObject(current.model.body, true).find(item => {
-        const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
-        return materials.includes(current.model.screen)
-      })
+      const hit = raycaster.intersectObject(current.model.body, true).find(item =>
+        getMaterials(item.object).includes(current.model.screen),
+      )
       if (hit?.uv && liveScreen.handleWheel(hit.uv.x * liveScreen.canvas.width, (1 - hit.uv.y) * liveScreen.canvas.height, event.deltaY)) {
         event.preventDefault()
       }
@@ -286,10 +291,9 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
           const hits = raycaster.intersectObject(current.model.body, true)
           if (hits.length === 0) return
           if (liveScreen?.startScrub && progress.get() >= 0.5) {
-            const screenHit = hits.find(item => {
-              const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
-              return materials.includes(current.model.screen)
-            })
+            const screenHit = hits.find(item =>
+              getMaterials(item.object).includes(current.model.screen),
+            )
             if (screenHit?.uv && liveScreen.startScrub(screenHit.uv.x * liveScreen.canvas.width, (1 - screenHit.uv.y) * liveScreen.canvas.height)) {
               drag.current = {
                 x: event.clientX,
@@ -327,10 +331,9 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
             const pointer = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
             const raycaster = new Raycaster()
             raycaster.setFromCamera(pointer, current.camera)
-            const screenHit = raycaster.intersectObject(current.model.body, true).find(item => {
-              const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
-              return materials.includes(current.model.screen)
-            })
+            const screenHit = raycaster.intersectObject(current.model.body, true).find(item =>
+              getMaterials(item.object).includes(current.model.screen),
+            )
             if (screenHit?.uv) {
               liveScreen.moveScrub(screenHit.uv.x * liveScreen.canvas.width)
             }
@@ -351,12 +354,11 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
             overBody = hits.length > 0
             if (overBody && isScreenIconAt) {
               const hit = hits.find(item => {
-                const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
+                const materials = getMaterials(item.object)
                 return materials.includes(current.model.cover) || materials.includes(current.model.screen)
               })
               if (hit?.uv) {
-                const materials = Array.isArray(hit.object.material) ? hit.object.material : [hit.object.material]
-                overIcon = isScreenIconAt(hit.uv.x, 1 - hit.uv.y, materials.includes(current.model.cover))
+                overIcon = isScreenIconAt(hit.uv.x, 1 - hit.uv.y, getMaterials(hit.object).includes(current.model.cover))
               }
             }
           }
@@ -408,12 +410,11 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
           if (hits.length === 0) return
           if (onScreenIconTap) {
             const hit = hits.find(item => {
-              const materials = Array.isArray(item.object.material) ? item.object.material : [item.object.material]
+              const materials = getMaterials(item.object)
               return materials.includes(current.model.cover) || materials.includes(current.model.screen)
             })
             if (hit?.uv) {
-              const materials = Array.isArray(hit.object.material) ? hit.object.material : [hit.object.material]
-              iconHandled = onScreenIconTap(hit.uv.x, 1 - hit.uv.y, materials.includes(current.model.cover))
+              iconHandled = onScreenIconTap(hit.uv.x, 1 - hit.uv.y, getMaterials(hit.object).includes(current.model.cover))
             }
           }
         }
