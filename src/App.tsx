@@ -14,18 +14,149 @@ type Project = CarouselProject
 
 const projects: Project[] = [
   {
-    id: 'zapiack', title: 'Zapiack', subtitle: 'Communications platform · Backend services',
-    description: 'Contributed to API-driven communication workflows that bring email, SMS, and messaging automation into a unified platform.',
-    stack: ['JavaScript', 'Node.js', 'Express', 'REST APIs', 'Webhooks', 'Git', 'GitHub'], type: 'Platform engineering',
+    id: 'sydhustle',
+    title: 'sydHustle',
+    subtitle: 'Service marketplace · iOS, Android & Backend',
+    description: 'A two-sided mobile marketplace for getting tasks done and finding paid work—post requests, discover skilled providers nearby, chat in-app, moderate content, and settle payments through an integrated wallet.',
+    stack: ['React Native', 'Expo', 'Node.js', 'Express', 'REST APIs', 'Webhooks', 'OpenAI Moderation API'],
+    type: 'Live marketplace',
+    url: 'https://idavid.dev/sydhustle',
   },
-  { id: 'growli', title: 'Growli', subtitle: 'Mobile productivity · Product contribution', description: 'Helped build a productivity experience that pairs intentional screen time with focused tasks, progress, streaks, and social challenges.', stack: ['JavaScript', 'React Native', 'Expo', 'Git', 'GitHub'], type: 'Mobile application' },
-  { id: 'mamba', title: 'Mamba.app', subtitle: 'TikTok Shop analytics · Full-stack contribution', description: 'Built frontend analytics experiences and contributed to backend work, connecting platform data to clear, useful product views.', stack: ['JavaScript', 'React', 'Node.js', 'API integration', 'HTML', 'CSS', 'Git'], type: 'Analytics platform' },
-  { id: 'enlyte', title: 'Enlyte', subtitle: 'Software engineering · Contract contribution', description: 'Worked across frontend and backend features, connecting user-facing application workflows with services and APIs.', stack: ['JavaScript', 'React', 'Node.js', 'Python', 'API integration', 'Git', 'GitHub'], type: 'Product engineering' },
-  { id: 'sydhustle', title: 'sydHustle', subtitle: 'Service marketplace · Software engineering', description: 'Contributed across marketplace features, backend services, payment flows, webhooks, and content moderation for iOS and Android.', stack: ['JavaScript', 'React Native', 'Node.js', 'Express', 'REST APIs', 'Webhooks', 'OpenAI Moderation API', 'Git', 'GitHub'], type: 'Live marketplace' },
-  { id: 'homerun', title: 'HomeRun', subtitle: 'Mobile application · Frontend contribution', description: 'Developed mobile frontend experiences and API integrations that connect product workflows to backend services.', stack: ['JavaScript', 'React Native', 'API integration', 'Git'], type: 'Mobile application' },
-  { id: 'idavid-portfolio', title: 'iDavid Portfolio', subtitle: 'Personal portfolio · Interactive 3D experience', description: 'An editorial portfolio with a live world clock, an interactive folding-phone hero, and a project explorer that connects tools to the work.', stack: ['React', 'TypeScript', 'HTML', 'CSS', 'Three.js', 'Motion', 'WebGL', 'Vite'], type: 'Personal project' },
-  { id: 'kolomoni', title: 'Kolomoni', subtitle: 'POS systems · Quality engineering', description: 'Tested POS workflows, reported reproducible issues, and supported functional and regression checks to improve operational reliability.', stack: ['Functional testing', 'Regression testing', 'POS testing', 'Bug reporting'], type: 'Quality engineering' },
-  { id: 'eposnow', title: 'Eposnow', subtitle: 'Remote software testing · QA contribution', description: 'Checked software features and user workflows, documented defects, and communicated findings to support release quality.', stack: ['Functional testing', 'Bug reporting'], type: 'Quality engineering' },
+  {
+    id: 'soundwave',
+    title: 'Soundwave',
+    subtitle: 'Music streaming UI · 700+ responsive pages',
+    description: 'A complete music streaming web experience spanning playlists, charts, artist profiles, and an embedded audio player—engineered with consistent design systems and fast client-side navigation.',
+    stack: ['TypeScript', 'React', 'Next.js', 'HTML', 'CSS'],
+    type: 'Web application',
+    url: 'https://idavid.dev/soundwave',
+  },
+  {
+    id: 'growli',
+    title: 'Growli',
+    subtitle: 'iOS plant care companion · AI diagnosis',
+    description: 'An intelligent plant care mobile experience featuring AI-powered diagnosis, species identification, daily care routines, and a light meter built for practical, ongoing plant maintenance.',
+    stack: ['React Native', 'Expo', 'OpenAI Moderation API', 'AI agent workflows'],
+    type: 'Mobile application',
+    url: 'https://idavid.dev/growli',
+  },
+  {
+    id: 'stakewell',
+    title: 'Stakewell',
+    subtitle: 'DeFi staking dashboard · Portfolio clarity',
+    description: 'A DeFi staking platform focused on clarity at scale—streamlined wallet connections, live yield analytics, and structured portfolio views that make complex financial data approachable.',
+    stack: ['TypeScript', 'React', 'Next.js', 'API integration'],
+    type: 'Web3 platform',
+    url: 'https://idavid.dev/stakewell',
+  },
+  {
+    id: 'campingplan',
+    title: 'CampingPlan',
+    subtitle: 'Outdoor trip planner · Maps & live weather',
+    description: 'A trip-planning product for outdoor enthusiasts with interactive park maps, live weather integration, and smart packing lists designed to simplify preparation from research to departure.',
+    stack: ['TypeScript', 'React', 'Next.js', 'API integration'],
+    type: 'Product engineering',
+    url: 'https://idavid.dev/campingplan',
+  },
+  {
+    id: 'events-guide',
+    title: 'Events Guide',
+    subtitle: 'Community discovery · Event browsing flows',
+    description: 'A community events platform helping people discover local happenings through fast filtering, rich event detail pages, and a responsive layout built for everyday mobile and desktop browsing.',
+    stack: ['TypeScript', 'React', 'Next.js', 'HTML', 'CSS'],
+    type: 'Discovery platform',
+    url: 'https://idavid.dev/events-guide',
+  },
+  {
+    id: 'homerun',
+    title: 'Homerun',
+    subtitle: 'Cross-platform mobile app · Product engineering',
+    description: 'End-to-end mobile product experience with intuitive user flows, deliberate visual hierarchy, and clean API integrations tailored to how real users complete core daily tasks.',
+    stack: ['Flutter', 'REST APIs', 'API integration'],
+    type: 'Mobile application',
+    url: 'https://idavid.dev/homerun',
+  },
+  {
+    id: 'mobile-dashboard',
+    title: 'Mobile Dashboard',
+    subtitle: 'Mobile analytics · Data-first interface',
+    description: 'A cross-platform mobile analytics dashboard prioritizing legibility on small screens—crisp KPI cards, streamlined navigation, and real-time data views that keep key metrics accessible.',
+    stack: ['Flutter', 'React Native', 'API integration'],
+    type: 'Mobile analytics',
+    url: 'https://idavid.dev/mobile-dashboard',
+  },
+  {
+    id: 'web-dashboard',
+    title: 'Web Dashboard',
+    subtitle: 'Admin & analytics workspace · Scalable UI',
+    description: 'A web-based operations and admin dashboard featuring live analytics views, structured data tables, and modular layouts built for teams reviewing and acting on product metrics daily.',
+    stack: ['TypeScript', 'React', 'Next.js', 'REST APIs'],
+    type: 'Admin platform',
+    url: 'https://idavid.dev/web-dashboard',
+  },
+  {
+    id: 'gooey-text',
+    title: 'Gooey Text',
+    subtitle: 'Interactive typography · Fluid WebGL motion',
+    description: 'An interactive typography experiment exploring fluid, morphing letterforms—combining creative shader motion with smooth 60fps front-end engineering.',
+    stack: ['HTML', 'CSS', 'Three.js', 'Motion', 'WebGL'],
+    type: 'Creative engineering',
+    url: 'https://idavid.dev/gooey-text',
+  },
+  {
+    id: 'idavid-portfolio',
+    title: 'iDavid Portfolio',
+    subtitle: 'Personal portfolio · Interactive 3D iPhone Duo',
+    description: 'An editorial portfolio featuring a live WebGL folding iPhone Duo with synced audio storytelling, an Apple Invites work showcase, and tool folders connecting craft to shipped work.',
+    stack: ['TypeScript', 'React', 'Three.js', 'Motion', 'WebGL'],
+    type: '3D Web experience',
+    url: 'https://idavid.dev/idavid-portfolio',
+  },
+  {
+    id: 'zapiack',
+    title: 'Zapiack',
+    subtitle: 'Communications platform · Backend services',
+    description: 'API-driven communication workflows unifying email, SMS, and real-time webhook automation into a reliable, scalable messaging platform.',
+    stack: ['Node.js', 'Express', 'Python', 'REST APIs', 'Webhooks'],
+    type: 'Backend engineering',
+    url: 'https://idavid.dev/zapiack',
+  },
+  {
+    id: 'pulsequeue',
+    title: 'PulseQueue',
+    subtitle: 'Webhook & AI workflow engine · Planned build',
+    description: 'A resilient webhook ingestion and AI agent triage service built with Python—verifying signatures, retrying dead-letter events, and routing payloads through automated agent workflows.',
+    stack: ['Python', 'REST APIs', 'Webhooks', 'AI agent workflows'],
+    type: 'Backend · AI',
+    url: 'https://idavid.dev/pulsequeue',
+  },
+  {
+    id: 'enlyte',
+    title: 'Enlyte',
+    subtitle: 'Full-stack product · Contract engineering',
+    description: 'Built end-to-end frontend and backend features connecting user-facing workflows with resilient Node.js, Express, and Python API integrations.',
+    stack: ['React', 'Node.js', 'Express', 'Python', 'API integration'],
+    type: 'Full-stack engineering',
+    url: 'https://idavid.dev/enlyte',
+  },
+  {
+    id: 'kolomoni',
+    title: 'Kolomoni',
+    subtitle: 'POS systems · Quality engineering',
+    description: 'Tested POS transaction workflows, documented reproducible issues, and executed functional and regression checks to strengthen operational reliability.',
+    stack: ['Functional testing', 'Regression testing', 'POS testing', 'Bug reporting'],
+    type: 'Quality engineering',
+    url: 'https://idavid.dev/kolomoni',
+  },
+  {
+    id: 'eposnow',
+    title: 'Eposnow',
+    subtitle: 'Remote software testing · QA contribution',
+    description: 'Verified software features and end-to-end user workflows, logged clear defect reports, and partnered with engineering teams to support release quality.',
+    stack: ['Functional testing', 'Bug reporting'],
+    type: 'Quality engineering',
+    url: 'https://idavid.dev/eposnow',
+  },
 ]
 
 const skills = ['JavaScript', 'React', 'Next.js', 'HTML', 'CSS', 'TypeScript', 'React Native', 'Expo', 'Flutter', 'Node.js', 'Express', 'Python', 'REST APIs', 'API integration', 'Webhooks', 'Three.js', 'Motion', 'WebGL', 'Vite', 'Git', 'GitHub', 'Claude Code', 'OpenAI Moderation API', 'AI agent workflows', 'Functional testing', 'Regression testing', 'POS testing', 'Bug reporting']
@@ -820,6 +951,11 @@ export default function App() {
                     <h3 className="skill-folder-gallery-title">{selectedProject.title}</h3>
                     <p className="skill-folder-gallery-subtitle">{selectedProject.subtitle}</p>
                     <p className="skill-folder-gallery-description">{selectedProject.description}</p>
+                    {selectedProject.url && (
+                      <a className="skill-folder-gallery-link" href={selectedProject.url} target="_blank" rel="noreferrer">
+                        {selectedProject.url.replace(/^https?:\/\//, '')} <span>↗</span>
+                      </a>
+                    )}
                     <div className="skill-folder-gallery-meta">
                       <span className="skill-folder-gallery-meta-label">Built with</span>
                       <ul className="skill-folder-gallery-tags" aria-label="Technologies used">

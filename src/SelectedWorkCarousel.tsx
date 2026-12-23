@@ -10,6 +10,7 @@ export type CarouselProject = {
   description: string
   stack: string[]
   type: string
+  url?: string
 }
 
 type ProjectVisualMeta = {
@@ -94,6 +95,70 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     accent: '#7be3d7',
     icon: 'check',
   },
+  soundwave: {
+    artwork: '/work/soundwave.jpg',
+    gradient: 'radial-gradient(circle at 40% 22%, #ff5a79 0%, #591c4b 52%, #190a1f 100%)',
+    scrim: 'rgba(28, 11, 34, 0.74)',
+    badge: 'Streaming UI',
+    accent: '#ff8da3',
+    icon: 'spark',
+  },
+  'events-guide': {
+    artwork: '/work/events-guide.jpg',
+    gradient: 'radial-gradient(circle at 60% 22%, #f59e0b 0%, #6b3410 52%, #1f1108 100%)',
+    scrim: 'rgba(34, 18, 8, 0.74)',
+    badge: 'Discovery',
+    accent: '#fbbf24',
+    icon: 'compass',
+  },
+  'gooey-text': {
+    artwork: '/work/gooey-text.jpg',
+    gradient: 'radial-gradient(circle at 50% 24%, #8b5cf6 0%, #2e1d5c 52%, #110b24 100%)',
+    scrim: 'rgba(18, 12, 38, 0.74)',
+    badge: 'Creative Web',
+    accent: '#c4b5fd',
+    icon: 'cube',
+  },
+  campingplan: {
+    artwork: '/work/campingplan.jpg',
+    gradient: 'radial-gradient(circle at 45% 20%, #34d399 0%, #14533c 52%, #092118 100%)',
+    scrim: 'rgba(10, 34, 24, 0.74)',
+    badge: 'Trip Planner',
+    accent: '#6ee7b7',
+    icon: 'leaf',
+  },
+  stakewell: {
+    artwork: '/work/stakewell.jpg',
+    gradient: 'radial-gradient(circle at 38% 22%, #38bdf8 0%, #1d3a6b 52%, #0c172b 100%)',
+    scrim: 'rgba(12, 23, 44, 0.74)',
+    badge: 'Web3 · DeFi',
+    accent: '#7dd3fc',
+    icon: 'chart',
+  },
+  'mobile-dashboard': {
+    artwork: '/work/mobile-dashboard.jpg',
+    gradient: 'radial-gradient(circle at 55% 22%, #2dd4bf 0%, #134e4a 52%, #07201e 100%)',
+    scrim: 'rgba(8, 34, 32, 0.74)',
+    badge: 'Mobile UI',
+    accent: '#5eead4',
+    icon: 'layers',
+  },
+  'web-dashboard': {
+    artwork: '/work/web-dashboard.jpg',
+    gradient: 'radial-gradient(circle at 42% 24%, #60a5fa 0%, #1e3a8a 52%, #0b1636 100%)',
+    scrim: 'rgba(12, 24, 56, 0.74)',
+    badge: 'Admin UI',
+    accent: '#93c5fd',
+    icon: 'chart',
+  },
+  pulsequeue: {
+    artwork: '/work/pulsequeue.jpg',
+    gradient: 'radial-gradient(circle at 50% 22%, #a78bfa 0%, #3b1f6e 52%, #140b29 100%)',
+    scrim: 'rgba(22, 12, 44, 0.74)',
+    badge: 'AI · Webhooks',
+    accent: '#c4b5fd',
+    icon: 'signal',
+  },
 }
 
 const DEFAULT_META: ProjectVisualMeta = {
@@ -110,6 +175,7 @@ function stackMonogram(name: string): { label: string; bg: string; color: string
   if (lower.includes('javascript')) return { label: 'JS', bg: '#f5dc52', color: '#1a1600' }
   if (lower.includes('typescript')) return { label: 'TS', bg: '#3178c6', color: '#fff' }
   if (lower.includes('react native')) return { label: 'RN', bg: '#1c2a3a', color: '#61dafb' }
+  if (lower.includes('flutter')) return { label: 'Fl', bg: '#0c2c4a', color: '#47c5fb' }
   if (lower.includes('react')) return { label: 'Re', bg: '#1d323e', color: '#61dafb' }
   if (lower.includes('next')) return { label: 'Nx', bg: '#111', color: '#fff' }
   if (lower.includes('node')) return { label: 'Nd', bg: '#2f6d37', color: '#dff5e1' }
@@ -838,6 +904,11 @@ export function SelectedWorkCarousel({
                   <ul className="invites-modal-tags" aria-label="Technologies used">
                     {modalProject.stack.map(item => <li key={item}>{item}</li>)}
                   </ul>
+                  {modalProject.url && (
+                    <a className="invites-modal-link" href={modalProject.url} target="_blank" rel="noreferrer">
+                      {modalProject.url.replace(/^https?:\/\//, '')} ↗
+                    </a>
+                  )}
                   {modalProject.id === 'idavid-portfolio' && (
                     <p className="invites-modal-credit"><AppleCredit /></p>
                   )}
