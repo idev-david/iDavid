@@ -47,14 +47,10 @@ const HIT = {
   waveX1: 908,
   waveY0: 702,
   waveY1: 834,
-  speedX0: 714,
-  speedX1: 834,
-  speedY0: 824,
+  speedX0: 780,
+  speedX1: 912,
+  speedY0: 822,
   speedY1: 896,
-  fsX0: 838,
-  fsX1: 910,
-  fsY0: 824,
-  fsY1: 896,
   noteLinkX0: 190,
   noteLinkX1: 520,
   noteLinkY0: 654,
@@ -92,6 +88,7 @@ const LYRICS_FOCUS_Y = 540
 export type StoryLiveScreen = {
   canvas: HTMLCanvasElement
   tick: () => boolean
+  getVersion: () => number
   isInteractiveAt: (x: number, y: number) => boolean
   startScrub: (x: number, y: number) => boolean
   moveScrub: (x: number) => void
@@ -146,7 +143,9 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
   const maxScrollY = Math.max(0, (layout[layout.length - 1]?.bottom ?? 0) - 240)
 
   const audio = new Audio(AUDIO_SRC)
-  audio.preload = 'metadata'
+  audio.preload = 'auto'
+  audio.muted = false
+  audio.volume = 1
 
   // Reading starts on "I’m a software engineer..." (index MAIN_START_INDEX) before audio plays
   const LYRICS_READING_TOP_Y = 210
@@ -166,13 +165,14 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
   let targetScrollY = scrollY
   let userScrolled = false
   let playPillScale = 1
-  let dockVisibility = 1
   let floatFsSlide = 0
   let scrollTravel = 0
   let lastWheelAt = -Infinity
   let dirty = true
+  let version = 0
   let lastDrawTime = -1
   let lastRaf = performance.now()
+  let lastTickAt = -Infinity
   let lastActiveIdx = MAIN_START_INDEX
 
   audio.addEventListener('loadedmetadata', () => {
@@ -612,63 +612,26 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     ctx.strokeStyle = pillBorder
     ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.roundRect(720, 832, 110, 56, 28)
+    ctx.roundRect(790, 832, 110, 56, 28)
     ctx.fill()
     ctx.stroke()
 
     ctx.save()
     ctx.beginPath()
-    ctx.arc(748, 860, 22, 0, Math.PI * 2)
+    ctx.arc(818, 860, 22, 0, Math.PI * 2)
     ctx.clip()
     ctx.fillStyle = dark ? '#3a3a3c' : '#e5e5ea'
-    ctx.fillRect(726, 838, 44, 44)
+    ctx.fillRect(796, 838, 44, 44)
     if (avatar) {
-      ctx.drawImage(avatar, 726, 838, 44, 44)
+      ctx.drawImage(avatar, 796, 838, 44, 44)
     }
     ctx.restore()
 
     ctx.fillStyle = ink
     ctx.font = `560 25px ${SANS}`
-    ctx.fillText(`${SPEEDS[speedIndex]}×`, 780, 869)
-
-    // Fullscreen toggle button beside speed pill
-    const fsCx = 872
-    const fsCy = 860
-    ctx.fillStyle = pillBg
-    ctx.strokeStyle = pillBorder
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.arc(fsCx, fsCy, 28, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-
-    ctx.save()
-    ctx.strokeStyle = ink
-    ctx.lineWidth = 3
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    ctx.beginPath()
-    if (fullscreen) {
-      // Collapse corners
-      ctx.moveTo(fsCx - 11, fsCy - 4); ctx.lineTo(fsCx - 4, fsCy - 4); ctx.lineTo(fsCx - 4, fsCy - 11)
-      ctx.moveTo(fsCx + 11, fsCy - 4); ctx.lineTo(fsCx + 4, fsCy - 4); ctx.lineTo(fsCx + 4, fsCy - 11)
-      ctx.moveTo(fsCx - 11, fsCy + 4); ctx.lineTo(fsCx - 4, fsCy + 4); ctx.lineTo(fsCx - 4, fsCy + 11)
-      ctx.moveTo(fsCx + 11, fsCy + 4); ctx.lineTo(fsCx + 4, fsCy + 4); ctx.lineTo(fsCx + 4, fsCy + 11)
-    } else {
-      // Expand corners
-      ctx.moveTo(fsCx - 11, fsCy - 4); ctx.lineTo(fsCx - 11, fsCy - 11); ctx.lineTo(fsCx - 4, fsCy - 11)
-      ctx.moveTo(fsCx + 4, fsCy - 11); ctx.lineTo(fsCx + 11, fsCy - 11); ctx.lineTo(fsCx + 11, fsCy - 4)
-      ctx.moveTo(fsCx - 11, fsCy + 4); ctx.lineTo(fsCx - 11, fsCy + 11); ctx.lineTo(fsCx - 4, fsCy + 11)
-      ctx.moveTo(fsCx + 4, fsCy + 11); ctx.lineTo(fsCx + 11, fsCy + 11); ctx.lineTo(fsCx + 11, fsCy + 4)
-    }
-    ctx.stroke()
-    ctx.restore()
+    ctx.fillText(`${SPEEDS[speedIndex]}×`, 850, 869)
 
     // ---------------- QUICK ACTION DOCK AT BOTTOM ----------------
-    if (dockVisibility <= 0.02) return
-    ctx.save()
-    ctx.globalAlpha = dockVisibility
-    ctx.translate(0, (1 - dockVisibility) * 32)
     const iconSize = 104
     const iconTop = 1170
     for (const item of DOCK_ITEMS) {
@@ -810,11 +773,11 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
       ctx.fillText(item.label, item.cx, iy + iconSize + 34)
       ctx.textAlign = 'left'
     }
-    ctx.restore()
   }
 
   // Initial draw
   draw()
+  version++
 
   function scrubToX(x: number) {
     const ratio = Math.max(0, Math.min(1, (x - HIT.waveX0) / (HIT.waveX1 - HIT.waveX0)))
@@ -832,8 +795,13 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
 
   return {
     canvas,
+    getVersion() {
+      return version
+    },
     tick() {
       const now = performance.now()
+      if (now - lastTickAt < 6) return false
+      lastTickAt = now
       const dt = Math.min(0.05, Math.max(0.001, (now - lastRaf) / 1000))
       lastRaf = now
 
@@ -887,17 +855,6 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
         dirty = true
       }
 
-      // Social dock smoothly leaves when playing, loading, scrolling, or in fullscreen
-      const targetDock = (!fullscreen && !playing && !loading && isResting) ? 1 : 0
-      const dockDiff = targetDock - dockVisibility
-      if (Math.abs(dockDiff) > 0.004) {
-        dockVisibility += dockDiff * Math.min(1, dt * 10)
-        dirty = true
-      } else if (dockVisibility !== targetDock) {
-        dockVisibility = targetDock
-        dirty = true
-      }
-
       // Floating fullscreen button smoothly slides to the right when playing, returns to center beside Play when not playing
       const targetFsSlide = playing ? 1 : 0
       const fsDiff = targetFsSlide - floatFsSlide
@@ -913,15 +870,15 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
       dirty = false
       lastDrawTime = currentTime
       draw()
+      version++
       return true
     },
     isInteractiveAt(x, y) {
       if (Math.hypot(x - HIT.playCx, y - HIT.playCy) <= HIT.playR) return true
       if (x >= HIT.waveX0 && x <= HIT.waveX1 && y >= HIT.waveY0 && y <= HIT.waveY1) return true
       if (x >= HIT.speedX0 && x <= HIT.speedX1 && y >= HIT.speedY0 && y <= HIT.speedY1) return true
-      if (x >= HIT.fsX0 && x <= HIT.fsX1 && y >= HIT.fsY0 && y <= HIT.fsY1) return true
       if (x >= HIT.noteLinkX0 && x <= HIT.noteLinkX1 && y >= HIT.noteLinkY0 && y <= HIT.noteLinkY1) return true
-      if (dockVisibility > 0.25 && y >= HIT.dockY0 && y <= HIT.dockY1 && DOCK_ITEMS.some(item => Math.abs(x - item.cx) <= 64)) return true
+      if (y >= HIT.dockY0 && y <= HIT.dockY1 && DOCK_ITEMS.some(item => Math.abs(x - item.cx) <= 64)) return true
       const isIdle = !playing && currentTime === 0
       const playPillVisible = isIdle && playPillScale > 0.25
       const floatFsScale = playing ? 1 : (isIdle ? playPillScale : 1)
@@ -996,13 +953,6 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
         return true
       }
 
-      // Fullscreen toggle
-      if (x >= HIT.fsX0 && x <= HIT.fsX1 && y >= HIT.fsY0 && y <= HIT.fsY1) {
-        onToggleFullscreen?.()
-        dirty = true
-        return true
-      }
-
       // "let me know what you think"
       if (x >= HIT.noteLinkX0 && x <= HIT.noteLinkX1 && y >= HIT.noteLinkY0 && y <= HIT.noteLinkY1) {
         if (onContact) onContact()
@@ -1011,13 +961,16 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
       }
 
       // Quick action dock: MyCv, WhatsApp, Mail, MyWork
-      if (dockVisibility > 0.25 && y >= HIT.dockY0 && y <= HIT.dockY1) {
+      if (y >= HIT.dockY0 && y <= HIT.dockY1) {
         const hitDock = DOCK_ITEMS.find(item => Math.abs(x - item.cx) <= 64)
         if (hitDock) {
           if (hitDock.id === 'cv') window.open('/cv/Alatise_David_Professional_CV.pdf', '_blank', 'noopener,noreferrer')
           else if (hitDock.id === 'whatsapp') window.open('https://wa.me/2349162825597', '_blank', 'noopener,noreferrer')
           else if (hitDock.id === 'mail') window.location.href = 'mailto:hello@idavid.dev'
-          else if (hitDock.id === 'work') document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' })
+          else if (hitDock.id === 'work') {
+            if (fullscreen) onToggleFullscreen?.()
+            document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' })
+          }
           return true
         }
       }
@@ -1113,7 +1066,6 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     },
     dispose() {
       audio.pause()
-      audio.src = ''
     },
   }
 }

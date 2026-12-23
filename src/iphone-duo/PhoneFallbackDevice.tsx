@@ -20,14 +20,17 @@ export function PhoneFallbackDevice({
     const ctx = target.getContext('2d')
     if (!ctx) return
 
+    let lastVersion = -1
     const syncFrame = () => {
       ctx.drawImage(liveScreen.canvas, 0, 0, target.width, target.height)
+      lastVersion = liveScreen.getVersion()
     }
     syncFrame()
 
     let rafId = 0
     const loop = () => {
-      if (liveScreen.tick()) syncFrame()
+      liveScreen.tick()
+      if (liveScreen.getVersion() !== lastVersion) syncFrame()
       rafId = window.requestAnimationFrame(loop)
     }
     rafId = window.requestAnimationFrame(loop)

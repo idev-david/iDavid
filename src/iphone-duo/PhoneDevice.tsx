@@ -15,6 +15,7 @@ function getMaterials(object: Object3D): Material[] {
 export type LiveScreen = {
   canvas: HTMLCanvasElement
   tick: () => boolean
+  getVersion?: () => number
   isInteractiveAt: (x: number, y: number) => boolean
   startScrub?: (x: number, y: number) => boolean
   moveScrub?: (x: number) => void
@@ -220,9 +221,13 @@ function PhoneDeviceSurface({ modelSrc, screenSrc, coverSrc = screenSrc, liveScr
     current.model.screen.uniforms.screenMap.value = liveTex
     current.model.screen.uniforms.resolution.value.set(liveScreen.canvas.width, liveScreen.canvas.height)
     current.draw()
+    let lastVersion = liveScreen.getVersion?.() ?? -1
     let rafId = 0
     const loop = () => {
-      if (liveScreen.tick()) {
+      const ticked = liveScreen.tick()
+      const ver = liveScreen.getVersion?.()
+      if (ticked || (ver !== undefined && ver !== lastVersion)) {
+        if (ver !== undefined) lastVersion = ver
         liveTex.needsUpdate = true
         current.draw()
       }
