@@ -712,7 +712,7 @@ export default function App() {
       { title: 'Work', detail: 'Selected projects and experience', target: 'work', kind: 'Section' },
       { title: 'Expertise', detail: 'Languages and technologies', target: 'skills', kind: 'Section' },
       { title: 'Contact', detail: 'Start a conversation', target: 'contact', kind: 'Section' },
-      { title: 'Just David', detail: 'Independent software engineer', target: 'contact', kind: 'Profile' },
+      { title: 'David - Software Engineer', detail: 'Independent software engineer', target: 'contact', kind: 'Profile' },
       { title: 'Email', detail: 'hello@idavid.dev', target: 'mailto:hello@idavid.dev', kind: 'Link' },
       { title: 'LinkedIn', detail: 'Professional profile', target: 'https://www.linkedin.com/in/idevdavid', kind: 'Link' },
       { title: 'GitHub', detail: 'Code and repositories', target: 'https://github.com/ozoneeT', kind: 'Link' },
@@ -994,7 +994,7 @@ export default function App() {
 
     <section className="contact-section" id="contact">
       <div className="contact-inner"><p className="eyebrow">Have something in mind?</p><h2>Let’s make it<br /><span>mean something.</span></h2><a className="contact-link" href="mailto:hello@idavid.dev">Start a conversation <span>↗</span></a></div>
-      <div className="contact-bottom"><span>Just David · Independent software engineer</span><div className="footer-links"><a href="mailto:hello@idavid.dev">Email</a><a href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/ozoneeT" target="_blank" rel="noreferrer">GitHub</a><a href="#top">Back to top ↑</a></div></div>
+      <div className="contact-bottom"><span>David - software engineer</span><div className="footer-links"><a href="mailto:hello@idavid.dev">Email</a><a href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/ozoneeT" target="_blank" rel="noreferrer">GitHub</a><a href="#top">Back to top ↑</a></div></div>
     </section>
     <footer className="site-footer"><span>© {new Date().getFullYear()} iDavid</span><span>Made with curiosity and care.</span><span>Designed for people, not just pixels.</span></footer>
     {openSkillFolder && (() => {
