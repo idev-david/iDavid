@@ -25,6 +25,7 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
   const scrollStartTopRef = useRef<number | null>(null)
 
   const [playing, setPlaying] = useState(false)
+  const [loading, setLoading] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(TOTAL_DURATION)
   const [speedIndex, setSpeedIndex] = useState(0)
@@ -107,7 +108,16 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
     userScrolledRef.current = false
     setShowNow(false)
     scrollToParagraph(0, true)
-    void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
+    if (audio.readyState < 3) setLoading(true)
+    void audio.play()
+      .then(() => {
+        setPlaying(true)
+        if (audio.readyState >= 3) setLoading(false)
+      })
+      .catch(() => {
+        setPlaying(false)
+        setLoading(false)
+      })
   }, [scrollToParagraph])
 
   const togglePlay = useCallback(() => {
@@ -120,10 +130,20 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
       }
       userScrolledRef.current = false
       setShowNow(false)
-      void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
+      if (audio.readyState < 3) setLoading(true)
+      void audio.play()
+        .then(() => {
+          setPlaying(true)
+          if (audio.readyState >= 3) setLoading(false)
+        })
+        .catch(() => {
+          setPlaying(false)
+          setLoading(false)
+        })
     } else {
       audio.pause()
       setPlaying(false)
+      setLoading(false)
     }
   }, [startFromBeginning])
 
@@ -151,11 +171,33 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
             setDuration(e.currentTarget.duration)
           }
         }}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
+        onPlay={() => {
+          setPlaying(true)
+          if ((audioRef.current?.readyState ?? 0) < 3) setLoading(true)
+        }}
+        onPlaying={() => {
+          setPlaying(true)
+          setLoading(false)
+        }}
+        onWaiting={() => {
+          if (!audioRef.current?.paused) setLoading(true)
+        }}
+        onStalled={() => {
+          if (!audioRef.current?.paused) setLoading(true)
+        }}
+        onCanPlay={() => setLoading(false)}
+        onPause={() => {
+          setPlaying(false)
+          setLoading(false)
+        }}
         onEnded={() => {
           setPlaying(false)
+          setLoading(false)
           setShowNow(false)
+        }}
+        onError={() => {
+          setPlaying(false)
+          setLoading(false)
         }}
       />
 
@@ -200,9 +242,12 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
               type="button"
               className="mobile-story-play"
               onClick={togglePlay}
-              aria-label={playing ? 'Pause A Little About Me' : 'Play A Little About Me'}
+              aria-busy={loading}
+              aria-label={loading ? 'Loading audio' : playing ? 'Pause A Little About Me' : 'Play A Little About Me'}
             >
-              {playing ? (
+              {loading ? (
+                <span className="mobile-story-spinner" aria-hidden="true" />
+              ) : playing ? (
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <rect x="5" y="4" width="3.6" height="12" rx="1" />
                   <rect x="11.4" y="4" width="3.6" height="12" rx="1" />
@@ -317,7 +362,13 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
                           userScrolledRef.current = false
                           setShowNow(false)
                           if (!playing && audioRef.current) {
-                            void audioRef.current.play().then(() => setPlaying(true)).catch(() => undefined)
+                            if (audioRef.current.readyState < 3) setLoading(true)
+                            void audioRef.current.play()
+                              .then(() => {
+                                setPlaying(true)
+                                if ((audioRef.current?.readyState ?? 0) >= 3) setLoading(false)
+                              })
+                              .catch(() => setLoading(false))
                           }
                         }}
                       >

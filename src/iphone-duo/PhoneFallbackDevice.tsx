@@ -4,9 +4,11 @@ import type { StoryLiveScreen } from '../story-canvas'
 export function PhoneFallbackDevice({
   liveScreen,
   visible,
+  fullscreen = false,
 }: {
   liveScreen: StoryLiveScreen
   visible: boolean
+  fullscreen?: boolean
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const scrubbingRef = useRef(false)
@@ -61,7 +63,7 @@ export function PhoneFallbackDevice({
 
   return (
     <div
-      className={`duo-fallback-shell${visible ? ' is-visible' : ''}`}
+      className={`duo-fallback-shell${visible ? ' is-visible' : ''}${fullscreen ? ' is-fullscreen' : ''}`}
       aria-hidden={!visible}
     >
       <div className="duo-fallback-frame">

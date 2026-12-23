@@ -356,13 +356,18 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [deviceReady, setDeviceReady] = useState(false)
+  const [storyFullscreen, setStoryFullscreen] = useState(false)
   const wasDiscarded = typeof document !== 'undefined' && Boolean((document as Document & { wasDiscarded?: boolean }).wasDiscarded)
   const [helloComplete, setHelloComplete] = useState(wasDiscarded)
   const storyScreenRef = useRef<ReturnType<typeof createStoryLiveScreen> | null>(null)
   if (!storyScreenRef.current && typeof document !== 'undefined') {
-    storyScreenRef.current = createStoryLiveScreen(() => {
-      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-    })
+    storyScreenRef.current = createStoryLiveScreen(
+      () => {
+        setStoryFullscreen(false)
+        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+      },
+      () => setStoryFullscreen(v => !v),
+    )
   }
   const [loaderLeaving, setLoaderLeaving] = useState(wasDiscarded)
   const [loaderVisible, setLoaderVisible] = useState(!wasDiscarded)
@@ -585,6 +590,21 @@ export default function App() {
     setScreen(renderOpenSpread(timestamp, deskImg, loungeImg, dark))
     setCover(renderCoverSpread(timestamp, dark))
   }, [minuteKey, assets, dark])
+
+  useEffect(() => {
+    storyScreenRef.current?.setFullscreen(storyFullscreen)
+    if (!storyFullscreen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setStoryFullscreen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [storyFullscreen])
 
   useEffect(() => () => {
     storyScreenRef.current?.dispose()
@@ -997,6 +1017,19 @@ export default function App() {
       <div className="contact-bottom"><span>David - software engineer</span><div className="footer-links"><a href="mailto:hello@idavid.dev">Email</a><a href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/ozoneeT" target="_blank" rel="noreferrer">GitHub</a><a href="#top">Back to top ↑</a></div></div>
     </section>
     <footer className="site-footer"><span>© {new Date().getFullYear()} iDavid</span><span>Made with curiosity and care.</span><span>Designed for people, not just pixels.</span></footer>
+    {storyFullscreen && storyScreenRef.current && (
+      <div
+        className="duo-fullscreen-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label="A little About Me fullscreen"
+        onClick={() => setStoryFullscreen(false)}
+      >
+        <div className="duo-fullscreen-modal" onClick={e => e.stopPropagation()}>
+          <PhoneFallbackDevice liveScreen={storyScreenRef.current} visible fullscreen />
+        </div>
+      </div>
+    )}
     {openSkillFolder && (() => {
       const selectedIndex = Math.max(0, folderProjects.findIndex(project => project.id === selectedPreviewProjectId))
       const selectedProject = folderProjects[selectedIndex] ?? folderProjects[0]

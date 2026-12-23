@@ -87,6 +87,9 @@ a { color: inherit; }
 .mobile-story.is-dark .mobile-story-play { color: #141413; background: #f5f5f7; }
 .mobile-story-play:active { transform: scale(.93); }
 .mobile-story-play svg { width: 15px; height: 15px; fill: currentColor; }
+.mobile-story-spinner { width: 15px; height: 15px; border: 2px solid rgb(255 255 255 / .28); border-top-color: #fff; border-radius: 50%; animation: mobile-story-spin .75s linear infinite; }
+.mobile-story.is-dark .mobile-story-spinner { border-color: rgb(20 20 19 / .24); border-top-color: #141413; }
+@keyframes mobile-story-spin { to { transform: rotate(360deg); } }
 .mobile-story-wave { display: flex; height: 30px; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 2px; padding-block: 2px; touch-action: none; cursor: pointer; }
 .mobile-story-bar { flex: 1 1 0; min-width: 2px; max-width: 3px; min-height: 18%; border-radius: 999px; background: rgb(29 29 31 / .18); }
 .mobile-story-bar.is-played { background: #1d1d1f; }
@@ -141,6 +144,12 @@ a { color: inherit; }
 .duo-fallback-hinge.is-top { top: 2px; }
 .duo-fallback-hinge.is-bottom { bottom: 2px; }
 .duo-fallback-canvas { display: block; width: 100%; height: 100%; }
+.duo-fullscreen-backdrop { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: clamp(16px, 3vh, 32px); background: rgb(245 245 247 / .88); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px); animation: phone-overlay-in .22s ease-out both; }
+.portfolio-dark .duo-fullscreen-backdrop { background: rgb(16 16 16 / .88); }
+.duo-fullscreen-modal { display: grid; place-items: center; width: min(94vw, 1360px); max-height: 92svh; }
+.duo-fallback-shell.is-fullscreen { position: relative; inset: auto; width: 100%; padding: 0; }
+.duo-fallback-shell.is-fullscreen .duo-fallback-frame { width: min(94vw, 1360px); height: auto; max-height: 90svh; border-width: clamp(8px, .9vw, 14px); border-radius: clamp(24px, 2.8vw, 38px); box-shadow: 0 36px 96px rgb(0 0 0 / .24), 0 0 0 1px rgb(0 0 0 / .14); }
+.portfolio-dark .duo-fallback-shell.is-fullscreen .duo-fallback-frame { box-shadow: 0 40px 100px rgb(0 0 0 / .65), 0 0 0 1px rgb(255 255 255 / .16); }
 .portfolio-phone .duo-device-target { border-radius: clamp(24px, 3.4vw, 42px); cursor: grab; }
 .portfolio-phone .duo-device-target:active { cursor: grabbing; }
 .story-screen { position: absolute; z-index: 4; overflow: hidden; border-radius: clamp(22px, 3.2vw, 38px); background: #fff; color: #1d1d1f; opacity: 0; pointer-events: none; transition: opacity .34s cubic-bezier(.22, 1, .36, 1), background .3s ease, color .3s ease; }

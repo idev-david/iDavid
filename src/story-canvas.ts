@@ -47,10 +47,14 @@ const HIT = {
   waveX1: 908,
   waveY0: 702,
   waveY1: 834,
-  speedX0: 780,
-  speedX1: 912,
-  speedY0: 822,
+  speedX0: 714,
+  speedX1: 834,
+  speedY0: 824,
   speedY1: 896,
+  fsX0: 838,
+  fsX1: 910,
+  fsY0: 824,
+  fsY1: 896,
   noteLinkX0: 190,
   noteLinkX1: 520,
   noteLinkY0: 654,
@@ -61,6 +65,12 @@ const HIT = {
   nowX1: 1624,
   nowY0: 1280,
   nowY1: 1364,
+  playPillX0: 1402,
+  playPillX1: 1570,
+  floatFsIdleCx: 1628,
+  floatFsRightCx: 1880,
+  floatFsCy: 1322,
+  floatFsR: 42,
   rightX0: 1030,
   rightX1: 2048,
 }
@@ -90,11 +100,12 @@ export type StoryLiveScreen = {
   handleWheel: (x: number, y: number, deltaY: number) => boolean
   setDark: (dark: boolean) => void
   setOpen: (open: boolean) => void
+  setFullscreen: (fs: boolean) => void
   setAvatar: (img: HTMLImageElement | null) => void
   dispose: () => void
 }
 
-export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
+export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen?: () => void): StoryLiveScreen {
   const canvas = document.createElement('canvas')
   canvas.width = STORY_WIDTH
   canvas.height = STORY_HEIGHT
@@ -141,7 +152,10 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
   const LYRICS_READING_TOP_Y = 210
 
   let dark = false
+  let fullscreen = false
   let playing = false
+  let loading = false
+  let spinnerAngle = 0
   let speedIndex = 0
   let currentTime = 0
   let duration = TOTAL_DURATION
@@ -152,6 +166,8 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
   let targetScrollY = scrollY
   let userScrolled = false
   let playPillScale = 1
+  let dockVisibility = 1
+  let floatFsSlide = 0
   let scrollTravel = 0
   let lastWheelAt = -Infinity
   let dirty = true
@@ -167,11 +183,41 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
   })
   audio.addEventListener('play', () => {
     playing = true
+    if (audio.readyState < 3) loading = true
     userScrolled = false
     dirty = true
   })
+  audio.addEventListener('playing', () => {
+    playing = true
+    loading = false
+    dirty = true
+  })
+  audio.addEventListener('waiting', () => {
+    if (!audio.paused) {
+      loading = true
+      dirty = true
+    }
+  })
+  audio.addEventListener('stalled', () => {
+    if (!audio.paused) {
+      loading = true
+      dirty = true
+    }
+  })
+  audio.addEventListener('canplay', () => {
+    if (loading) {
+      loading = false
+      dirty = true
+    }
+  })
   audio.addEventListener('pause', () => {
     playing = false
+    loading = false
+    dirty = true
+  })
+  audio.addEventListener('error', () => {
+    playing = false
+    loading = false
     dirty = true
   })
   audio.addEventListener('seeked', () => {
@@ -328,9 +374,9 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     // - While reading (idle): "▶ Play" pill that shrinks out while scrolling and returns 100ms after scroll stops
     // - While listening: "← Now" pill when the user scrolls away from active lyrics
     if (isIdle && playPillScale > 0.03) {
-      const pw = HIT.nowX1 - HIT.nowX0
+      const pw = HIT.playPillX1 - HIT.playPillX0
       const ph = HIT.nowY1 - HIT.nowY0
-      const cx = HIT.nowX0 + pw / 2
+      const cx = HIT.playPillX0 + pw / 2
       const cy = HIT.nowY0 + ph / 2
       ctx.save()
       ctx.globalAlpha = playPillScale
@@ -342,7 +388,7 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
       ctx.shadowOffsetY = 8
       ctx.fillStyle = ink
       ctx.beginPath()
-      ctx.roundRect(HIT.nowX0, HIT.nowY0, pw, ph, ph / 2)
+      ctx.roundRect(HIT.playPillX0, HIT.nowY0, pw, ph, ph / 2)
       ctx.fill()
       ctx.restore()
 
@@ -353,14 +399,14 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
       ctx.translate(-cx, -cy)
       ctx.fillStyle = bg
       ctx.beginPath()
-      ctx.moveTo(HIT.nowX0 + 38, cy - 11)
-      ctx.lineTo(HIT.nowX0 + 55, cy)
-      ctx.lineTo(HIT.nowX0 + 38, cy + 11)
+      ctx.moveTo(HIT.playPillX0 + 38, cy - 11)
+      ctx.lineTo(HIT.playPillX0 + 55, cy)
+      ctx.lineTo(HIT.playPillX0 + 38, cy + 11)
       ctx.closePath()
       ctx.fill()
 
       ctx.font = `600 28px ${SANS}`
-      ctx.fillText('Play', HIT.nowX0 + 72, HIT.nowY0 + 52)
+      ctx.fillText('Play', HIT.playPillX0 + 72, HIT.nowY0 + 52)
       ctx.restore()
     } else if (!isIdle && userScrolled) {
       const pw = HIT.nowX1 - HIT.nowX0
@@ -405,6 +451,53 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
       ctx.fillStyle = bg
       ctx.font = `600 28px ${SANS}`
       ctx.fillText('Now', HIT.nowX0 + 74, HIT.nowY0 + 52)
+    }
+
+    // Floating fullscreen icon beside Play (center when not playing, slides smoothly right when playing)
+    const floatFsScale = playing ? 1 : (isIdle ? playPillScale : 1)
+    if (floatFsScale > 0.03) {
+      const fCx = HIT.floatFsIdleCx + (HIT.floatFsRightCx - HIT.floatFsIdleCx) * floatFsSlide
+      const fCy = HIT.floatFsCy
+      ctx.save()
+      ctx.globalAlpha = floatFsScale
+      ctx.translate(fCx, fCy)
+      ctx.scale(floatFsScale, floatFsScale)
+      ctx.translate(-fCx, -fCy)
+      ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.18)'
+      ctx.shadowBlur = 22
+      ctx.shadowOffsetY = 8
+      ctx.fillStyle = pillBg
+      ctx.strokeStyle = pillBorder
+      ctx.lineWidth = 2.5
+      ctx.beginPath()
+      ctx.arc(fCx, fCy, HIT.floatFsR, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.restore()
+
+      ctx.save()
+      ctx.globalAlpha = floatFsScale
+      ctx.translate(fCx, fCy)
+      ctx.scale(floatFsScale, floatFsScale)
+      ctx.translate(-fCx, -fCy)
+      ctx.strokeStyle = ink
+      ctx.lineWidth = 3.6
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      ctx.beginPath()
+      if (fullscreen) {
+        ctx.moveTo(fCx - 14, fCy - 5); ctx.lineTo(fCx - 5, fCy - 5); ctx.lineTo(fCx - 5, fCy - 14)
+        ctx.moveTo(fCx + 14, fCy - 5); ctx.lineTo(fCx + 5, fCy - 5); ctx.lineTo(fCx + 5, fCy - 14)
+        ctx.moveTo(fCx - 14, fCy + 5); ctx.lineTo(fCx - 5, fCy + 5); ctx.lineTo(fCx - 5, fCy + 14)
+        ctx.moveTo(fCx + 14, fCy + 5); ctx.lineTo(fCx + 5, fCy + 5); ctx.lineTo(fCx + 5, fCy + 14)
+      } else {
+        ctx.moveTo(fCx - 14, fCy - 5); ctx.lineTo(fCx - 14, fCy - 14); ctx.lineTo(fCx - 5, fCy - 14)
+        ctx.moveTo(fCx + 5, fCy - 14); ctx.lineTo(fCx + 14, fCy - 14); ctx.lineTo(fCx + 14, fCy - 5)
+        ctx.moveTo(fCx - 14, fCy + 5); ctx.lineTo(fCx - 14, fCy + 14); ctx.lineTo(fCx - 5, fCy + 14)
+        ctx.moveTo(fCx + 5, fCy + 14); ctx.lineTo(fCx + 14, fCy + 14); ctx.lineTo(fCx + 14, fCy + 5)
+      }
+      ctx.stroke()
+      ctx.restore()
     }
 
     ctx.restore()
@@ -463,7 +556,20 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     ctx.restore()
 
     ctx.fillStyle = bg
-    if (playing) {
+    if (loading) {
+      ctx.save()
+      ctx.lineWidth = 5
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = dark ? 'rgba(20,20,19,0.22)' : 'rgba(255,255,255,0.24)'
+      ctx.beginPath()
+      ctx.arc(HIT.playCx, HIT.playCy, 18, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.strokeStyle = bg
+      ctx.beginPath()
+      ctx.arc(HIT.playCx, HIT.playCy, 18, spinnerAngle, spinnerAngle + Math.PI * 1.35)
+      ctx.stroke()
+      ctx.restore()
+    } else if (playing) {
       ctx.beginPath()
       ctx.roundRect(HIT.playCx - 14, HIT.playCy - 17, 10, 34, 3)
       ctx.roundRect(HIT.playCx + 4, HIT.playCy - 17, 10, 34, 3)
@@ -506,26 +612,63 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     ctx.strokeStyle = pillBorder
     ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.roundRect(790, 832, 110, 56, 28)
+    ctx.roundRect(720, 832, 110, 56, 28)
     ctx.fill()
     ctx.stroke()
 
     ctx.save()
     ctx.beginPath()
-    ctx.arc(818, 860, 22, 0, Math.PI * 2)
+    ctx.arc(748, 860, 22, 0, Math.PI * 2)
     ctx.clip()
     ctx.fillStyle = dark ? '#3a3a3c' : '#e5e5ea'
-    ctx.fillRect(796, 838, 44, 44)
+    ctx.fillRect(726, 838, 44, 44)
     if (avatar) {
-      ctx.drawImage(avatar, 796, 838, 44, 44)
+      ctx.drawImage(avatar, 726, 838, 44, 44)
     }
     ctx.restore()
 
     ctx.fillStyle = ink
     ctx.font = `560 25px ${SANS}`
-    ctx.fillText(`${SPEEDS[speedIndex]}×`, 850, 869)
+    ctx.fillText(`${SPEEDS[speedIndex]}×`, 780, 869)
+
+    // Fullscreen toggle button beside speed pill
+    const fsCx = 872
+    const fsCy = 860
+    ctx.fillStyle = pillBg
+    ctx.strokeStyle = pillBorder
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.arc(fsCx, fsCy, 28, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+
+    ctx.save()
+    ctx.strokeStyle = ink
+    ctx.lineWidth = 3
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    if (fullscreen) {
+      // Collapse corners
+      ctx.moveTo(fsCx - 11, fsCy - 4); ctx.lineTo(fsCx - 4, fsCy - 4); ctx.lineTo(fsCx - 4, fsCy - 11)
+      ctx.moveTo(fsCx + 11, fsCy - 4); ctx.lineTo(fsCx + 4, fsCy - 4); ctx.lineTo(fsCx + 4, fsCy - 11)
+      ctx.moveTo(fsCx - 11, fsCy + 4); ctx.lineTo(fsCx - 4, fsCy + 4); ctx.lineTo(fsCx - 4, fsCy + 11)
+      ctx.moveTo(fsCx + 11, fsCy + 4); ctx.lineTo(fsCx + 4, fsCy + 4); ctx.lineTo(fsCx + 4, fsCy + 11)
+    } else {
+      // Expand corners
+      ctx.moveTo(fsCx - 11, fsCy - 4); ctx.lineTo(fsCx - 11, fsCy - 11); ctx.lineTo(fsCx - 4, fsCy - 11)
+      ctx.moveTo(fsCx + 4, fsCy - 11); ctx.lineTo(fsCx + 11, fsCy - 11); ctx.lineTo(fsCx + 11, fsCy - 4)
+      ctx.moveTo(fsCx - 11, fsCy + 4); ctx.lineTo(fsCx - 11, fsCy + 11); ctx.lineTo(fsCx - 4, fsCy + 11)
+      ctx.moveTo(fsCx + 4, fsCy + 11); ctx.lineTo(fsCx + 11, fsCy + 11); ctx.lineTo(fsCx + 11, fsCy + 4)
+    }
+    ctx.stroke()
+    ctx.restore()
 
     // ---------------- QUICK ACTION DOCK AT BOTTOM ----------------
+    if (dockVisibility <= 0.02) return
+    ctx.save()
+    ctx.globalAlpha = dockVisibility
+    ctx.translate(0, (1 - dockVisibility) * 32)
     const iconSize = 104
     const iconTop = 1170
     for (const item of DOCK_ITEMS) {
@@ -667,6 +810,7 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
       ctx.fillText(item.label, item.cx, iy + iconSize + 34)
       ctx.textAlign = 'left'
     }
+    ctx.restore()
   }
 
   // Initial draw
@@ -696,6 +840,11 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
       const isPlayingNow = !audio.paused && !audio.ended
       if (isPlayingNow !== playing) {
         playing = isPlayingNow
+        dirty = true
+      }
+
+      if (loading) {
+        spinnerAngle = (spinnerAngle + dt * Math.PI * 2.4) % (Math.PI * 2)
         dirty = true
       }
 
@@ -738,6 +887,28 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
         dirty = true
       }
 
+      // Social dock smoothly leaves when playing, loading, scrolling, or in fullscreen
+      const targetDock = (!fullscreen && !playing && !loading && isResting) ? 1 : 0
+      const dockDiff = targetDock - dockVisibility
+      if (Math.abs(dockDiff) > 0.004) {
+        dockVisibility += dockDiff * Math.min(1, dt * 10)
+        dirty = true
+      } else if (dockVisibility !== targetDock) {
+        dockVisibility = targetDock
+        dirty = true
+      }
+
+      // Floating fullscreen button smoothly slides to the right when playing, returns to center beside Play when not playing
+      const targetFsSlide = playing ? 1 : 0
+      const fsDiff = targetFsSlide - floatFsSlide
+      if (Math.abs(fsDiff) > 0.003) {
+        floatFsSlide += fsDiff * Math.min(1, dt * 9)
+        dirty = true
+      } else if (floatFsSlide !== targetFsSlide) {
+        floatFsSlide = targetFsSlide
+        dirty = true
+      }
+
       if (!dirty) return false
       dirty = false
       lastDrawTime = currentTime
@@ -748,11 +919,16 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
       if (Math.hypot(x - HIT.playCx, y - HIT.playCy) <= HIT.playR) return true
       if (x >= HIT.waveX0 && x <= HIT.waveX1 && y >= HIT.waveY0 && y <= HIT.waveY1) return true
       if (x >= HIT.speedX0 && x <= HIT.speedX1 && y >= HIT.speedY0 && y <= HIT.speedY1) return true
+      if (x >= HIT.fsX0 && x <= HIT.fsX1 && y >= HIT.fsY0 && y <= HIT.fsY1) return true
       if (x >= HIT.noteLinkX0 && x <= HIT.noteLinkX1 && y >= HIT.noteLinkY0 && y <= HIT.noteLinkY1) return true
-      if (y >= HIT.dockY0 && y <= HIT.dockY1 && DOCK_ITEMS.some(item => Math.abs(x - item.cx) <= 64)) return true
+      if (dockVisibility > 0.25 && y >= HIT.dockY0 && y <= HIT.dockY1 && DOCK_ITEMS.some(item => Math.abs(x - item.cx) <= 64)) return true
       const isIdle = !playing && currentTime === 0
       const playPillVisible = isIdle && playPillScale > 0.25
-      if ((playPillVisible || (!isIdle && userScrolled)) && x >= HIT.nowX0 && x <= HIT.nowX1 && y >= HIT.nowY0 && y <= HIT.nowY1) return true
+      const floatFsScale = playing ? 1 : (isIdle ? playPillScale : 1)
+      const fCx = HIT.floatFsIdleCx + (HIT.floatFsRightCx - HIT.floatFsIdleCx) * floatFsSlide
+      if (floatFsScale > 0.25 && Math.hypot(x - fCx, y - HIT.floatFsCy) <= HIT.floatFsR + 8) return true
+      if (playPillVisible && x >= HIT.playPillX0 && x <= HIT.playPillX1 && y >= HIT.nowY0 && y <= HIT.nowY1) return true
+      if (!isIdle && userScrolled && x >= HIT.nowX0 && x <= HIT.nowX1 && y >= HIT.nowY0 && y <= HIT.nowY1) return true
       if (x >= HIT.rightX0 && x <= HIT.rightX1) {
         const contentY = y + scrollY
         return layout.some(p => contentY >= p.top && contentY <= p.bottom)
@@ -787,10 +963,12 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
           lastActiveIdx = targetIdx
           // Smoothly glide up to "Good day, and thanks for tuning in." centered in the right pane
           targetScrollY = Math.max(minScrollY, Math.min(maxScrollY, (layout[targetIdx]?.centerY ?? 0) - LYRICS_FOCUS_Y))
-          void audio.play().then(() => { playing = true; dirty = true }).catch(() => { playing = false })
+          if (audio.readyState < 3) loading = true
+          void audio.play().then(() => { playing = true; if (audio.readyState >= 3) loading = false; dirty = true }).catch(() => { playing = false; loading = false; dirty = true })
         } else {
           audio.pause()
           playing = false
+          loading = false
         }
         dirty = true
         return true
@@ -818,6 +996,13 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
         return true
       }
 
+      // Fullscreen toggle
+      if (x >= HIT.fsX0 && x <= HIT.fsX1 && y >= HIT.fsY0 && y <= HIT.fsY1) {
+        onToggleFullscreen?.()
+        dirty = true
+        return true
+      }
+
       // "let me know what you think"
       if (x >= HIT.noteLinkX0 && x <= HIT.noteLinkX1 && y >= HIT.noteLinkY0 && y <= HIT.noteLinkY1) {
         if (onContact) onContact()
@@ -826,7 +1011,7 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
       }
 
       // Quick action dock: MyCv, WhatsApp, Mail, MyWork
-      if (y >= HIT.dockY0 && y <= HIT.dockY1) {
+      if (dockVisibility > 0.25 && y >= HIT.dockY0 && y <= HIT.dockY1) {
         const hitDock = DOCK_ITEMS.find(item => Math.abs(x - item.cx) <= 64)
         if (hitDock) {
           if (hitDock.id === 'cv') window.open('/cv/Alatise_David_Professional_CV.pdf', '_blank', 'noopener,noreferrer')
@@ -837,15 +1022,25 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
         }
       }
 
-      // Floating "Play" pill (while reading) or "Now" pill (when scrolled away during playback)
+      // Floating fullscreen icon beside Play (or slid right while playing)
       const isIdle = !playing && currentTime === 0
-      if (isIdle && playPillScale > 0.25 && x >= HIT.nowX0 && x <= HIT.nowX1 && y >= HIT.nowY0 && y <= HIT.nowY1) {
+      const floatFsScale = playing ? 1 : (isIdle ? playPillScale : 1)
+      const fCx = HIT.floatFsIdleCx + (HIT.floatFsRightCx - HIT.floatFsIdleCx) * floatFsSlide
+      if (floatFsScale > 0.25 && Math.hypot(x - fCx, y - HIT.floatFsCy) <= HIT.floatFsR + 8) {
+        onToggleFullscreen?.()
+        dirty = true
+        return true
+      }
+
+      // Floating "Play" pill (while reading) or "Now" pill (when scrolled away during playback)
+      if (isIdle && playPillScale > 0.25 && x >= HIT.playPillX0 && x <= HIT.playPillX1 && y >= HIT.nowY0 && y <= HIT.nowY1) {
         audio.currentTime = 0
         currentTime = 0
         userScrolled = false
         lastActiveIdx = 0
         targetScrollY = Math.max(minScrollY, Math.min(maxScrollY, (layout[0]?.centerY ?? 0) - LYRICS_FOCUS_Y))
-        void audio.play().then(() => { playing = true; dirty = true }).catch(() => { playing = false })
+        if (audio.readyState < 3) loading = true
+        void audio.play().then(() => { playing = true; if (audio.readyState >= 3) loading = false; dirty = true }).catch(() => { playing = false; loading = false; dirty = true })
         dirty = true
         return true
       }
@@ -867,7 +1062,8 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
           userScrolled = false
           focusParagraph(hit.id)
           if (audio.paused) {
-            void audio.play().then(() => { playing = true; dirty = true }).catch(() => undefined)
+            if (audio.readyState < 3) loading = true
+            void audio.play().then(() => { playing = true; if (audio.readyState >= 3) loading = false; dirty = true }).catch(() => { loading = false; dirty = true })
           }
           dirty = true
           return true
@@ -904,6 +1100,11 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
         playing = false
         dirty = true
       }
+    },
+    setFullscreen(fs) {
+      if (fullscreen === fs) return
+      fullscreen = fs
+      dirty = true
     },
     setAvatar(img) {
       if (avatar === img) return
