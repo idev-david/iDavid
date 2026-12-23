@@ -4,20 +4,20 @@ export const STORY_WIDTH = 2048
 export const STORY_HEIGHT = 1440
 
 const AUDIO_SRC = '/audio/a-little-about-me.mp3'
-const TOTAL_DURATION = 269.9
+const TOTAL_DURATION = 124.9
 const SPEEDS = [1, 1.25, 1.5, 2] as const
 const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif'
 
-// Real RMS waveform envelope extracted directly from A Little About Me.MP3
+// Real RMS waveform envelope extracted directly from A LITTLE ABOUT ME.MP3
 const WAVEFORM_BARS = [
-  0.699, 0.636, 0.553, 0.434, 0.471, 0.469, 0.326, 0.526, 0.572, 1.0, 0.436, 0.332,
-  0.539, 0.324, 0.408, 0.326, 0.459, 0.439, 0.452, 0.385, 0.35, 0.43, 0.468, 0.435,
-  0.373, 0.442, 0.433, 0.324, 0.428, 0.344, 0.485, 0.392, 0.41, 0.375, 0.375, 0.412,
-  0.497, 0.342, 0.355, 0.523, 0.366, 0.43, 0.421, 0.339, 0.394, 0.48, 0.323, 0.468,
-  0.399, 0.307, 0.445, 0.349, 0.347, 0.475, 0.357, 0.416, 0.31, 0.423, 0.308, 0.505,
-  0.472, 0.415, 0.463, 0.395, 0.375, 0.447, 0.397, 0.378, 0.427, 0.454, 0.393, 0.351,
-  0.485, 0.315, 0.449, 0.437, 0.368, 0.586, 0.497, 0.498, 0.579, 0.518, 0.594, 0.606,
-  0.516, 0.513, 0.521, 0.4,
+  0.651, 0.658, 0.628, 0.491, 0.685, 0.461, 0.52, 0.511, 0.499, 0.556, 0.449, 0.586,
+  0.507, 0.49, 0.502, 0.496, 0.497, 0.436, 0.532, 0.602, 1.0, 0.518, 0.536, 0.513,
+  0.46, 0.571, 0.568, 0.452, 0.475, 0.546, 0.526, 0.441, 0.474, 0.425, 0.544, 0.485,
+  0.519, 0.502, 0.381, 0.56, 0.447, 0.485, 0.529, 0.461, 0.514, 0.456, 0.504, 0.479,
+  0.49, 0.468, 0.481, 0.526, 0.459, 0.5, 0.501, 0.505, 0.459, 0.495, 0.442, 0.498,
+  0.485, 0.453, 0.524, 0.396, 0.558, 0.601, 0.495, 0.532, 0.536, 0.478, 0.617, 0.563,
+  0.59, 0.585, 0.509, 0.475, 0.679, 0.498, 0.573, 0.618, 0.586, 0.533, 0.611, 0.48,
+  0.47, 0.543, 0.524, 0.459,
 ]
 
 type LayoutWord = TimedWord & { x: number; y: number }
@@ -47,8 +47,8 @@ const HIT = {
   waveX1: 908,
   waveY0: 702,
   waveY1: 834,
-  speedX0: 780,
-  speedX1: 912,
+  speedX0: 804,
+  speedX1: 908,
   speedY0: 822,
   speedY1: 896,
   noteLinkX0: 190,
@@ -333,9 +333,19 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
 
         if (isActive && playing) {
           if (currentTime >= w.start && currentTime < w.end) {
-            ctx.fillStyle = ink
+            ctx.font = `620 42px ${SANS}`
+            const wordW = Math.max(12, ctx.measureText(w.text).width)
+            const progress = Math.max(0, Math.min(1, (currentTime - w.start) / Math.max(0.06, w.end - w.start)))
+            const dimInk = dark ? 'rgba(245,245,247,0.34)' : 'rgba(29,29,31,0.34)'
+            const lead = Math.max(0, Math.min(1, progress - 0.16))
+            const trail = Math.max(lead + 0.001, Math.min(1, progress + 0.16))
+            const grad = ctx.createLinearGradient(w.x, 0, w.x + wordW, 0)
+            grad.addColorStop(0, ink)
+            grad.addColorStop(lead, ink)
+            grad.addColorStop(trail, dimInk)
+            grad.addColorStop(1, dimInk)
+            ctx.fillStyle = grad
             ctx.globalAlpha = 1
-            ctx.font = `650 42px ${SANS}`
           } else if (currentTime >= w.end) {
             ctx.fillStyle = ink
             ctx.globalAlpha = 1
@@ -607,29 +617,20 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     ctx.font = `450 25px ${SANS}`
     ctx.fillText(` / ${formatClock(duration)}`, wfStart + curW, 870)
 
-    // Speed pill with real avatar
+    // Clean speed pill (figures + × only)
     ctx.fillStyle = pillBg
     ctx.strokeStyle = pillBorder
     ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.roundRect(790, 832, 110, 56, 28)
+    ctx.roundRect(812, 834, 88, 52, 26)
     ctx.fill()
     ctx.stroke()
 
-    ctx.save()
-    ctx.beginPath()
-    ctx.arc(818, 860, 22, 0, Math.PI * 2)
-    ctx.clip()
-    ctx.fillStyle = dark ? '#3a3a3c' : '#e5e5ea'
-    ctx.fillRect(796, 838, 44, 44)
-    if (avatar) {
-      ctx.drawImage(avatar, 796, 838, 44, 44)
-    }
-    ctx.restore()
-
     ctx.fillStyle = ink
-    ctx.font = `560 25px ${SANS}`
-    ctx.fillText(`${SPEEDS[speedIndex]}×`, 850, 869)
+    ctx.font = `600 25px ${SANS}`
+    ctx.textAlign = 'center'
+    ctx.fillText(`${SPEEDS[speedIndex]}×`, 856, 868)
+    ctx.textAlign = 'left'
 
     // ---------------- QUICK ACTION DOCK AT BOTTOM ----------------
     const iconSize = 104
@@ -855,8 +856,9 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
         dirty = true
       }
 
-      // Floating fullscreen button smoothly slides to the right when playing, returns to center beside Play when not playing
-      const targetFsSlide = playing ? 1 : 0
+      // Floating fullscreen button smoothly slides to the right when playing or when "Now" pill is visible,
+      // and returns to center beside "Play" when paused/idle without "Now".
+      const targetFsSlide = (playing || (!isIdle && userScrolled)) ? 1 : 0
       const fsDiff = targetFsSlide - floatFsSlide
       if (Math.abs(fsDiff) > 0.003) {
         floatFsSlide += fsDiff * Math.min(1, dt * 9)

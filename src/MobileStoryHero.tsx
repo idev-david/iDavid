@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { MAIN_START_INDEX, TIMED_PARAGRAPHS } from './story-timings'
 import { ScrollCue } from './ScrollCue'
 
 const AUDIO_SRC = '/audio/a-little-about-me.mp3'
-const TOTAL_DURATION = 269.9
+const TOTAL_DURATION = 124.9
 const SPEEDS = [1, 1.25, 1.5, 2] as const
 
-// Downsampled 44-bar RMS waveform from A Little About Me.MP3 for crisp mobile touch scrubbing
+// Downsampled 44-bar RMS waveform from A LITTLE ABOUT ME.MP3 for crisp mobile touch scrubbing
 const MOBILE_WAVEFORM = [
-  0.699, 0.553, 0.471, 0.326, 0.572, 0.436, 0.539, 0.408, 0.459, 0.452, 0.35,
-  0.468, 0.373, 0.433, 0.428, 0.485, 0.41, 0.375, 0.497, 0.355, 0.366, 0.421,
-  0.394, 0.323, 0.399, 0.445, 0.347, 0.357, 0.31, 0.308, 0.472, 0.463, 0.375,
-  0.397, 0.427, 0.393, 0.485, 0.449, 0.368, 0.497, 0.579, 0.594, 0.516, 0.521,
+  0.789, 0.672, 0.705, 0.604, 0.621, 0.618, 0.582, 0.582, 0.541, 0.675, 1.0,
+  0.616, 0.611, 0.605, 0.6, 0.566, 0.518, 0.604, 0.597, 0.567, 0.539, 0.58,
+  0.565, 0.572, 0.555, 0.589, 0.557, 0.587, 0.553, 0.545, 0.542, 0.542, 0.69,
+  0.601, 0.594, 0.704, 0.699, 0.573, 0.717, 0.711, 0.663, 0.653, 0.594, 0.574,
 ]
 
 export function MobileStoryHero({ dark }: { dark: boolean }) {
@@ -216,24 +216,6 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
               >
                 <span>{playbackRate}×</span>
               </button>
-              <button
-                type="button"
-                className="mobile-story-fs-btn"
-                onClick={() => setFullscreen(v => !v)}
-                aria-pressed={fullscreen}
-                aria-label={fullscreen ? 'Exit fullscreen' : 'Open fullscreen'}
-                title={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-              >
-                {fullscreen ? (
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M6 2.5V6H2.5M10 2.5V6h3.5M6 13.5V10H2.5M10 13.5V10h3.5" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10" />
-                  </svg>
-                )}
-              </button>
             </div>
           </div>
 
@@ -343,10 +325,14 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
                   className={`mobile-story-para ${stateCls}`}
                 >
                   {para.words.map((w, wIdx) => {
+                    const isCurrent = isActive && playing && currentTime >= w.start && currentTime < w.end
+                    const fillPct = isCurrent
+                      ? Math.round(Math.max(0, Math.min(1, (currentTime - w.start) / Math.max(0.06, w.end - w.start))) * 100)
+                      : 0
                     const cls = !playing
                       ? 'mobile-word is-solid'
                       : isActive
-                        ? currentTime >= w.start && currentTime < w.end
+                        ? isCurrent
                           ? 'mobile-word is-current'
                           : currentTime >= w.end
                             ? 'mobile-word is-solid'
@@ -356,6 +342,7 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
                       <span
                         key={wIdx}
                         className={cls}
+                        style={isCurrent ? ({ '--word-fill': `${fillPct}%` } as CSSProperties) : undefined}
                         onClick={() => {
                           if (audioRef.current) audioRef.current.currentTime = w.start
                           setCurrentTime(w.start)
@@ -413,6 +400,25 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
               Now
             </button>
           )}
+
+          <button
+            type="button"
+            className="mobile-story-fs-btn"
+            onClick={() => setFullscreen(v => !v)}
+            aria-pressed={fullscreen}
+            aria-label={fullscreen ? 'Exit fullscreen' : 'Open fullscreen'}
+            title={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+          >
+            {fullscreen ? (
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M6 2.5V6H2.5M10 2.5V6h3.5M6 13.5V10H2.5M10 13.5V10h3.5" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10" />
+              </svg>
+            )}
+          </button>
         </div>
       </div>
       </div>
