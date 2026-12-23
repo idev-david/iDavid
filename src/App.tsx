@@ -6,6 +6,7 @@ import { FoldablePhone, PhoneBackground, useFoldablePhone } from './iphone-duo/F
 import { SelectedWorkCarousel, type CarouselProject } from './SelectedWorkCarousel'
 import { ScrollCue } from './ScrollCue'
 import { createStoryLiveScreen } from './story-canvas'
+import { ToolLogo } from './ToolLogos'
 
 const PhoneDevice = lazy(() => import('./iphone-duo/PhoneDevice').then(module => ({ default: module.PhoneDevice })))
 
@@ -150,7 +151,7 @@ function AutoOpen({ active }: { active: boolean }) {
   useEffect(() => {
     if (!active || opened.current) return
     opened.current = true
-    const timer = window.setTimeout(() => currentToggle.current(), 420)
+    const timer = window.setTimeout(() => currentToggle.current(), 120)
     return () => window.clearTimeout(timer)
   }, [active])
   return null
@@ -168,8 +169,47 @@ function getAudioContextConstructor(): typeof AudioContext | undefined {
   return window.AudioContext ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
 }
 
+function ContactMenuItems({ onSelect }: { onSelect: () => void }) {
+  return (
+    <div className="nav-dropdown-menu" role="menu" aria-label="Contact options">
+      <a role="menuitem" href="mailto:hello@idavid.dev" onClick={onSelect}>
+        <span>Mail</span>
+        <small>hello@idavid.dev</small>
+      </a>
+      <a role="menuitem" href="https://wa.me/2349162825597" target="_blank" rel="noreferrer" onClick={onSelect}>
+        <span>WhatsApp</span>
+        <small>↗</small>
+      </a>
+      <a role="menuitem" href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer" onClick={onSelect}>
+        <span>LinkedIn</span>
+        <small>↗</small>
+      </a>
+    </div>
+  )
+}
+
 export default function App() {
   const [dark, setDark] = useState(false)
+  const [openHeaderMenu, setOpenHeaderMenu] = useState<'contact' | 'available' | null>(null)
+  const contactMenuRef = useRef<HTMLDivElement>(null)
+  const availableMenuRef = useRef<HTMLDivElement>(null)
+  const menuCloseTimerRef = useRef<number | null>(null)
+  const openMenu = useCallback((which: 'contact' | 'available') => {
+    if (menuCloseTimerRef.current !== null) {
+      window.clearTimeout(menuCloseTimerRef.current)
+      menuCloseTimerRef.current = null
+    }
+    setOpenHeaderMenu(which)
+  }, [])
+  const scheduleCloseMenu = useCallback(() => {
+    if (menuCloseTimerRef.current !== null) {
+      window.clearTimeout(menuCloseTimerRef.current)
+    }
+    menuCloseTimerRef.current = window.setTimeout(() => {
+      menuCloseTimerRef.current = null
+      setOpenHeaderMenu(null)
+    }, 120)
+  }, [])
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null)
   const [phoneOverlay, setPhoneOverlay] = useState<'time' | 'search' | 'wifi' | null>(null)
   const [openSkillFolder, setOpenSkillFolder] = useState<string | null>(null)
@@ -178,15 +218,16 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [deviceReady, setDeviceReady] = useState(false)
-  const [helloComplete, setHelloComplete] = useState(false)
+  const wasDiscarded = typeof document !== 'undefined' && Boolean((document as Document & { wasDiscarded?: boolean }).wasDiscarded)
+  const [helloComplete, setHelloComplete] = useState(wasDiscarded)
   const storyScreenRef = useRef<ReturnType<typeof createStoryLiveScreen> | null>(null)
   if (!storyScreenRef.current && typeof document !== 'undefined') {
     storyScreenRef.current = createStoryLiveScreen(() => {
       document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
     })
   }
-  const [loaderLeaving, setLoaderLeaving] = useState(false)
-  const [loaderVisible, setLoaderVisible] = useState(true)
+  const [loaderLeaving, setLoaderLeaving] = useState(wasDiscarded)
+  const [loaderVisible, setLoaderVisible] = useState(!wasDiscarded)
   // Preload and decode the phone cues via Web Audio so playback never waits on
   // `<audio>` readyState/seeking. Never queue blocked cues for later replay.
   const [soundEnabled, setSoundEnabled] = useState(true)
@@ -415,9 +456,30 @@ export default function App() {
   useEffect(() => {
     if (!helloComplete) return
     setLoaderLeaving(true)
-    const timer = window.setTimeout(() => setLoaderVisible(false), 550)
+    const timer = window.setTimeout(() => setLoaderVisible(false), 220)
     return () => window.clearTimeout(timer)
   }, [helloComplete])
+
+  useEffect(() => {
+    if (!openHeaderMenu) return
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node
+      const insideContact = contactMenuRef.current?.contains(target)
+      const insideAvailable = availableMenuRef.current?.contains(target)
+      if (!insideContact && !insideAvailable) {
+        setOpenHeaderMenu(null)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenHeaderMenu(null)
+    }
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [openHeaderMenu])
 
   useEffect(() => {
     if (!phoneOverlay && !openSkillFolder) return
@@ -487,7 +549,7 @@ export default function App() {
       { title: 'Email', detail: 'hello@idavid.dev', target: 'mailto:hello@idavid.dev', kind: 'Link' },
       { title: 'LinkedIn', detail: 'Professional profile', target: 'https://www.linkedin.com/in/idevdavid', kind: 'Link' },
       { title: 'GitHub', detail: 'Code and repositories', target: 'https://github.com/ozoneeT', kind: 'Link' },
-      { title: 'WhatsApp', detail: 'Message David', target: 'https://web.whatsapp.com/', kind: 'Link' },
+      { title: 'WhatsApp', detail: 'Message David', target: 'https://wa.me/2349162825597', kind: 'Link' },
       { title: 'Spotify', detail: 'Spotify profile', target: 'https://open.spotify.com/', kind: 'Link' },
       { title: 'X', detail: 'Social profile', target: 'https://x.com/', kind: 'Link' },
     ].filter(item => `${item.title} ${item.detail}`.toLocaleLowerCase().includes(normalizedQuery)),
@@ -520,9 +582,51 @@ export default function App() {
   return <main className={`portfolio ${dark ? 'portfolio-dark' : ''}`}>
     <header className="site-header">
       <a className="wordmark" href="#top" aria-label="iDavid home"><img src="/id-logo.svg" alt="" /><span>iDavid</span></a>
-      <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#skills">Expertise</a><a href="#contact">Contact</a></nav>
+      <nav aria-label="Main navigation">
+        <a href="#work">My Works</a>
+        <a href="#skills">My Expertise</a>
+        <a href="/cv/Alatise_David_Professional_CV.pdf" target="_blank" rel="noreferrer">My Resume</a>
+        <div
+          className="nav-dropdown"
+          ref={contactMenuRef}
+          onMouseEnter={() => openMenu('contact')}
+          onMouseLeave={scheduleCloseMenu}
+        >
+          <button
+            type="button"
+            className={`nav-dropdown-trigger nav-contact-cta${openHeaderMenu === 'contact' ? ' is-open' : ''}`}
+            aria-expanded={openHeaderMenu === 'contact'}
+            aria-haspopup="menu"
+            onClick={() => (openHeaderMenu === 'contact' ? setOpenHeaderMenu(null) : openMenu('contact'))}
+          >
+            <span>Contact Me</span>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
+          </button>
+          {openHeaderMenu === 'contact' && (
+            <ContactMenuItems onSelect={() => setOpenHeaderMenu(null)} />
+          )}
+        </div>
+      </nav>
       <div className="site-header-actions">
-        <a className="availability" href="#contact"><span /> Available for select projects</a>
+        <div
+          className="nav-dropdown"
+          ref={availableMenuRef}
+          onMouseEnter={() => openMenu('available')}
+          onMouseLeave={scheduleCloseMenu}
+        >
+          <button
+            type="button"
+            className={`availability${openHeaderMenu === 'available' ? ' is-open' : ''}`}
+            aria-expanded={openHeaderMenu === 'available'}
+            aria-haspopup="menu"
+            onClick={() => (openHeaderMenu === 'available' ? setOpenHeaderMenu(null) : openMenu('available'))}
+          >
+            <span /> Available
+          </button>
+          {openHeaderMenu === 'available' && (
+            <ContactMenuItems onSelect={() => setOpenHeaderMenu(null)} />
+          )}
+        </div>
         <button
           className="header-icon-btn"
           type="button"
@@ -606,7 +710,7 @@ export default function App() {
                 return true
               }
               const destinations: Partial<Record<typeof icon, string>> = {
-                whatsapp: 'https://web.whatsapp.com/',
+                whatsapp: 'https://wa.me/2349162825597',
                 linkedin: 'https://www.linkedin.com/in/idevdavid',
                 github: 'https://github.com/ozoneeT',
                 x: 'https://x.com/',
@@ -645,10 +749,13 @@ export default function App() {
                   ))}
                 </span>
                 <span className="skill-folder-front">
-                  <svg className="skill-folder-glyph" viewBox="0 0 48 40" aria-hidden="true">
-                    <rect className="glyph-back" x="5" y="7" width="23" height="18" rx="5" transform="rotate(-9 16.5 16)" />
-                    <rect className="glyph-front" x="19" y="13" width="23" height="18" rx="5" />
-                  </svg>
+                  <span className={`skill-folder-logos count-${folder.tools.length}`}>
+                    {folder.tools.map(tool => (
+                      <span className="skill-folder-logo" key={tool} title={tool}>
+                        <ToolLogo tool={tool} />
+                      </span>
+                    ))}
+                  </span>
                 </span>
               </span>
             </span>

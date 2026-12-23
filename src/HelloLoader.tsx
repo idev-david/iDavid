@@ -25,9 +25,11 @@ export const HelloLoader = memo(function HelloLoader({ leaving, onCycle }: { lea
 
     let completed = false
     let rafId = 0
+    let fallbackTimer = 0
     const complete = () => {
       if (completed) return
       completed = true
+      window.clearTimeout(fallbackTimer)
       latestCycle.current()
     }
 
@@ -47,16 +49,21 @@ export const HelloLoader = memo(function HelloLoader({ leaving, onCycle }: { lea
         .to(svg, { scale: 1, duration: 50 }, '<')
 
       const totalDuration = timeline.totalDuration()
+      const startMs = performance.now()
       let lastTimestamp: number | null = null
       let timelineTime = 0
+
+      // Ensure loader completes on schedule even when the tab is unfocused (rAF paused)
+      fallbackTimer = window.setTimeout(complete, Math.ceil((totalDuration / TIME_SCALE) * 1000) + 50)
 
       const step = (timestamp: number) => {
         if (lastTimestamp === null) {
           lastTimestamp = timestamp
         } else {
+          const wallTime = ((timestamp - startMs) / 1000) * TIME_SCALE
           const dt = Math.min(MAX_FRAME_DELTA, Math.max(0, (timestamp - lastTimestamp) / 1000))
           lastTimestamp = timestamp
-          timelineTime = Math.min(totalDuration, timelineTime + dt * TIME_SCALE)
+          timelineTime = Math.min(totalDuration, Math.max(timelineTime + dt * TIME_SCALE, wallTime))
           timeline.totalTime(timelineTime, true)
         }
 
@@ -72,6 +79,7 @@ export const HelloLoader = memo(function HelloLoader({ leaving, onCycle }: { lea
 
     return () => {
       window.cancelAnimationFrame(rafId)
+      window.clearTimeout(fallbackTimer)
       context.revert()
     }
   }, [])

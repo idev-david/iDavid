@@ -41,22 +41,22 @@ function formatClock(sec: number) {
 // Hitboxes in 2048 x 1440 canvas coordinates
 const HIT = {
   playCx: 176,
-  playCy: 690,
+  playCy: 768,
   playR: 54,
   waveX0: 244,
   waveX1: 908,
-  waveY0: 624,
-  waveY1: 756,
+  waveY0: 702,
+  waveY1: 834,
   speedX0: 780,
   speedX1: 912,
-  speedY0: 744,
-  speedY1: 818,
+  speedY0: 822,
+  speedY1: 896,
   noteLinkX0: 190,
   noteLinkX1: 520,
-  noteLinkY0: 576,
-  noteLinkY1: 620,
-  dockY0: 880,
-  dockY1: 1050,
+  noteLinkY0: 654,
+  noteLinkY1: 698,
+  dockY0: 1160,
+  dockY1: 1330,
   nowX0: 1456,
   nowX1: 1624,
   nowY0: 1280,
@@ -66,7 +66,7 @@ const HIT = {
 }
 
 const DOCK_ITEMS = [
-  { id: 'cv', label: 'MyCv', cx: 214 },
+  { id: 'cv', label: 'My Resume', cx: 214 },
   { id: 'whatsapp', label: 'WhatsApp', cx: 414 },
   { id: 'mail', label: 'Mail', cx: 614 },
   { id: 'work', label: 'MyWork', cx: 814 },
@@ -138,7 +138,7 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
   audio.preload = 'metadata'
 
   // Reading starts on "I’m a software engineer..." (index MAIN_START_INDEX) before audio plays
-  const LYRICS_READING_TOP_Y = 330
+  const LYRICS_READING_TOP_Y = 210
 
   let dark = false
   let playing = false
@@ -310,12 +310,12 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     ctx.globalAlpha = 1
 
     // Top & bottom opaque fade masks (Apple Music lyrics look)
-    const topFade = ctx.createLinearGradient(0, 0, 0, 320)
+    const topFade = ctx.createLinearGradient(0, 0, 0, 245)
     topFade.addColorStop(0, bg)
-    topFade.addColorStop(0.35, bg)
+    topFade.addColorStop(0.58, bg)
     topFade.addColorStop(1, bgTransparent)
     ctx.fillStyle = topFade
-    ctx.fillRect(W / 2 + 2, 0, W / 2 - 2, 320)
+    ctx.fillRect(W / 2 + 2, 0, W / 2 - 2, 245)
 
     const botFade = ctx.createLinearGradient(0, H - 360, 0, H)
     botFade.addColorStop(0, bgTransparent)
@@ -415,7 +415,7 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     // Title
     ctx.fillStyle = ink
     ctx.font = `680 82px ${SANS}`
-    ctx.fillText('A little About Me', leftX, 468)
+    ctx.fillText('A little About Me', leftX, 546)
 
     // Handwritten note + curved arrow
     ctx.strokeStyle = muted
@@ -423,32 +423,32 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     ctx.beginPath()
-    ctx.moveTo(leftX + 54, 548)
-    ctx.quadraticCurveTo(leftX + 18, 546, leftX + 10, 584)
-    ctx.moveTo(leftX + 10, 584)
-    ctx.lineTo(leftX + 4, 568)
-    ctx.moveTo(leftX + 10, 584)
-    ctx.lineTo(leftX + 24, 576)
+    ctx.moveTo(leftX + 54, 626)
+    ctx.quadraticCurveTo(leftX + 18, 624, leftX + 10, 662)
+    ctx.moveTo(leftX + 10, 662)
+    ctx.lineTo(leftX + 4, 646)
+    ctx.moveTo(leftX + 10, 662)
+    ctx.lineTo(leftX + 24, 654)
     ctx.stroke()
 
     ctx.fillStyle = muted
     ctx.font = `italic 400 26px Georgia, serif`
-    ctx.fillText('you’re now listening to ', leftX + 68, 564)
+    ctx.fillText('you’re now listening to ', leftX + 68, 642)
     const notePrefixW = ctx.measureText('you’re now listening to ').width
     ctx.fillStyle = ink
     ctx.font = `700 26px Georgia, serif`
-    ctx.fillText('A Little About Me', leftX + 68 + notePrefixW, 564)
+    ctx.fillText('A Little About Me', leftX + 68 + notePrefixW, 642)
 
     ctx.fillStyle = muted
     ctx.font = `italic 400 25px Georgia, serif`
     const subNote = 'let me know what you think'
-    ctx.fillText(subNote, leftX + 68, 600)
+    ctx.fillText(subNote, leftX + 68, 678)
     const subNoteW = ctx.measureText(subNote).width
     ctx.strokeStyle = muted
     ctx.lineWidth = 1.6
     ctx.beginPath()
-    ctx.moveTo(leftX + 68, 606)
-    ctx.lineTo(leftX + 68 + subNoteW, 606)
+    ctx.moveTo(leftX + 68, 684)
+    ctx.lineTo(leftX + 68 + subNoteW, 684)
     ctx.stroke()
 
     // Play / Pause circle button
@@ -495,108 +495,118 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
     ctx.fillStyle = ink
     ctx.font = `600 25px ${SANS}`
     const curStr = formatClock(currentTime)
-    ctx.fillText(curStr, wfStart, 792)
+    ctx.fillText(curStr, wfStart, 870)
     const curW = ctx.measureText(curStr).width
     ctx.fillStyle = muted
     ctx.font = `450 25px ${SANS}`
-    ctx.fillText(` / ${formatClock(duration)}`, wfStart + curW, 792)
+    ctx.fillText(` / ${formatClock(duration)}`, wfStart + curW, 870)
 
     // Speed pill with real avatar
     ctx.fillStyle = pillBg
     ctx.strokeStyle = pillBorder
     ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.roundRect(790, 754, 110, 56, 28)
+    ctx.roundRect(790, 832, 110, 56, 28)
     ctx.fill()
     ctx.stroke()
 
     ctx.save()
     ctx.beginPath()
-    ctx.arc(818, 782, 22, 0, Math.PI * 2)
+    ctx.arc(818, 860, 22, 0, Math.PI * 2)
     ctx.clip()
     ctx.fillStyle = dark ? '#3a3a3c' : '#e5e5ea'
-    ctx.fillRect(796, 760, 44, 44)
+    ctx.fillRect(796, 838, 44, 44)
     if (avatar) {
-      ctx.drawImage(avatar, 796, 760, 44, 44)
+      ctx.drawImage(avatar, 796, 838, 44, 44)
     }
     ctx.restore()
 
     ctx.fillStyle = ink
     ctx.font = `560 25px ${SANS}`
-    ctx.fillText(`${SPEEDS[speedIndex]}×`, 850, 791)
+    ctx.fillText(`${SPEEDS[speedIndex]}×`, 850, 869)
 
-    // ---------------- QUICK ACTION DOCK UNDER AUDIO CONTROLLER ----------------
+    // ---------------- QUICK ACTION DOCK AT BOTTOM ----------------
     const iconSize = 104
-    const iconTop = 892
+    const iconTop = 1170
     for (const item of DOCK_ITEMS) {
       const ix = item.cx - iconSize / 2
       const iy = iconTop
 
       if (item.id === 'cv') {
-        // Neutral Apple-style folder icon for MyCv
+        // Classic macOS / iOS Files blue folder with white paper sheet peeking out
         ctx.save()
-        ctx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0.10)'
+        ctx.shadowColor = 'rgba(43, 148, 224, 0.24)'
         ctx.shadowBlur = 18
         ctx.shadowOffsetY = 6
-        ctx.fillStyle = dark ? '#323236' : '#d4d4d8'
-        ctx.beginPath()
-        ctx.roundRect(ix, iy + 10, 44, 24, 9)
-        ctx.roundRect(ix, iy + 18, iconSize, iconSize - 26, 20)
-        ctx.fill()
-        ctx.restore()
 
-        ctx.fillStyle = dark ? '#252528' : '#f2f2f5'
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)'
-        ctx.lineWidth = 2
+        // Back folder silhouette with curved top-left tab
+        const backGrad = ctx.createLinearGradient(ix, iy + 6, ix, iy + iconSize)
+        backGrad.addColorStop(0, '#44b1f2')
+        backGrad.addColorStop(1, '#268cd6')
+        ctx.fillStyle = backGrad
         ctx.beginPath()
-        ctx.roundRect(ix, iy + 28, iconSize, iconSize - 28, 20)
-        ctx.fill()
-        ctx.stroke()
-
-        // Mini document glyph inside folder
-        ctx.strokeStyle = dark ? '#8e8e93' : '#a1a1aa'
-        ctx.lineWidth = 2.6
-        ctx.beginPath()
-        ctx.roundRect(item.cx - 16, iy + 45, 32, 36, 6)
-        ctx.moveTo(item.cx - 8, iy + 57)
-        ctx.lineTo(item.cx + 8, iy + 57)
-        ctx.moveTo(item.cx - 8, iy + 67)
-        ctx.lineTo(item.cx + 4, iy + 67)
-        ctx.stroke()
-      } else if (item.id === 'whatsapp') {
-        const g = ctx.createLinearGradient(ix, iy, ix, iy + iconSize)
-        g.addColorStop(0, '#4be377')
-        g.addColorStop(1, '#1fb554')
-        ctx.save()
-        ctx.shadowColor = 'rgba(31,181,84,0.22)'
-        ctx.shadowBlur = 18
-        ctx.shadowOffsetY = 6
-        ctx.fillStyle = g
-        ctx.beginPath()
-        ctx.roundRect(ix, iy, iconSize, iconSize, 24)
-        ctx.fill()
-        ctx.restore()
-
-        // White chat bubble + phone glyph
-        ctx.strokeStyle = '#ffffff'
-        ctx.lineWidth = 5
-        ctx.beginPath()
-        ctx.arc(item.cx, iy + iconSize / 2 - 2, 26, 0.72 * Math.PI, 2.52 * Math.PI)
-        ctx.lineTo(item.cx - 24, iy + iconSize / 2 + 24)
+        ctx.moveTo(ix + 12, iy + 8)
+        ctx.lineTo(ix + 34, iy + 8)
+        ctx.quadraticCurveTo(ix + 42, iy + 8, ix + 48, iy + 15)
+        ctx.quadraticCurveTo(ix + 52, iy + 20, ix + 60, iy + 20)
+        ctx.lineTo(ix + iconSize - 12, iy + 20)
+        ctx.quadraticCurveTo(ix + iconSize, iy + 20, ix + iconSize, iy + 32)
+        ctx.lineTo(ix + iconSize, iy + iconSize - 14)
+        ctx.quadraticCurveTo(ix + iconSize, iy + iconSize, ix + iconSize - 14, iy + iconSize)
+        ctx.lineTo(ix + 14, iy + iconSize)
+        ctx.quadraticCurveTo(ix, iy + iconSize, ix, iy + iconSize - 14)
+        ctx.lineTo(ix, iy + 20)
+        ctx.quadraticCurveTo(ix, iy + 8, ix + 12, iy + 8)
         ctx.closePath()
-        ctx.stroke()
+        ctx.fill()
+        ctx.restore()
 
+        // Crisp white paper sheet peeking out from behind the front pocket
         ctx.fillStyle = '#ffffff'
         ctx.beginPath()
-        ctx.arc(item.cx - 8, iy + iconSize / 2 - 9, 5, 0, Math.PI * 2)
-        ctx.arc(item.cx + 9, iy + iconSize / 2 + 7, 5, 0, Math.PI * 2)
+        ctx.roundRect(ix + 5, iy + 25, iconSize - 10, 26, 6)
         ctx.fill()
-        ctx.strokeStyle = '#ffffff'
-        ctx.lineWidth = 4.5
+
+        // Front folder pocket gradient
+        const frontGrad = ctx.createLinearGradient(ix, iy + 33, ix, iy + iconSize)
+        frontGrad.addColorStop(0, '#72c9f9')
+        frontGrad.addColorStop(0.55, '#49b4f3')
+        frontGrad.addColorStop(1, '#319be5')
+        ctx.fillStyle = frontGrad
         ctx.beginPath()
-        ctx.moveTo(item.cx - 8, iy + iconSize / 2 - 8)
-        ctx.quadraticCurveTo(item.cx - 7, iy + iconSize / 2 + 7, item.cx + 8, iy + iconSize / 2 + 7)
+        ctx.roundRect(ix, iy + 33, iconSize, iconSize - 33, 14)
+        ctx.fill()
+
+        // Subtle top-lip highlight
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)'
+        ctx.lineWidth = 1.6
+        ctx.beginPath()
+        ctx.moveTo(ix + 12, iy + 34)
+        ctx.lineTo(ix + iconSize - 12, iy + 34)
         ctx.stroke()
+      } else if (item.id === 'whatsapp') {
+        // Exact WhatsApp artwork from the closed cover screen (427 x 427 viewBox)
+        const tile = new Path2D('M356.46,427H70.54c-38.8,0-70.54-31.74-70.54-70.54V70.54C0,31.74,31.74,0,70.54,0h285.91c38.8,0,70.54,31.74,70.54,70.54v285.91c0,38.8-31.74,70.54-70.54,70.54Z')
+        const mark = new Path2D('M359.08,209.76c0,78.32-63.99,141.82-142.92,141.82-25.07,0-48.62-6.4-69.09-17.65l-79.14,25.15,25.8-76.09c-13.02-21.38-20.5-46.44-20.5-73.23,0-78.33,63.99-141.83,142.93-141.83,78.93,0,142.92,63.5,142.92,141.83h0ZM216.15,90.51c-66.28,0-120.17,53.48-120.17,119.24,0,26.08,8.5,50.25,22.89,69.91l-15.01,44.28,46.17-14.67c18.97,12.45,41.7,19.71,66.12,19.71,66.25,0,120.16-53.49,120.16-119.23,0-65.76-53.91-119.24-120.16-119.24h0ZM288.33,242.42c-.89-1.45-3.22-2.32-6.71-4.06-3.51-1.73-20.74-10.15-23.95-11.31-3.21-1.16-5.56-1.74-7.88,1.73-2.34,3.48-9.05,11.31-11.1,13.63-2.04,2.32-4.08,2.61-7.58.87-3.51-1.73-14.8-5.42-28.18-17.25-10.41-9.23-17.44-20.6-19.49-24.08-2.03-3.47-.2-5.35,1.53-7.09,1.58-1.56,3.51-4.06,5.26-6.08,1.76-2.04,2.34-3.49,3.51-5.81,1.17-2.32.59-4.34-.3-6.08-.87-1.73-7.88-18.84-10.8-25.81-2.9-6.95-5.83-6.69-7.88-6.69s-5.82.61-5.82.61c0,0-7.02.87-10.23,4.35-3.21,3.47-12.26,11.89-12.26,28.98s12.54,33.64,14.29,35.95c1.76,2.32,24.23,38.57,59.85,52.49,35.62,13.91,35.62,9.27,42.05,8.69,6.41-.57,20.72-8.4,23.65-16.52,2.92-8.12,2.92-15.09,2.05-16.53h0Z')
+        ctx.save()
+        ctx.shadowColor = 'rgba(6, 133, 58, 0.24)'
+        ctx.shadowBlur = 18
+        ctx.shadowOffsetY = 6
+        ctx.translate(ix, iy)
+        ctx.scale(iconSize / 427, iconSize / 427)
+        const g = ctx.createLinearGradient(0, 0, 0, 427)
+        g.addColorStop(0, '#06853a')
+        g.addColorStop(1, '#4ac14b')
+        ctx.fillStyle = g
+        ctx.fill(tile)
+        ctx.restore()
+
+        ctx.save()
+        ctx.translate(ix, iy)
+        ctx.scale(iconSize / 427, iconSize / 427)
+        ctx.fillStyle = '#ffffff'
+        ctx.fill(mark)
+        ctx.restore()
       } else if (item.id === 'mail') {
         const g = ctx.createLinearGradient(ix, iy, ix, iy + iconSize)
         g.addColorStop(0, '#5ac8fa')
@@ -820,7 +830,7 @@ export function createStoryLiveScreen(onContact?: () => void): StoryLiveScreen {
         const hitDock = DOCK_ITEMS.find(item => Math.abs(x - item.cx) <= 64)
         if (hitDock) {
           if (hitDock.id === 'cv') window.open('/cv/Alatise_David_Professional_CV.pdf', '_blank', 'noopener,noreferrer')
-          else if (hitDock.id === 'whatsapp') window.open('https://web.whatsapp.com/', '_blank', 'noopener,noreferrer')
+          else if (hitDock.id === 'whatsapp') window.open('https://wa.me/2349162825597', '_blank', 'noopener,noreferrer')
           else if (hitDock.id === 'mail') window.location.href = 'mailto:hello@idavid.dev'
           else if (hitDock.id === 'work') document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' })
           return true
