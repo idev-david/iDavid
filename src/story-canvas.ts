@@ -69,7 +69,7 @@ const DOCK_ITEMS = [
   { id: 'cv', label: 'My Resume', cx: 214 },
   { id: 'whatsapp', label: 'WhatsApp', cx: 414 },
   { id: 'mail', label: 'Mail', cx: 614 },
-  { id: 'work', label: 'MyWork', cx: 814 },
+  { id: 'work', label: 'My Works', cx: 814 },
 ] as const
 
 const LYRICS_X = 1130

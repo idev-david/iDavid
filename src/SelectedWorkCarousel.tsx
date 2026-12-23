@@ -558,15 +558,15 @@ export function SelectedWorkCarousel({
     >
       {/* Full-bleed 100vh Apple Invites blurred ambient background taking the active card's artwork + gradient */}
       <div className="invites-backdrop" aria-hidden="true">
-        <AnimatePresence mode="sync">
+        <AnimatePresence mode="wait">
           {activeProject && (
             <motion.div
               key={activeProject.id}
               className="invites-backdrop-layer"
-              initial={{ opacity: 0, scale: 1.08 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0.45 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0.45 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               style={{ background: activeMeta.gradient }}
             >
               {activeMeta.artwork && loadedArt[activeProject.id] && (
@@ -635,16 +635,21 @@ export function SelectedWorkCarousel({
               if (!drag.moved && Math.abs(dx) < 6) return
               if (!drag.moved) {
                 drag.moved = true
-                event.currentTarget.setPointerCapture(event.pointerId)
+                try {
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                } catch {
+                  // Mobile browsers may reject pointer capture once a touch gesture starts.
+                }
               }
+              const step = Math.max(180, stepRef.current)
               const now = performance.now()
               const dt = Math.max(8, now - drag.lastTime)
-              const instVel = -(event.clientX - drag.lastX) / stepRef.current / (dt / 1000)
+              const instVel = -(event.clientX - drag.lastX) / step / (dt / 1000)
               drag.velocity = drag.velocity * 0.6 + instVel * 0.4
               drag.lastX = event.clientX
               drag.lastTime = now
 
-              const next = drag.startOffset - dx / stepRef.current
+              const next = drag.startOffset - dx / step
               offsetRef.current = canLoop ? next : Math.max(-0.35, Math.min(count - 0.65, next))
               syncTransforms()
             }}
@@ -653,8 +658,14 @@ export function SelectedWorkCarousel({
               if (!drag || drag.pointerId !== event.pointerId) return
               suppressClickRef.current = drag.moved
               dragRef.current = null
-              if (drag.moved && event.currentTarget.hasPointerCapture(event.pointerId)) {
-                event.currentTarget.releasePointerCapture(event.pointerId)
+              try {
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                  event.currentTarget.releasePointerCapture(event.pointerId)
+                }
+              } catch {
+                // Ignore if capture was already released by the browser.
+              }
+              if (drag.moved) {
                 const momentum = Math.max(-1.4, Math.min(1.4, drag.velocity * 0.22))
                 flowVelRef.current = 0
                 animateTo(Math.round(offsetRef.current + momentum), 720)

@@ -7,6 +7,8 @@ import { SelectedWorkCarousel, type CarouselProject } from './SelectedWorkCarous
 import { ScrollCue } from './ScrollCue'
 import { createStoryLiveScreen } from './story-canvas'
 import { ToolLogo } from './ToolLogos'
+import { PhoneFallbackDevice } from './iphone-duo/PhoneFallbackDevice'
+import { MobileStoryHero } from './MobileStoryHero'
 
 const PhoneDevice = lazy(() => import('./iphone-duo/PhoneDevice').then(module => ({ default: module.PhoneDevice })))
 
@@ -321,6 +323,11 @@ function ContactMenuItems({ onSelect }: { onSelect: () => void }) {
 
 export default function App() {
   const [dark, setDark] = useState(false)
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches,
+  )
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const mobileMenuRef = useRef<HTMLDivElement>(null)
   const [openHeaderMenu, setOpenHeaderMenu] = useState<'contact' | 'available' | null>(null)
   const contactMenuRef = useRef<HTMLDivElement>(null)
   const availableMenuRef = useRef<HTMLDivElement>(null)
@@ -592,6 +599,35 @@ export default function App() {
   }, [helloComplete])
 
   useEffect(() => {
+    const mq = window.matchMedia('(max-width: 800px)')
+    const onChange = () => {
+      setIsMobile(mq.matches)
+      if (!mq.matches) setMobileMenuOpen(false)
+    }
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target as Node)) {
+        setMobileMenuOpen(false)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false)
+    }
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [mobileMenuOpen])
+
+  useEffect(() => {
     if (!openHeaderMenu) return
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node
@@ -713,7 +749,7 @@ export default function App() {
   return <main className={`portfolio ${dark ? 'portfolio-dark' : ''}`}>
     <header className="site-header">
       <a className="wordmark" href="#top" aria-label="iDavid home"><img src="/id-logo.svg" alt="" /><span>iDavid</span></a>
-      <nav aria-label="Main navigation">
+      <nav className="desktop-nav" aria-label="Main navigation">
         <a href="#work">My Works</a>
         <a href="#skills">My Expertise</a>
         <a href="/cv/Alatise_David_Professional_CV.pdf" target="_blank" rel="noreferrer">My Resume</a>
@@ -759,7 +795,7 @@ export default function App() {
           )}
         </div>
         <button
-          className="header-icon-btn"
+          className="header-icon-btn header-sound-btn"
           type="button"
           data-sound-toggle
           onClick={enablePhoneSounds}
@@ -794,70 +830,115 @@ export default function App() {
             </svg>
           )}
         </button>
+        <div className="mobile-menu-wrap" ref={mobileMenuRef}>
+          <button
+            className={`header-icon-btn mobile-menu-btn${mobileMenuOpen ? ' is-open' : ''}`}
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMobileMenuOpen(v => !v)}
+          >
+            {mobileMenuOpen ? (
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+            ) : (
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6.5h13M3.5 10h13M3.5 13.5h13" /></svg>
+            )}
+          </button>
+          {mobileMenuOpen && (
+            <div className="mobile-nav-drawer" role="menu" aria-label="Mobile navigation">
+              <a role="menuitem" href="#work" onClick={() => setMobileMenuOpen(false)}>My Works <span>↓</span></a>
+              <a role="menuitem" href="#skills" onClick={() => setMobileMenuOpen(false)}>My Expertise <span>↓</span></a>
+              <a role="menuitem" href="/cv/Alatise_David_Professional_CV.pdf" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>My Resume <span>↗</span></a>
+              <div className="mobile-nav-divider" />
+              <a role="menuitem" href="mailto:hello@idavid.dev" onClick={() => setMobileMenuOpen(false)}>Mail <span>hello@idavid.dev</span></a>
+              <a role="menuitem" href="https://wa.me/2349162825597" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>WhatsApp <span>↗</span></a>
+              <a role="menuitem" href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>LinkedIn <span>↗</span></a>
+            </div>
+          )}
+        </div>
       </div>
     </header>
 
     <section className="hero" id="top" aria-label="Interactive iPhone Duo">
-      <div className="device-stage" aria-label="Interactive iPhone Duo project preview">
-        <FoldablePhone defaultValue={0} duration={3.1} className="portfolio-phone" onValueChange={handlePhoneProgress}>
-          <AutoOpen active={deviceReady && !loaderVisible} />
-          <PhoneBackground data-background="Studio" />
-          <Suspense fallback={<div className="duo-device" aria-hidden="true" />}>
-            {cover && <PhoneDevice modelSrc="/models/iphone-duo.glb" screenSrc={screen || cover} coverSrc={cover} liveScreen={storyScreenRef.current ?? undefined} rotation={0} exposure={1.12} blur={44} parallax={1} onReady={() => setDeviceReady(true)} isScreenIconAt={(u, v, isCover) => {
-              if (isCover) return getCoverIconAt(u * 1024, v * 1488) !== null
-              return storyScreenRef.current?.isInteractiveAt(u * 2048, v * 1440) ?? false
-            }} onScreenIconTap={(u, v, isCover) => {
-              if (!isCover) {
-                return storyScreenRef.current?.handleTap(u * 2048, v * 1440) ?? false
-              }
-              const icon = getCoverIconAt(u * 1024, v * 1488)
-              if (!icon) return false
-              if (icon === 'visitor-time' || icon === 'david-time' || icon === 'status-time') {
-                setPhoneTime(new Date())
-                setPhoneOverlay('time')
-                return true
-              }
-              if (icon === 'search') {
-                setSearchQuery('')
-                setPhoneOverlay('search')
-                return true
-              }
-              if (icon === 'wifi') {
-                setPhoneOverlay('wifi')
-                return true
-              }
-              if (icon === 'pages-home' || icon === 'pages-work') {
-                const target = icon === 'pages-home' ? 'top' : 'work'
-                document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                return true
-              }
-              const projectId = icon === 'sydhustle' ? 'sydhustle' : icon === 'homerun' ? 'homerun' : null
-              if (projectId) {
-                document.getElementById(projectId)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                return true
-              }
-              if (icon === 'notes') {
-                document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                return true
-              }
-              const destinations: Partial<Record<typeof icon, string>> = {
-                whatsapp: 'https://wa.me/2349162825597',
-                linkedin: 'https://www.linkedin.com/in/idevdavid',
-                github: 'https://github.com/ozoneeT',
-                x: 'https://x.com/',
-                mail: 'mailto:hello@idavid.dev',
-                spotify: 'https://open.spotify.com/',
-              }
-              const destination = destinations[icon]
-              if (!destination) return false
-              if (destination.startsWith('mailto:')) window.location.href = destination
-              else window.open(destination, '_blank', 'noopener,noreferrer')
-              return true
-            }} />}
-          </Suspense>
-          <FoldModeSwitch />
-        </FoldablePhone>
-      </div>
+      {isMobile ? (
+        <MobileStoryHero dark={dark} />
+      ) : (
+        <div className="device-stage" aria-label="Interactive iPhone Duo project preview">
+          <FoldablePhone defaultValue={0} duration={3.1} className="portfolio-phone" onValueChange={handlePhoneProgress}>
+            <AutoOpen active={deviceReady && !loaderVisible} />
+            <PhoneBackground data-background="Studio" />
+            <div className="duo-stage-frame">
+              {storyScreenRef.current && (
+                <PhoneFallbackDevice
+                  liveScreen={storyScreenRef.current}
+                  visible={!deviceReady}
+                />
+              )}
+              <Suspense fallback={<div className="duo-device" aria-hidden="true" />}>
+                {cover && <PhoneDevice modelSrc="/models/iphone-duo.glb" screenSrc={screen || cover} coverSrc={cover} liveScreen={storyScreenRef.current ?? undefined} className={!deviceReady ? 'is-preloading' : ''} rotation={0} exposure={1.12} blur={44} parallax={1} onReady={() => setDeviceReady(true)} isScreenIconAt={(u, v, isCover) => {
+                  if (isCover) return getCoverIconAt(u * 1024, v * 1488) !== null
+                  return storyScreenRef.current?.isInteractiveAt(u * 2048, v * 1440) ?? false
+                }} onScreenIconTap={(u, v, isCover) => {
+                  if (!isCover) {
+                    return storyScreenRef.current?.handleTap(u * 2048, v * 1440) ?? false
+                  }
+                  const icon = getCoverIconAt(u * 1024, v * 1488)
+                  if (!icon) return false
+                  if (icon === 'visitor-time' || icon === 'david-time' || icon === 'status-time') {
+                    setPhoneTime(new Date())
+                    setPhoneOverlay('time')
+                    return true
+                  }
+                  if (icon === 'search') {
+                    setSearchQuery('')
+                    setPhoneOverlay('search')
+                    return true
+                  }
+                  if (icon === 'wifi') {
+                    setPhoneOverlay('wifi')
+                    return true
+                  }
+                  if (icon === 'pages-home' || icon === 'pages-work') {
+                    const target = icon === 'pages-home' ? 'top' : 'work'
+                    document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    return true
+                  }
+                  const projectId = icon === 'sydhustle' ? 'sydhustle' : icon === 'homerun' ? 'homerun' : null
+                  if (projectId) {
+                    document.getElementById(projectId)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                    return true
+                  }
+                  if (icon === 'notes') {
+                    document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    return true
+                  }
+                  const destinations: Partial<Record<typeof icon, string>> = {
+                    whatsapp: 'https://wa.me/2349162825597',
+                    linkedin: 'https://www.linkedin.com/in/idevdavid',
+                    github: 'https://github.com/ozoneeT',
+                    x: 'https://x.com/',
+                    mail: 'mailto:hello@idavid.dev',
+                    spotify: 'https://open.spotify.com/',
+                  }
+                  const destination = destinations[icon]
+                  if (!destination) return false
+                  if (destination.startsWith('mailto:')) window.location.href = destination
+                  else window.open(destination, '_blank', 'noopener,noreferrer')
+                  return true
+                }} />}
+              </Suspense>
+            </div>
+            {!deviceReady ? (
+              <div className="duo-hinge-dock">
+                <p className="duo-hinge-readout">Lightweight view · Loading 3D iPhone Duo in background…</p>
+                <ScrollCue sectionId="top" targetId="skills" label="Scroll down to expertise" />
+              </div>
+            ) : (
+              <FoldModeSwitch />
+            )}
+          </FoldablePhone>
+        </div>
+      )}
     </section>
 
     <section className="skills-section section-shell" id="skills">
