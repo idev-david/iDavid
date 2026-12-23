@@ -31,13 +31,13 @@ const projects: Project[] = [
 const skills = ['JavaScript', 'React', 'Next.js', 'HTML', 'CSS', 'TypeScript', 'React Native', 'Expo', 'Node.js', 'Express', 'Python', 'REST APIs', 'API integration', 'Webhooks', 'Three.js', 'Motion', 'WebGL', 'Vite', 'Git', 'GitHub', 'Claude Code', 'OpenAI Moderation API', 'AI agent workflows', 'Functional testing', 'Regression testing', 'POS testing', 'Bug reporting']
 
 const toolFolders = [
-  { name: 'JavaScript · TypeScript · React · Next.js · Vite', tools: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Vite'] },
+  { name: 'TypeScript · React · Next.js', tools: ['TypeScript', 'React', 'Next.js'] },
   { name: 'HTML · CSS', tools: ['HTML', 'CSS'] },
-  { name: 'Node.js · Express · Python · REST APIs · API Integration · Webhooks', tools: ['Node.js', 'Express', 'Python', 'REST APIs', 'API integration', 'Webhooks'] },
+  { name: 'Python · REST APIs · Webhooks', tools: ['Python', 'REST APIs', 'Webhooks'] },
   { name: 'React Native · Expo', tools: ['React Native', 'Expo'] },
   { name: 'Three.js · Motion · WebGL', tools: ['Three.js', 'Motion', 'WebGL'] },
   { name: 'Functional · Regression · POS Testing · Bug Reporting', tools: ['Functional testing', 'Regression testing', 'POS testing', 'Bug reporting'] },
-  { name: 'Git · GitHub · Claude Code', tools: ['Git', 'GitHub', 'Claude Code'] },
+  { name: 'Node.js · Express · API Integration', tools: ['Node.js', 'Express', 'API integration'] },
   { name: 'OpenAI Moderation API · AI Agent Workflows', tools: ['OpenAI Moderation API', 'AI agent workflows'] },
 ]
 
@@ -741,6 +741,13 @@ export default function App() {
                 <svg className="skill-folder-back" viewBox="0 0 456 386" aria-hidden="true">
                   <path d="M0 34C0 15.222 15.222 0 34 0h112c20 0 28 6 35 16s15 16 34 16h209c17.673 0 32 14.327 32 32v290c0 17.673-14.327 32-32 32H32c-17.673 0-32-14.327-32-32Z" />
                 </svg>
+                <span className={`skill-folder-tab-logos count-${folder.tools.length}`} aria-hidden="true">
+                  {folder.tools.map(tool => (
+                    <span className="skill-folder-tab-logo" key={tool} title={tool}>
+                      <ToolLogo tool={tool} />
+                    </span>
+                  ))}
+                </span>
                 <span className={`skill-folder-preview count-${previewProjects.length}`}>
                   {previewProjects.map((project, previewIndex) => (
                     <span className={`skill-folder-thumb thumb-${previewIndex + 1}`} key={project.id}>
@@ -749,13 +756,10 @@ export default function App() {
                   ))}
                 </span>
                 <span className="skill-folder-front">
-                  <span className={`skill-folder-logos count-${folder.tools.length}`}>
-                    {folder.tools.map(tool => (
-                      <span className="skill-folder-logo" key={tool} title={tool}>
-                        <ToolLogo tool={tool} />
-                      </span>
-                    ))}
-                  </span>
+                  <svg className="skill-folder-glyph" viewBox="0 0 48 40" aria-hidden="true">
+                    <rect className="glyph-back" x="5" y="7" width="23" height="18" rx="5" transform="rotate(-9 16.5 16)" />
+                    <rect className="glyph-front" x="19" y="13" width="23" height="18" rx="5" />
+                  </svg>
                 </span>
               </span>
             </span>
