@@ -78,7 +78,9 @@ export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjec
         {filtered.map((project, idx) => {
           const landscapeImage = getProjectBackdrop(project.id)
           const internalRoute = LIVE_ROUTES[project.id]
-          const isExternalLive = project.id === 'mamba' && project.url
+          const isExternalLive = Boolean(
+            project.url && !internalRoute && !project.url.startsWith('https://idavid.dev/'),
+          )
 
           return (
             <article className="built-row" key={project.id} id={`built-${project.id}`}>
@@ -147,10 +149,6 @@ export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjec
                       Details
                     </button>
                   )}
-
-                  <a className="built-btn built-btn-ghost" href="#work">
-                    See in Works ↓
-                  </a>
                 </div>
               </div>
             </article>

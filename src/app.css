@@ -325,9 +325,9 @@ a { color: inherit; }
 .skill-folder-close:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .skill-folder-gallery-stage { display: flex; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
 .skill-folder-gallery-frame { position: relative; display: flex; width: min(100%, 1180px); min-height: 0; flex: 1 1 auto; align-items: center; justify-content: center; gap: clamp(18px, 3vw, 48px); }
-.skill-folder-gallery-split { display: grid; width: 100%; max-width: 960px; min-height: 0; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 76px); animation: gallery-image-in .36s cubic-bezier(.22, 1, .36, 1) both; }
+.skill-folder-gallery-split { display: grid; width: 100%; max-width: 1040px; min-height: 0; grid-template-columns: minmax(280px, 480px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 76px); animation: gallery-image-in .36s cubic-bezier(.22, 1, .36, 1) both; }
 .skill-folder-gallery-media { display: flex; min-width: 0; max-height: 100%; align-items: center; justify-content: center; }
-.skill-folder-gallery-card { display: block; width: 100%; max-height: min(58svh, 580px); aspect-ratio: 2 / 3; overflow: hidden; border-radius: 26px; background: #0e0e11; box-shadow: 0 28px 80px rgb(0 0 0 / .48), 0 0 0 1px rgb(255 255 255 / .14); }
+.skill-folder-gallery-card { display: block; width: 100%; max-height: min(56svh, 520px); aspect-ratio: 16 / 10; overflow: hidden; border-radius: 22px; background: #0e0e11; box-shadow: 0 28px 80px rgb(0 0 0 / .48), 0 0 0 1px rgb(255 255 255 / .14); }
 .skill-folder-gallery-card.is-phone { width: auto; height: min(62svh, 600px); max-width: 100%; max-height: min(62svh, 600px); aspect-ratio: 788 / 1704; border-radius: 30px; }
 .skill-folder-gallery-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .skill-folder-gallery-card.is-phone .skill-folder-gallery-image { object-position: center top; transform: scale(1.014); }
@@ -617,7 +617,7 @@ a { color: inherit; }
   .skill-folder-gallery-frame { gap: 0; overflow-y: auto; align-items: flex-start; padding-block: 6px; }
   .skill-folder-gallery-split { grid-template-columns: 1fr; gap: 22px; padding-inline: 6px; }
   .skill-folder-gallery-media { width: 100%; }
-  .skill-folder-gallery-card { width: min(72vw, 270px); max-height: min(40svh, 390px); border-radius: 18px; }
+  .skill-folder-gallery-card { width: min(88vw, 380px); max-height: min(40svh, 390px); border-radius: 18px; }
   .skill-folder-gallery-card.is-phone { width: auto; height: min(44svh, 420px); max-width: 72vw; max-height: min(44svh, 420px); border-radius: 22px; }
   .skill-folder-gallery-details { align-items: center; text-align: center; }
   .skill-folder-gallery-description { margin-top: 14px; font-size: 13.5px; line-height: 1.62; }

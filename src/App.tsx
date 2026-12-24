@@ -51,7 +51,7 @@ const projects: Project[] = [
     description: 'An intelligent plant care mobile experience featuring AI-powered diagnosis, species identification, daily care routines, and a light meter built for practical, ongoing plant maintenance.',
     stack: ['React Native', 'Expo', 'OpenAI Moderation API', 'AI agent workflows'],
     type: 'Mobile application',
-    url: 'https://idavid.dev/growli',
+    url: 'https://www.getgrowli.app/',
   },
   {
     id: 'dice-simulator',
@@ -97,7 +97,7 @@ const projects: Project[] = [
     description: 'A two-sided mobile marketplace for getting tasks done and finding paid work—post requests, discover skilled providers nearby, chat in-app, moderate content, and settle payments through an integrated wallet.',
     stack: ['React Native', 'Expo', 'Node.js', 'Express', 'REST APIs', 'Webhooks', 'OpenAI Moderation API'],
     type: 'Live marketplace',
-    url: 'https://idavid.dev/sydhustle',
+    url: 'https://sydhustle.com',
   },
   {
     id: 'homerun',
@@ -157,16 +157,66 @@ const projects: Project[] = [
 
 const skills = ['JavaScript', 'React', 'Next.js', 'HTML', 'CSS', 'TypeScript', 'React Native', 'Expo', 'Flutter', 'Node.js', 'Express', 'PHP', 'Python', 'FastAPI', 'Flask', 'Django', 'REST APIs', 'API integration', 'Webhooks', 'Three.js', 'Motion', 'WebGL', 'Vite', 'Git', 'GitHub', 'Claude Code', 'OpenAI Moderation API', 'AI agent workflows']
 
-const toolFolders = [
-  { name: 'TypeScript · React · Next.js', tools: ['TypeScript', 'React', 'Next.js'] },
-  { name: 'Node.js · Express · API Integration', tools: ['Node.js', 'Express', 'API integration'] },
-  { name: 'React Native · Expo · Flutter', tools: ['React Native', 'Expo', 'Flutter'] },
-  { name: 'Three.js · Motion · WebGL', tools: ['Three.js', 'Motion', 'WebGL'] },
-  { name: 'Python · FastAPI · Flask · Django', tools: ['Python', 'FastAPI', 'Flask', 'Django'] },
-  { name: 'HTML · CSS · JavaScript', tools: ['HTML', 'CSS', 'JavaScript'] },
-  { name: 'REST APIs · Webhooks · PHP', tools: ['REST APIs', 'Webhooks', 'PHP'] },
-  { name: 'OpenAI Moderation API · AI Agent Workflows', tools: ['OpenAI Moderation API', 'AI agent workflows'] },
+interface ToolFolder {
+  name: string
+  tools: string[]
+  priority: string[]
+}
+
+const toolFolders: ToolFolder[] = [
+  {
+    name: 'TypeScript · React · Next.js',
+    tools: ['TypeScript', 'React', 'Next.js'],
+    priority: ['classbridge', 'web-dashboard', 'events-guide', 'careerflow'],
+  },
+  {
+    name: 'Node.js · Express · API Integration',
+    tools: ['Node.js', 'Express', 'API integration'],
+    priority: ['sydhustle', 'stakewell', 'campingplan', 'soundwave', 'homerun'],
+  },
+  {
+    name: 'React Native · Expo · Flutter',
+    tools: ['React Native', 'Expo', 'Flutter'],
+    priority: ['growli', 'homerun', 'sydhustle'],
+  },
+  {
+    name: 'Three.js · Motion · WebGL',
+    tools: ['Three.js', 'Motion', 'WebGL'],
+    priority: ['dash-3d', 'dice-simulator', 'gooey-text', 'soundwave'],
+  },
+  {
+    name: 'Python · FastAPI · Flask · Django',
+    tools: ['Python', 'FastAPI', 'Flask', 'Django'],
+    priority: ['invoice-generator', 'qr-studio', 'stakewell', 'classbridge'],
+  },
+  {
+    name: 'HTML · CSS · JavaScript',
+    tools: ['HTML', 'CSS', 'JavaScript'],
+    priority: ['soundwave', 'gooey-text', 'campingplan', 'events-guide'],
+  },
+  {
+    name: 'REST APIs · Webhooks · PHP',
+    tools: ['REST APIs', 'Webhooks', 'PHP'],
+    priority: ['campingplan', 'careerflow', 'sydhustle', 'stakewell', 'homerun'],
+  },
+  {
+    name: 'AI Engineering · OpenAI · Agents',
+    tools: ['OpenAI Moderation API', 'AI agent workflows'],
+    priority: ['careerflow', 'growli', 'sydhustle'],
+  },
 ]
+
+function getFolderProjects(folder: ToolFolder): Project[] {
+  const matched = projects.filter(project => folder.tools.some(tool => project.stack.includes(tool)))
+  return [...matched].sort((a, b) => {
+    const ia = folder.priority.indexOf(a.id)
+    const ib = folder.priority.indexOf(b.id)
+    if (ia !== -1 && ib !== -1) return ia - ib
+    if (ia !== -1) return -1
+    if (ib !== -1) return 1
+    return 0
+  })
+}
 
 function FoldModeSwitch() {
   const { progress, setValue, goTo } = useFoldablePhone()
@@ -688,7 +738,7 @@ export default function App() {
         setOpenSkillFolder(null)
       } else if (openSkillFolder && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
         const folder = toolFolders.find(item => item.name === openSkillFolder)
-        const folderProjects = folder ? projects.filter(project => folder.tools.some(tool => project.stack.includes(tool))) : []
+        const folderProjects = folder ? getFolderProjects(folder) : []
         if (folderProjects.length > 1) {
           event.preventDefault()
           const currentIndex = Math.max(0, folderProjects.findIndex(project => project.id === selectedPreviewProjectId))
@@ -724,9 +774,9 @@ export default function App() {
     setHelloComplete(true)
   }, [])
   const selectedFolder = toolFolders.find(folder => folder.name === selectedSkill)
-  const visibleProjects = selectedFolder ? projects.filter(project => selectedFolder.tools.some(tool => project.stack.includes(tool))) : projects
+  const visibleProjects = selectedFolder ? getFolderProjects(selectedFolder) : projects
   const openFolder = toolFolders.find(folder => folder.name === openSkillFolder)
-  const folderProjects = openFolder ? projects.filter(project => openFolder.tools.some(tool => project.stack.includes(tool))) : []
+  const folderProjects = openFolder ? getFolderProjects(openFolder) : []
   const currentPreviewIndex = Math.max(0, folderProjects.findIndex(project => project.id === selectedPreviewProjectId))
   const moveFolderPreview = (direction: -1 | 1) => {
     if (!folderProjects.length) return
@@ -998,7 +1048,7 @@ export default function App() {
         <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Built with intention<span>.</span></h2></div><p className="section-aside">Open a folder to explore projects built with those tools.</p></div>
         <div className="skill-folder-grid" aria-label="Languages and technologies">
           {toolFolders.map(folder => {
-            const associatedProjects = projects.filter(project => folder.tools.some(tool => project.stack.includes(tool)))
+            const associatedProjects = getFolderProjects(folder)
             const previewProjects = associatedProjects.slice(0, 3)
             return <button className={`skill-folder${selectedSkill === folder.name ? ' active' : ''}`} type="button" key={folder.name} aria-label={`Open ${folder.name} folder, ${associatedProjects.length} associated projects`} aria-haspopup="dialog" onClick={() => { setSelectedPreviewProjectId(associatedProjects[0]?.id ?? null); setOpenSkillFolder(folder.name) }}>
               <span className="skill-folder-art" aria-hidden="true">
