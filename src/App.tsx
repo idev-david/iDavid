@@ -27,9 +27,9 @@ const projects: Project[] = [
   {
     id: 'soundwave',
     title: 'Soundwave',
-    subtitle: 'Music streaming UI · 700+ responsive pages',
-    description: 'A complete music streaming web experience spanning playlists, charts, artist profiles, and an embedded audio player—engineered with consistent design systems and fast client-side navigation.',
-    stack: ['TypeScript', 'React', 'Next.js', 'HTML', 'CSS'],
+    subtitle: 'Music streaming · Live audio & playlists',
+    description: 'A live music streaming web application with curated playlists, real-time artist & track search, liked songs persistence, and a persistent audio player with shuffle, repeat, and seek controls.',
+    stack: ['TypeScript', 'React', 'Motion', 'HTML', 'CSS', 'API integration'],
     type: 'Web application',
     url: 'https://idavid.dev/soundwave',
   },
@@ -45,10 +45,10 @@ const projects: Project[] = [
   {
     id: 'stakewell',
     title: 'Stakewell',
-    subtitle: 'DeFi staking dashboard · Portfolio clarity',
-    description: 'A DeFi staking platform focused on clarity at scale—streamlined wallet connections, live yield analytics, and structured portfolio views that make complex financial data approachable.',
-    stack: ['TypeScript', 'React', 'Next.js', 'API integration'],
-    type: 'Web3 platform',
+    subtitle: 'Prediction markets & Python quant forecaster',
+    description: 'A real-time prediction market and quantitative forecasting platform powered by Python—combining live Polymarket YES/NO odds, interactive USDC order tickets, and 90-day Bear/Base/Bull volatility cones.',
+    stack: ['Python', 'REST APIs', 'TypeScript', 'React', 'Motion', 'API integration'],
+    type: 'Web3 · Quant',
     url: 'https://idavid.dev/stakewell',
   },
   {
