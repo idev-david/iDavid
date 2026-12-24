@@ -54,10 +54,10 @@ const projects: Project[] = [
   {
     id: 'campingplan',
     title: 'CampingPlan',
-    subtitle: 'Outdoor trip planner · Maps & live weather',
-    description: 'A trip-planning product for outdoor enthusiasts with interactive park maps, live weather integration, and smart packing lists designed to simplify preparation from research to departure.',
-    stack: ['TypeScript', 'React', 'Next.js', 'API integration'],
-    type: 'Product engineering',
+    subtitle: 'Outdoor trip planner · Live weather & gear',
+    description: 'An interactive outdoor trip planner combining real-time 7-day park weather forecasts, trail & campsite maps, day-by-day itineraries, and smart weather-aware packing checklists.',
+    stack: ['TypeScript', 'React', 'HTML', 'CSS', 'REST APIs', 'API integration', 'Motion'],
+    type: 'Web application',
     url: 'https://idavid.dev/campingplan',
   },
   {

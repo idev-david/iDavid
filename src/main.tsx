@@ -5,10 +5,12 @@ import './app.css'
 
 const SoundwaveApp = lazy(() => import('./projects/SoundwaveApp'))
 const StakewellApp = lazy(() => import('./projects/StakewellApp'))
+const CampingPlanApp = lazy(() => import('./projects/CampingPlanApp'))
 
 const pathname = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : ''
 const isSoundwave = pathname === '/soundwave'
 const isStakewell = pathname === '/stakewell'
+const isCampingPlan = pathname === '/campingplan'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')
@@ -19,8 +21,12 @@ createRoot(root).render(
         <SoundwaveApp />
       </Suspense>
     ) : isStakewell ? (
-      <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#070a0f' }} />}>
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#ffffff' }} />}>
         <StakewellApp />
+      </Suspense>
+    ) : isCampingPlan ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#f6f5f0' }} />}>
+        <CampingPlanApp />
       </Suspense>
     ) : (
       <App />
