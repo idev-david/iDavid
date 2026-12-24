@@ -106,6 +106,16 @@ const projects: Project[] = [
     url: 'https://mamba.app',
   },
   {
+    id: 'dash-3d',
+    title: 'Dash 3D',
+    subtitle: '3D Arcade Highway Racer · Three.js & WebGL',
+    description:
+      'A lightweight 3D reimagining of the OutRun-inspired Dash highway racer featuring a sculpted 3D sports coupe, curved and hilly procedural tarmac, 3-lane traffic, nitro boost, dynamic skies, and procedural Web Audio engine synthesis.',
+    stack: ['Three.js', 'Motion', 'WebGL', 'TypeScript', 'React'],
+    type: '3D WebGL Game',
+    url: 'https://idavid.dev/dash',
+  },
+  {
     id: 'dice-simulator',
     title: 'RollCraft 3D',
     subtitle: '3D Dice Rolling Simulator · Three.js & Motion',
@@ -131,6 +141,24 @@ const projects: Project[] = [
     stack: ['Node.js', 'Express', 'Python', 'REST APIs', 'Webhooks'],
     type: 'Backend engineering',
     url: 'https://idavid.dev/zapiack',
+  },
+  {
+    id: 'invoice-generator',
+    title: 'Invoice Generator',
+    subtitle: 'Python Invoice Generator · Decimal & PDF Engine',
+    description: 'A clean, interactive invoice studio backed by a Python REST API—supporting logo uploads, customizable header designs, multi-currency billing, flexible %/flat tax & discounts, and pure-Python binary PDF generation.',
+    stack: ['Python', 'REST APIs', 'TypeScript', 'React', 'HTML', 'CSS'],
+    type: 'SaaS Tool · Python',
+    url: 'https://idavid.dev/invoiceGenerator',
+  },
+  {
+    id: 'qr-studio',
+    title: 'QR Studio',
+    subtitle: 'Python Vector QR Encoder · ISO/IEC 18004',
+    description: 'A customizable QR code studio powered by a zero-dependency Python Reed-Solomon encoder—supporting URL, Wi-Fi, vCard, and Email payloads with styled modules, gradients, center logo cutouts, and SVG/PNG exports.',
+    stack: ['Python', 'REST APIs', 'TypeScript', 'React', 'HTML', 'CSS'],
+    type: 'SaaS Tool · Python',
+    url: 'https://idavid.dev/qr',
   },
   {
     id: 'pulsequeue',

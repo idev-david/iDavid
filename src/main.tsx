@@ -8,6 +8,9 @@ const StakewellApp = lazy(() => import('./projects/StakewellApp'))
 const CampingPlanApp = lazy(() => import('./projects/CampingPlanApp'))
 const ClassBridgeApp = lazy(() => import('./projects/ClassBridgeApp'))
 const DiceRollerApp = lazy(() => import('./projects/DiceRollerApp'))
+const InvoiceApp = lazy(() => import('./projects/InvoiceApp'))
+const QRStudioApp = lazy(() => import('./projects/QRStudioApp'))
+const DashApp = lazy(() => import('./projects/DashApp'))
 
 const pathname = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : ''
 const isSoundwave = pathname === '/soundwave'
@@ -15,6 +18,9 @@ const isStakewell = pathname === '/stakewell'
 const isCampingPlan = pathname === '/campingplan'
 const isClassBridge = pathname === '/schoolportal'
 const isDiceRoller = pathname === '/dice'
+const isInvoice = pathname === '/invoiceGenerator'
+const isQrStudio = pathname === '/qr'
+const isDash = pathname === '/dash'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')
@@ -39,6 +45,18 @@ createRoot(root).render(
     ) : isDiceRoller ? (
       <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#d40000' }} />}>
         <DiceRollerApp />
+      </Suspense>
+    ) : isInvoice ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#f1f3f6' }} />}>
+        <InvoiceApp />
+      </Suspense>
+    ) : isQrStudio ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#f5f5f3' }} />}>
+        <QRStudioApp />
+      </Suspense>
+    ) : isDash ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#1f1538' }} />}>
+        <DashApp />
       </Suspense>
     ) : (
       <App />

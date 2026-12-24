@@ -120,6 +120,14 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     accent: '#7dd3fc',
     icon: 'chart',
   },
+  'dash-3d': {
+    artwork: '/work/gooey-text.jpg',
+    gradient: 'radial-gradient(circle at 50% 24%, #f97316 0%, #6d2875 48%, #1a1033 100%)',
+    scrim: 'rgba(18, 12, 34, 0.74)',
+    badge: '3D · Racing',
+    accent: '#fb923c',
+    icon: 'spark',
+  },
   'dice-simulator': {
     artwork: '/work/dice-simulator.jpg',
     gradient: 'radial-gradient(circle at 46% 24%, #f5c451 0%, #3b2a14 50%, #0c0e13 100%)',
@@ -151,6 +159,22 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     badge: 'Admin UI',
     accent: '#93c5fd',
     icon: 'chart',
+  },
+  'invoice-generator': {
+    artwork: '/work/web-dashboard.jpg',
+    gradient: 'radial-gradient(circle at 40% 22%, #3b82f6 0%, #1e293b 52%, #0f172a 100%)',
+    scrim: 'rgba(15, 23, 42, 0.74)',
+    badge: 'Python · PDF',
+    accent: '#93c5fd',
+    icon: 'layers',
+  },
+  'qr-studio': {
+    artwork: '/work/web-dashboard.jpg',
+    gradient: 'radial-gradient(circle at 45% 24%, #10b981 0%, #1e293b 52%, #0f172a 100%)',
+    scrim: 'rgba(15, 23, 42, 0.74)',
+    badge: 'Python · SVG',
+    accent: '#6ee7b7',
+    icon: 'cube',
   },
   pulsequeue: {
     artwork: '/work/pulsequeue.jpg',
