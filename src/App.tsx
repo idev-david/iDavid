@@ -61,6 +61,15 @@ const projects: Project[] = [
     url: 'https://idavid.dev/campingplan',
   },
   {
+    id: 'classbridge',
+    title: 'Oakridge Portal',
+    subtitle: 'Secondary School Portal · Python & AI Coach',
+    description: 'A role-aware secondary school academic and attendance SaaS portal featuring term report cards, 30-day attendance heatmaps, weekly timetables, and a Python-powered AI Study Coach with GPA what-if simulation.',
+    stack: ['Python', 'AI agent workflows', 'REST APIs', 'TypeScript', 'React', 'API integration'],
+    type: 'SaaS Portal',
+    url: 'https://idavid.dev/schoolportal',
+  },
+  {
     id: 'events-guide',
     title: 'Events Guide',
     subtitle: 'Community discovery · Event browsing flows',

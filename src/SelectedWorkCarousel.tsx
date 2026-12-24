@@ -135,6 +135,14 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     accent: '#7dd3fc',
     icon: 'chart',
   },
+  classbridge: {
+    artwork: '/work/web-dashboard.jpg',
+    gradient: 'radial-gradient(circle at 42% 20%, #3b82f6 0%, #1e3a8a 52%, #0b1633 100%)',
+    scrim: 'rgba(12, 24, 54, 0.74)',
+    badge: 'EdTech · AI',
+    accent: '#93c5fd',
+    icon: 'layers',
+  },
   'mobile-dashboard': {
     artwork: '/work/mobile-dashboard.jpg',
     gradient: 'radial-gradient(circle at 55% 22%, #2dd4bf 0%, #134e4a 52%, #07201e 100%)',

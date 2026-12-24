@@ -805,30 +805,10 @@
 .cp-map-root.is-dark .cp-tool-btn,
 .cp-map-root.is-dark .cp-zoom-dock,
 .cp-map-root.is-dark .cp-scale-pill,
-.cp-map-root.is-dark @keyframes cp-pill-grow {
-  from {
-    opacity: 0;
-    transform: scaleX(0.45);
-  }
-  to {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-}
-
-.cp-pill-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 38px;
-  padding: 0 5px;
-  border: 1px solid rgb(0 0 0 / 0.08);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.95);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
-  transform-origin: right center;
-  animation: cp-pill-grow 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+.cp-map-root.is-dark .cp-popover {
+  background: rgb(28 29 26 / 0.92);
+  border-color: rgb(255 255 255 / 0.1);
+  color: #f2f1ec;
 }
 
 .cp-pill-opt {
