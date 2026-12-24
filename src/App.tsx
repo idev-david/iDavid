@@ -153,51 +153,6 @@ const projects: Project[] = [
     type: 'Discovery platform',
     url: 'https://idavid.dev/events-guide',
   },
-  {
-    id: 'mobile-dashboard',
-    title: 'Mobile Dashboard',
-    subtitle: 'Mobile analytics · Data-first interface',
-    description: 'A cross-platform mobile analytics dashboard prioritizing legibility on small screens—crisp KPI cards, streamlined navigation, and real-time data views that keep key metrics accessible.',
-    stack: ['Flutter', 'React Native', 'API integration'],
-    type: 'Mobile analytics',
-    url: 'https://idavid.dev/mobile-dashboard',
-  },
-  {
-    id: 'zapiack',
-    title: 'Zapiack',
-    subtitle: 'Communications platform · Backend services',
-    description: 'API-driven communication workflows unifying email, SMS, and real-time webhook automation into a reliable, scalable messaging platform.',
-    stack: ['Node.js', 'Express', 'Python', 'REST APIs', 'Webhooks'],
-    type: 'Backend engineering',
-    url: 'https://idavid.dev/zapiack',
-  },
-  {
-    id: 'pulsequeue',
-    title: 'PulseQueue',
-    subtitle: 'Webhook & AI workflow engine · Planned build',
-    description: 'A resilient webhook ingestion and AI agent triage service built with Python—verifying signatures, retrying dead-letter events, and routing payloads through automated agent workflows.',
-    stack: ['Python', 'REST APIs', 'Webhooks', 'AI agent workflows'],
-    type: 'Backend · AI',
-    url: 'https://idavid.dev/pulsequeue',
-  },
-  {
-    id: 'kolomoni',
-    title: 'Kolomoni',
-    subtitle: 'POS systems · Quality engineering',
-    description: 'Tested POS transaction workflows, documented reproducible issues, and executed functional and regression checks to strengthen operational reliability.',
-    stack: ['Functional testing', 'Regression testing', 'POS testing', 'Bug reporting'],
-    type: 'Quality engineering',
-    url: 'https://idavid.dev/kolomoni',
-  },
-  {
-    id: 'eposnow',
-    title: 'Eposnow',
-    subtitle: 'Remote software testing · QA contribution',
-    description: 'Verified software features and end-to-end user workflows, logged clear defect reports, and partnered with engineering teams to support release quality.',
-    stack: ['Functional testing', 'Bug reporting'],
-    type: 'Quality engineering',
-    url: 'https://idavid.dev/eposnow',
-  },
 ]
 
 const skills = ['JavaScript', 'React', 'Next.js', 'HTML', 'CSS', 'TypeScript', 'React Native', 'Expo', 'Flutter', 'Node.js', 'Express', 'PHP', 'Python', 'FastAPI', 'Flask', 'Django', 'REST APIs', 'API integration', 'Webhooks', 'Three.js', 'Motion', 'WebGL', 'Vite', 'Git', 'GitHub', 'Claude Code', 'OpenAI Moderation API', 'AI agent workflows']
@@ -396,8 +351,20 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [deviceReady, setDeviceReady] = useState(false)
   const [storyFullscreen, setStoryFullscreen] = useState(false)
-  const wasDiscarded = typeof document !== 'undefined' && Boolean((document as Document & { wasDiscarded?: boolean }).wasDiscarded)
-  const [helloComplete, setHelloComplete] = useState(wasDiscarded)
+  const skipHello = (() => {
+    if (typeof window === 'undefined') return false
+    if (Boolean((document as Document & { wasDiscarded?: boolean }).wasDiscarded)) return true
+    try {
+      if (window.sessionStorage.getItem('idavid-hello-seen') === '1') return true
+      if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+        return true
+      }
+    } catch {
+      // ignore storage or URL errors
+    }
+    return false
+  })()
+  const [helloComplete, setHelloComplete] = useState(skipHello)
   const storyScreenRef = useRef<ReturnType<typeof createStoryLiveScreen> | null>(null)
   if (!storyScreenRef.current && typeof document !== 'undefined') {
     storyScreenRef.current = createStoryLiveScreen(
@@ -408,8 +375,8 @@ export default function App() {
       () => setStoryFullscreen(v => !v),
     )
   }
-  const [loaderLeaving, setLoaderLeaving] = useState(wasDiscarded)
-  const [loaderVisible, setLoaderVisible] = useState(!wasDiscarded)
+  const [loaderLeaving, setLoaderLeaving] = useState(skipHello)
+  const [loaderVisible, setLoaderVisible] = useState(!skipHello)
   // Preload and decode the phone cues via Web Audio so playback never waits on
   // `<audio>` readyState/seeking. Never queue blocked cues for later replay.
   const [soundEnabled, setSoundEnabled] = useState(true)
@@ -748,7 +715,14 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [phoneOverlay])
 
-  const handleHelloComplete = useCallback(() => setHelloComplete(true), [])
+  const handleHelloComplete = useCallback(() => {
+    try {
+      window.sessionStorage.setItem('idavid-hello-seen', '1')
+    } catch {
+      // ignore storage errors
+    }
+    setHelloComplete(true)
+  }, [])
   const selectedFolder = toolFolders.find(folder => folder.name === selectedSkill)
   const visibleProjects = selectedFolder ? projects.filter(project => selectedFolder.tools.some(tool => project.stack.includes(tool))) : projects
   const openFolder = toolFolders.find(folder => folder.name === openSkillFolder)

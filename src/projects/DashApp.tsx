@@ -67,7 +67,7 @@ export default function DashApp() {
   const [paint, setPaint] = useState<CarPaint>(CAR_PAINTS[0])
   const [theme, setTheme] = useState<AtmosphereTheme>(ATMOSPHERES[0])
   const [carMuted, setCarMuted] = useState<boolean>(false)
-  const [finishReason, setFinishReason] = useState<'won' | 'timeout'>('won')
+  const [finishReason, setFinishReason] = useState<'won' | 'timeout' | 'crashed'>('won')
   const [finalLap, setFinalLap] = useState<string>(`0'00"000`)
   const [stations, setStations] = useState<RadioStation[]>([])
   const [stationIdx, setStationIdx] = useState<number>(0)
@@ -712,17 +712,17 @@ export default function DashApp() {
             car.rig.wheels[w].rotation.x -= car.speed * dt * 2.8
           }
 
-          // Smooth bumper-to-bumper collision check in track space
+          // Bumper-to-bumper collision triggers immediate Game Over
           if (
             currentPhase === 'racing' &&
-            sim.hitCooldown <= 0 &&
-            Math.abs(relS) < 3.6 &&
-            Math.abs(car.lane - sim.lateral) < 1.65
+            Math.abs(relS) < 3.45 &&
+            Math.abs(car.lane - sim.lateral) < 1.58
           ) {
-            sim.speed = Math.min(sim.speed, 16)
-            sim.shake = 0.28
-            sim.hitCooldown = 0.9
+            sim.speed = 0
+            sim.shake = 0.45
             dashAudio.playHit()
+            setFinishReason('crashed')
+            setPhase('finished')
           }
         } else {
           car.rig.root.visible = false
@@ -1042,10 +1042,20 @@ export default function DashApp() {
                   {phase === 'finished'
                     ? finishReason === 'won'
                       ? 'Checkered Flag · Course Complete'
-                      : 'Time Expired'
+                      : finishReason === 'crashed'
+                        ? 'Collision · Traffic Impact'
+                        : 'Time Expired'
                     : '3D Arcade Highway Sprint · Three.js & Motion'}
                 </span>
-                <h1>{phase === 'finished' ? (finishReason === 'won' ? finalLap : 'TIME UP') : 'DASH 3D'}</h1>
+                <h1>
+                  {phase === 'finished'
+                    ? finishReason === 'won'
+                      ? finalLap
+                      : finishReason === 'crashed'
+                        ? 'GAME OVER'
+                        : 'TIME UP'
+                    : 'DASH 3D'}
+                </h1>
 
                 <div className="dsh-paint-row">
                   <span>Car Paint</span>
@@ -1078,9 +1088,16 @@ export default function DashApp() {
                   </div>
                 )}
 
-                <button type="button" className="dsh-start-btn" onClick={startRace}>
-                  {phase === 'finished' ? 'Race Again' : 'Start Race'}
-                </button>
+                <div className="dsh-modal-actions">
+                  <button type="button" className="dsh-start-btn" onClick={startRace}>
+                    {phase === 'finished' ? 'Race Again' : 'Start Race'}
+                  </button>
+                  {phase === 'finished' && (
+                    <a className="dsh-exit-btn" href="/">
+                      Exit Game
+                    </a>
+                  )}
+                </div>
 
                 <p className="dsh-controls-hint">
                   Auto-Gas · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>Space</kbd> Nitro · <kbd>R</kbd> Radio
