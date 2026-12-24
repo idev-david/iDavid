@@ -3,7 +3,7 @@ import { motion, useMotionValueEvent, useTransform } from 'motion/react'
 import { HelloLoader } from './HelloLoader'
 import { getCoverIconAt, loadDuoIllustrations, renderCoverSpread, renderOpenSpread } from './duo-screens'
 import { FoldablePhone, PhoneBackground, useFoldablePhone } from './iphone-duo/FoldablePhone'
-import { SelectedWorkCarousel, type CarouselProject } from './SelectedWorkCarousel'
+import { getProjectArtwork, getProjectBackdrop, isPhonePortraitProject, SelectedWorkCarousel, type CarouselProject } from './SelectedWorkCarousel'
 import { ScrollCue } from './ScrollCue'
 import { createStoryLiveScreen } from './story-canvas'
 import { ToolLogo } from './ToolLogos'
@@ -63,9 +63,9 @@ const projects: Project[] = [
   {
     id: 'classbridge',
     title: 'Oakridge Portal',
-    subtitle: 'Secondary School Portal · Python & AI Coach',
-    description: 'A role-aware secondary school academic and attendance SaaS portal featuring term report cards, 30-day attendance heatmaps, weekly timetables, and a Python-powered AI Study Coach with GPA what-if simulation.',
-    stack: ['Python', 'AI agent workflows', 'REST APIs', 'TypeScript', 'React', 'API integration'],
+    subtitle: 'Secondary School Portal · Student, Parent & Teacher Views',
+    description: 'A secondary school portal for class groups, subject results, attendance, timetables, assignments, and communication between students, parents, teachers, and the principal.',
+    stack: ['TypeScript', 'React', 'Python', 'REST API', 'CSS', 'Motion'],
     type: 'SaaS Portal',
     url: 'https://idavid.dev/schoolportal',
   },
@@ -98,12 +98,12 @@ const projects: Project[] = [
   },
   {
     id: 'web-dashboard',
-    title: 'Web Dashboard',
-    subtitle: 'Admin & analytics workspace · Scalable UI',
-    description: 'A web-based operations and admin dashboard featuring live analytics views, structured data tables, and modular layouts built for teams reviewing and acting on product metrics daily.',
+    title: 'Mamba.app',
+    subtitle: 'TikTok Shop analytics · Profit reporting',
+    description: 'An analytics dashboard for TikTok Shop sellers to track gross merchandise value, net profit, order trends, and creator campaign performance.',
     stack: ['TypeScript', 'React', 'Next.js', 'REST APIs'],
-    type: 'Admin platform',
-    url: 'https://idavid.dev/web-dashboard',
+    type: 'E-commerce analytics',
+    url: 'https://mamba.app',
   },
   {
     id: 'gooey-text',
@@ -113,15 +113,6 @@ const projects: Project[] = [
     stack: ['HTML', 'CSS', 'Three.js', 'Motion', 'WebGL'],
     type: 'Creative engineering',
     url: 'https://idavid.dev/gooey-text',
-  },
-  {
-    id: 'idavid-portfolio',
-    title: 'iDavid Portfolio',
-    subtitle: 'Personal portfolio · Interactive 3D iPhone Duo',
-    description: 'An editorial portfolio featuring a live WebGL folding iPhone Duo with synced audio storytelling, an Apple Invites work showcase, and tool folders connecting craft to shipped work.',
-    stack: ['TypeScript', 'React', 'Three.js', 'Motion', 'WebGL'],
-    type: '3D Web experience',
-    url: 'https://idavid.dev/idavid-portfolio',
   },
   {
     id: 'zapiack',
@@ -140,15 +131,6 @@ const projects: Project[] = [
     stack: ['Python', 'REST APIs', 'Webhooks', 'AI agent workflows'],
     type: 'Backend · AI',
     url: 'https://idavid.dev/pulsequeue',
-  },
-  {
-    id: 'enlyte',
-    title: 'Enlyte',
-    subtitle: 'Full-stack product · Contract engineering',
-    description: 'Built end-to-end frontend and backend features connecting user-facing workflows with resilient Node.js, Express, and Python API integrations.',
-    stack: ['React', 'Node.js', 'Express', 'Python', 'API integration'],
-    type: 'Full-stack engineering',
-    url: 'https://idavid.dev/enlyte',
   },
   {
     id: 'kolomoni',
@@ -999,7 +981,7 @@ export default function App() {
                 <span className={`skill-folder-preview count-${previewProjects.length}`}>
                   {previewProjects.map((project, previewIndex) => (
                     <span className={`skill-folder-thumb thumb-${previewIndex + 1}`} key={project.id}>
-                      <img src={`/work/${project.id}.jpg`} alt="" />
+                      <img className={isPhonePortraitProject(project.id) ? 'is-phone' : undefined} src={getProjectArtwork(project.id)} alt="" />
                     </span>
                   ))}
                 </span>
@@ -1052,7 +1034,7 @@ export default function App() {
       return <div className="skill-folder-backdrop" onClick={() => setOpenSkillFolder(null)}>
         <section className="skill-folder-modal" role="dialog" aria-modal="true" aria-labelledby="skill-folder-title" onClick={event => event.stopPropagation()}>
           {selectedProject && <div className="skill-folder-gallery-ambient" aria-hidden="true">
-            <img src={`/work/${selectedProject.id}.jpg`} alt="" />
+            <img key={selectedProject.id} src={getProjectBackdrop(selectedProject.id)} alt="" />
           </div>}
           <header className="skill-folder-gallery-header">
             <div className="skill-folder-gallery-heading">
@@ -1074,7 +1056,9 @@ export default function App() {
                 </button>}
                 <div key={selectedProject.id} className="skill-folder-gallery-split">
                   <div className="skill-folder-gallery-media">
-                    <img className="skill-folder-gallery-image" src={`/work/${selectedProject.id}.jpg`} alt={`${selectedProject.title} project preview`} />
+                    <div className={`skill-folder-gallery-card${isPhonePortraitProject(selectedProject.id) ? ' is-phone' : ''}`}>
+                      <img className="skill-folder-gallery-image" src={getProjectArtwork(selectedProject.id)} alt={`${selectedProject.title} project preview`} />
+                    </div>
                   </div>
                   <div className="skill-folder-gallery-details">
                     <p className="skill-folder-gallery-kicker">{selectedProject.type}</p>
@@ -1101,7 +1085,7 @@ export default function App() {
             </div>
             <div className="skill-folder-gallery-thumbnails" aria-label="Projects in this folder">
               {folderProjects.map(project => <button type="button" className={`skill-folder-gallery-thumb${selectedProject.id === project.id ? ' active' : ''}`} key={project.id} onClick={() => setSelectedPreviewProjectId(project.id)} aria-label={`Preview ${project.title}`} aria-pressed={selectedProject.id === project.id}>
-                <img src={`/work/${project.id}.jpg`} alt="" loading="lazy" />
+                <img className={isPhonePortraitProject(project.id) ? 'is-phone' : undefined} src={getProjectArtwork(project.id)} alt="" loading="lazy" />
               </button>)}
             </div>
           </> : <div className="skill-folder-gallery-empty">No projects in this folder yet.</div>}

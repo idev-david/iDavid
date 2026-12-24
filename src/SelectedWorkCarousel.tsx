@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { AppleCredit } from './iphone-duo/FoldablePhone'
 import { ScrollCue } from './ScrollCue'
+import oakridgePortalArtwork from './projects/classbridge/oakridge-portal.png'
+import mambaAppArtwork from './projects/mamba-app.png'
 
 export type CarouselProject = {
   id: string
@@ -47,14 +48,6 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     accent: '#ff85b1',
     icon: 'chart',
   },
-  enlyte: {
-    artwork: '/work/enlyte.jpg',
-    gradient: 'radial-gradient(circle at 70% 25%, #d69362 0%, #344c6b 52%, #121c29 100%)',
-    scrim: 'rgba(16, 26, 39, 0.72)',
-    badge: 'Contract',
-    accent: '#f0b684',
-    icon: 'layers',
-  },
   sydhustle: {
     artwork: '/work/sydhustle.jpg',
     gradient: 'radial-gradient(circle at 50% 22%, #cf6544 0%, #4f462d 52%, #1f1b13 100%)',
@@ -70,14 +63,6 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     badge: 'Mobile UI',
     accent: '#7ed5f5',
     icon: 'compass',
-  },
-  'idavid-portfolio': {
-    artwork: '/work/idavid-portfolio.jpg',
-    gradient: 'radial-gradient(circle at 50% 24%, #8a867f 0%, #2f2e2b 52%, #121211 100%)',
-    scrim: 'rgba(18, 18, 17, 0.74)',
-    badge: '3D Web',
-    accent: '#e2dfd8',
-    icon: 'cube',
   },
   kolomoni: {
     artwork: '/work/kolomoni.jpg',
@@ -136,7 +121,7 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     icon: 'chart',
   },
   classbridge: {
-    artwork: '/work/web-dashboard.jpg',
+    artwork: oakridgePortalArtwork,
     gradient: 'radial-gradient(circle at 42% 20%, #3b82f6 0%, #1e3a8a 52%, #0b1633 100%)',
     scrim: 'rgba(12, 24, 54, 0.74)',
     badge: 'EdTech · AI',
@@ -152,7 +137,7 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     icon: 'layers',
   },
   'web-dashboard': {
-    artwork: '/work/web-dashboard.jpg',
+    artwork: mambaAppArtwork,
     gradient: 'radial-gradient(circle at 42% 24%, #60a5fa 0%, #1e3a8a 52%, #0b1636 100%)',
     scrim: 'rgba(12, 24, 56, 0.74)',
     badge: 'Admin UI',
@@ -167,6 +152,28 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     accent: '#c4b5fd',
     icon: 'signal',
   },
+}
+
+const PROJECT_LANDSCAPE_BACKDROPS: Record<string, string> = {
+  classbridge: '/work/landscape/classbridge.jpg',
+  soundwave: '/work/landscape/soundwave.jpg',
+  stakewell: '/work/landscape/stakewell.jpg',
+  campingplan: '/work/landscape/campingplan.jpg',
+  'web-dashboard': '/work/landscape/web-dashboard.jpg',
+}
+
+export function getProjectArtwork(projectId: string): string {
+  return PROJECT_META[projectId]?.artwork || `/work/${projectId}.jpg`
+}
+
+const PHONE_PORTRAIT_PROJECTS = new Set(['classbridge', 'web-dashboard', 'soundwave', 'stakewell'])
+
+export function isPhonePortraitProject(projectId: string): boolean {
+  return PHONE_PORTRAIT_PROJECTS.has(projectId)
+}
+
+export function getProjectBackdrop(projectId: string): string {
+  return PROJECT_LANDSCAPE_BACKDROPS[projectId] ?? getProjectArtwork(projectId)
 }
 
 const DEFAULT_META: ProjectVisualMeta = {
@@ -927,9 +934,6 @@ export function SelectedWorkCarousel({
                     <a className="invites-modal-link" href={modalProject.url} target="_blank" rel="noreferrer">
                       {modalProject.url.replace(/^https?:\/\//, '')} ↗
                     </a>
-                  )}
-                  {modalProject.id === 'idavid-portfolio' && (
-                    <p className="invites-modal-credit"><AppleCredit /></p>
                   )}
                   {count > 1 && (
                     <div className="invites-modal-footer">

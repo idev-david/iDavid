@@ -292,6 +292,7 @@ a { color: inherit; }
 .skill-folder-thumb.thumb-2 { z-index: 3; width: 64%; height: 80%; transform: translate(-49%, -8%) rotate(1.5deg) scale(.98); }
 .skill-folder-thumb.thumb-3 { z-index: 2; transform: translate(-46%, -6%) rotate(3deg) scale(.96); }
 .skill-folder-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.skill-folder-thumb img.is-phone, .skill-folder-gallery-thumb img.is-phone { object-position: center top; }
 .skill-folder-label { display: block; max-width: 100%; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 480; letter-spacing: -.015em; line-height: 1.35; text-wrap: balance; transition: color .2s ease; }
 .skill-folder-count { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; opacity: 0; transition: opacity .2s ease; }
 .skill-folder:hover .skill-folder-back, .skill-folder:focus-visible .skill-folder-back { transform: translateY(-2px); }
@@ -311,8 +312,9 @@ a { color: inherit; }
 .skill-hint { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
 .skill-folder-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: stretch; overflow: hidden; background: rgb(14 14 16 / .96); animation: phone-overlay-in .22s ease-out both; }
 .skill-folder-modal { position: relative; display: grid; width: 100%; height: 100svh; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: clamp(14px, 2vh, 22px); overflow: hidden; isolation: isolate; padding: clamp(22px, 4vh, 44px) clamp(20px, 6vw, 96px) clamp(18px, 3vh, 32px); color: #f5f5f7; background: #141416; }
-.skill-folder-gallery-ambient { position: absolute; inset: -16%; z-index: -1; overflow: hidden; pointer-events: none; opacity: .34; }
-.skill-folder-gallery-ambient img { width: 100%; height: 100%; object-fit: cover; filter: blur(96px) saturate(1.4) brightness(.72); transform: scale(1.12); transition: opacity .45s ease; }
+.skill-folder-gallery-ambient { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #0e0e11; }
+.skill-folder-gallery-ambient img { width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: blur(7px) saturate(1.12) brightness(.54); transform: scale(1.04); opacity: .78; transition: opacity .35s ease; }
+.skill-folder-gallery-ambient::after { position: absolute; inset: 0; content: ''; background: linear-gradient(to bottom, rgb(12 12 16 / .62) 0%, rgb(12 12 16 / .32) 28%, rgb(12 12 16 / .38) 68%, rgb(12 12 16 / .72) 100%), radial-gradient(ellipse at 64% 48%, rgb(12 12 16 / .64) 0%, rgb(12 12 16 / .36) 52%, rgb(12 12 16 / .18) 100%); }
 .skill-folder-gallery-header { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 24px; }
 .skill-folder-gallery-heading { min-width: 0; }
 .skill-folder-gallery-header h2 { max-width: min(860px, calc(100vw - 140px)); margin: 0; color: #f5f5f7; font-size: clamp(22px, 2.5vw, 34px); font-weight: 560; letter-spacing: -.04em; line-height: 1.12; }
@@ -325,7 +327,10 @@ a { color: inherit; }
 .skill-folder-gallery-frame { position: relative; display: flex; width: min(100%, 1180px); min-height: 0; flex: 1 1 auto; align-items: center; justify-content: center; gap: clamp(18px, 3vw, 48px); }
 .skill-folder-gallery-split { display: grid; width: 100%; max-width: 960px; min-height: 0; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 76px); animation: gallery-image-in .36s cubic-bezier(.22, 1, .36, 1) both; }
 .skill-folder-gallery-media { display: flex; min-width: 0; max-height: 100%; align-items: center; justify-content: center; }
-.skill-folder-gallery-image { display: block; width: 100%; height: auto; max-height: min(56svh, 580px); aspect-ratio: 2 / 3; object-fit: cover; border-radius: 26px; box-shadow: 0 28px 80px rgb(0 0 0 / .48), 0 0 0 1px rgb(255 255 255 / .14); }
+.skill-folder-gallery-card { display: block; width: 100%; max-height: min(58svh, 580px); aspect-ratio: 2 / 3; overflow: hidden; border-radius: 26px; background: #0e0e11; box-shadow: 0 28px 80px rgb(0 0 0 / .48), 0 0 0 1px rgb(255 255 255 / .14); }
+.skill-folder-gallery-card.is-phone { width: auto; height: min(62svh, 600px); max-width: 100%; max-height: min(62svh, 600px); aspect-ratio: 788 / 1704; border-radius: 30px; }
+.skill-folder-gallery-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.skill-folder-gallery-card.is-phone .skill-folder-gallery-image { object-position: center top; transform: scale(1.014); }
 .skill-folder-gallery-details { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; text-align: left; }
 .skill-folder-gallery-kicker { margin: 0 0 12px; color: rgb(255 255 255 / .56); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 .skill-folder-gallery-title { margin: 0; color: #f5f5f7; font-size: clamp(34px, 4.2vw, 56px); font-weight: 620; letter-spacing: -.045em; line-height: 1.02; }
@@ -513,7 +518,8 @@ a { color: inherit; }
   .skill-folder { --folder-w: clamp(148px, 34vw, 244px); }
   .skill-folder-modal { padding-inline: 5vw; }
   .skill-folder-gallery-split { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: 28px; }
-  .skill-folder-gallery-image { max-height: min(52svh, 460px); border-radius: 20px; }
+  .skill-folder-gallery-card { max-height: min(52svh, 460px); border-radius: 20px; }
+  .skill-folder-gallery-card.is-phone { height: min(54svh, 480px); max-height: min(54svh, 480px); border-radius: 24px; }
   .skill-folder-gallery-description { margin-top: 16px; }
   .skill-folder-gallery-meta { margin-top: 20px; padding-top: 16px; }
   .invites-section { height: 100svh; min-height: 700px; }
@@ -558,7 +564,8 @@ a { color: inherit; }
   .skill-folder-gallery-frame { gap: 0; overflow-y: auto; align-items: flex-start; padding-block: 6px; }
   .skill-folder-gallery-split { grid-template-columns: 1fr; gap: 22px; padding-inline: 6px; }
   .skill-folder-gallery-media { width: 100%; }
-  .skill-folder-gallery-image { width: min(72vw, 270px); max-height: min(40svh, 390px); border-radius: 18px; }
+  .skill-folder-gallery-card { width: min(72vw, 270px); max-height: min(40svh, 390px); border-radius: 18px; }
+  .skill-folder-gallery-card.is-phone { width: auto; height: min(44svh, 420px); max-width: 72vw; max-height: min(44svh, 420px); border-radius: 22px; }
   .skill-folder-gallery-details { align-items: center; text-align: center; }
   .skill-folder-gallery-description { margin-top: 14px; font-size: 13.5px; line-height: 1.62; }
   .skill-folder-gallery-meta { margin-top: 18px; padding-top: 14px; }
