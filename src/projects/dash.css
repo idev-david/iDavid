@@ -450,13 +450,9 @@
 @media (max-width: 900px) {
   .dsh-touch-pad {
     position: fixed;
-    left: 14px;
-    right: 14px;
-    bottom: 18px;
+    inset: 0;
     z-index: 22;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
+    display: block;
     pointer-events: none;
   }
   .dsh-touch-pad button {
@@ -469,16 +465,30 @@
     font-weight: 750;
     touch-action: none;
   }
-  .dsh-touch-steer,
+  .dsh-touch-steer {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
   .dsh-touch-pedals {
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
     display: flex;
     gap: 8px;
+    pointer-events: none;
   }
   .dsh-touch-steer button {
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-    font-size: 18px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    font-size: 20px;
   }
   .dsh-touch-pedals button {
     height: 54px;

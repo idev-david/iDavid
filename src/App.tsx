@@ -189,16 +189,16 @@ const projects: Project[] = [
   },
 ]
 
-const skills = ['JavaScript', 'React', 'Next.js', 'HTML', 'CSS', 'TypeScript', 'React Native', 'Expo', 'Flutter', 'Node.js', 'Express', 'Python', 'REST APIs', 'API integration', 'Webhooks', 'Three.js', 'Motion', 'WebGL', 'Vite', 'Git', 'GitHub', 'Claude Code', 'OpenAI Moderation API', 'AI agent workflows', 'Functional testing', 'Regression testing', 'POS testing', 'Bug reporting']
+const skills = ['JavaScript', 'React', 'Next.js', 'HTML', 'CSS', 'TypeScript', 'React Native', 'Expo', 'Flutter', 'Node.js', 'Express', 'PHP', 'Python', 'FastAPI', 'Flask', 'Django', 'REST APIs', 'API integration', 'Webhooks', 'Three.js', 'Motion', 'WebGL', 'Vite', 'Git', 'GitHub', 'Claude Code', 'OpenAI Moderation API', 'AI agent workflows']
 
 const toolFolders = [
   { name: 'TypeScript · React · Next.js', tools: ['TypeScript', 'React', 'Next.js'] },
-  { name: 'HTML · CSS', tools: ['HTML', 'CSS'] },
-  { name: 'Python · REST APIs · Webhooks', tools: ['Python', 'REST APIs', 'Webhooks'] },
+  { name: 'Node.js · Express · API Integration', tools: ['Node.js', 'Express', 'API integration'] },
   { name: 'React Native · Expo · Flutter', tools: ['React Native', 'Expo', 'Flutter'] },
   { name: 'Three.js · Motion · WebGL', tools: ['Three.js', 'Motion', 'WebGL'] },
-  { name: 'Functional · Regression · POS Testing · Bug Reporting', tools: ['Functional testing', 'Regression testing', 'POS testing', 'Bug reporting'] },
-  { name: 'Node.js · Express · API Integration', tools: ['Node.js', 'Express', 'API integration'] },
+  { name: 'Python · FastAPI · Flask · Django', tools: ['Python', 'FastAPI', 'Flask', 'Django'] },
+  { name: 'HTML · CSS · JavaScript', tools: ['HTML', 'CSS', 'JavaScript'] },
+  { name: 'REST APIs · Webhooks · PHP', tools: ['REST APIs', 'Webhooks', 'PHP'] },
   { name: 'OpenAI Moderation API · AI Agent Workflows', tools: ['OpenAI Moderation API', 'AI agent workflows'] },
 ]
 
