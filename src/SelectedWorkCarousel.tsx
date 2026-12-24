@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ScrollCue } from './ScrollCue'
-import oakridgePortalArtwork from './projects/classbridge/oakridge-portal.png'
 import mambaAppArtwork from './projects/mamba-app.png'
 
 export type CarouselProject = {
@@ -121,7 +120,7 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     icon: 'chart',
   },
   'dash-3d': {
-    artwork: '/work/gooey-text.jpg',
+    artwork: '/work/dash-3d.jpg',
     gradient: 'radial-gradient(circle at 50% 24%, #f97316 0%, #6d2875 48%, #1a1033 100%)',
     scrim: 'rgba(18, 12, 34, 0.74)',
     badge: '3D · Racing',
@@ -130,14 +129,22 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
   },
   'dice-simulator': {
     artwork: '/work/dice-simulator.jpg',
-    gradient: 'radial-gradient(circle at 46% 24%, #f5c451 0%, #3b2a14 50%, #0c0e13 100%)',
-    scrim: 'rgba(12, 14, 19, 0.74)',
+    gradient: 'radial-gradient(circle at 46% 24%, #10b981 0%, #065f46 50%, #042f2e 100%)',
+    scrim: 'rgba(4, 47, 46, 0.74)',
     badge: '3D · Physics',
-    accent: '#f5c451',
+    accent: '#34d399',
     icon: 'cube',
   },
+  careerflow: {
+    artwork: '/work/careerflow.jpg',
+    gradient: 'radial-gradient(circle at 44% 22%, #6366f1 0%, #3730a3 52%, #1e1b4b 100%)',
+    scrim: 'rgba(24, 22, 62, 0.74)',
+    badge: 'Next.js · AI',
+    accent: '#a5b4fc',
+    icon: 'layers',
+  },
   classbridge: {
-    artwork: oakridgePortalArtwork,
+    artwork: '/work/oakridge-portal.jpg',
     gradient: 'radial-gradient(circle at 42% 20%, #3b82f6 0%, #1e3a8a 52%, #0b1633 100%)',
     scrim: 'rgba(12, 24, 54, 0.74)',
     badge: 'EdTech · AI',
@@ -161,15 +168,15 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     icon: 'chart',
   },
   'invoice-generator': {
-    artwork: '/work/web-dashboard.jpg',
-    gradient: 'radial-gradient(circle at 40% 22%, #3b82f6 0%, #1e293b 52%, #0f172a 100%)',
+    artwork: '/work/invoice-generator.jpg',
+    gradient: 'radial-gradient(circle at 40% 22%, #6366f1 0%, #312e81 52%, #0f172a 100%)',
     scrim: 'rgba(15, 23, 42, 0.74)',
     badge: 'Python · PDF',
-    accent: '#93c5fd',
+    accent: '#a5b4fc',
     icon: 'layers',
   },
   'qr-studio': {
-    artwork: '/work/web-dashboard.jpg',
+    artwork: '/work/qr-studio.jpg',
     gradient: 'radial-gradient(circle at 45% 24%, #10b981 0%, #1e293b 52%, #0f172a 100%)',
     scrim: 'rgba(15, 23, 42, 0.74)',
     badge: 'Python · SVG',
@@ -199,7 +206,7 @@ export function getProjectArtwork(projectId: string): string {
   return PROJECT_META[projectId]?.artwork || `/work/${projectId}.jpg`
 }
 
-const PHONE_PORTRAIT_PROJECTS = new Set(['dice-simulator', 'classbridge', 'web-dashboard', 'soundwave', 'stakewell'])
+const PHONE_PORTRAIT_PROJECTS = new Set(['web-dashboard', 'soundwave', 'stakewell'])
 
 export function isPhonePortraitProject(projectId: string): boolean {
   return PHONE_PORTRAIT_PROJECTS.has(projectId)

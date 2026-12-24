@@ -4,6 +4,7 @@ import { HelloLoader } from './HelloLoader'
 import { getCoverIconAt, loadDuoIllustrations, renderCoverSpread, renderOpenSpread } from './duo-screens'
 import { FoldablePhone, PhoneBackground, useFoldablePhone } from './iphone-duo/FoldablePhone'
 import { getProjectArtwork, getProjectBackdrop, isPhonePortraitProject, SelectedWorkCarousel, type CarouselProject } from './SelectedWorkCarousel'
+import { BuiltProjectsSection } from './BuiltProjectsSection'
 import { ScrollCue } from './ScrollCue'
 import { createStoryLiveScreen } from './story-canvas'
 import { ToolLogo } from './ToolLogos'
@@ -16,13 +17,23 @@ type Project = CarouselProject
 
 const projects: Project[] = [
   {
-    id: 'sydhustle',
-    title: 'sydHustle',
-    subtitle: 'Service marketplace · iOS, Android & Backend',
-    description: 'A two-sided mobile marketplace for getting tasks done and finding paid work—post requests, discover skilled providers nearby, chat in-app, moderate content, and settle payments through an integrated wallet.',
-    stack: ['React Native', 'Expo', 'Node.js', 'Express', 'REST APIs', 'Webhooks', 'OpenAI Moderation API'],
-    type: 'Live marketplace',
-    url: 'https://idavid.dev/sydhustle',
+    id: 'classbridge',
+    title: 'Oakridge Portal',
+    subtitle: 'Secondary School Portal · Student, Parent & Teacher Views',
+    description: 'A secondary school portal for class groups, subject results, attendance, timetables, assignments, and communication between students, parents, teachers, and the principal.',
+    stack: ['TypeScript', 'React', 'Python', 'REST API', 'CSS', 'Motion'],
+    type: 'SaaS Portal',
+    url: 'https://idavid.dev/schoolportal',
+  },
+  {
+    id: 'dash-3d',
+    title: 'Dash 3D',
+    subtitle: '3D Arcade Highway Racer · Three.js & WebGL',
+    description:
+      'A lightweight 3D reimagining of the OutRun-inspired Dash highway racer featuring a sculpted 3D sports coupe, curved and hilly procedural tarmac, 3-lane traffic, nitro boost, dynamic skies, and procedural Web Audio engine synthesis.',
+    stack: ['Three.js', 'Motion', 'WebGL', 'TypeScript', 'React'],
+    type: '3D WebGL Game',
+    url: 'https://idavid.dev/dash',
   },
   {
     id: 'soundwave',
@@ -43,79 +54,6 @@ const projects: Project[] = [
     url: 'https://idavid.dev/growli',
   },
   {
-    id: 'stakewell',
-    title: 'Stakewell',
-    subtitle: 'Prediction markets & Python quant forecaster',
-    description: 'A real-time prediction market and quantitative forecasting platform powered by Python—combining live Polymarket YES/NO odds, interactive USDC order tickets, and 90-day Bear/Base/Bull volatility cones.',
-    stack: ['Python', 'REST APIs', 'TypeScript', 'React', 'Motion', 'API integration'],
-    type: 'Web3 · Quant',
-    url: 'https://idavid.dev/stakewell',
-  },
-  {
-    id: 'campingplan',
-    title: 'CampingPlan',
-    subtitle: 'Outdoor trip planner · Live weather & gear',
-    description: 'An interactive outdoor trip planner combining real-time 7-day park weather forecasts, trail & campsite maps, day-by-day itineraries, and smart weather-aware packing checklists.',
-    stack: ['TypeScript', 'React', 'HTML', 'CSS', 'REST APIs', 'API integration', 'Motion'],
-    type: 'Web application',
-    url: 'https://idavid.dev/campingplan',
-  },
-  {
-    id: 'classbridge',
-    title: 'Oakridge Portal',
-    subtitle: 'Secondary School Portal · Student, Parent & Teacher Views',
-    description: 'A secondary school portal for class groups, subject results, attendance, timetables, assignments, and communication between students, parents, teachers, and the principal.',
-    stack: ['TypeScript', 'React', 'Python', 'REST API', 'CSS', 'Motion'],
-    type: 'SaaS Portal',
-    url: 'https://idavid.dev/schoolportal',
-  },
-  {
-    id: 'events-guide',
-    title: 'Events Guide',
-    subtitle: 'Community discovery · Event browsing flows',
-    description: 'A community events platform helping people discover local happenings through fast filtering, rich event detail pages, and a responsive layout built for everyday mobile and desktop browsing.',
-    stack: ['TypeScript', 'React', 'Next.js', 'HTML', 'CSS'],
-    type: 'Discovery platform',
-    url: 'https://idavid.dev/events-guide',
-  },
-  {
-    id: 'homerun',
-    title: 'Homerun',
-    subtitle: 'Cross-platform mobile app · Product engineering',
-    description: 'End-to-end mobile product experience with intuitive user flows, deliberate visual hierarchy, and clean API integrations tailored to how real users complete core daily tasks.',
-    stack: ['Flutter', 'REST APIs', 'API integration'],
-    type: 'Mobile application',
-    url: 'https://idavid.dev/homerun',
-  },
-  {
-    id: 'mobile-dashboard',
-    title: 'Mobile Dashboard',
-    subtitle: 'Mobile analytics · Data-first interface',
-    description: 'A cross-platform mobile analytics dashboard prioritizing legibility on small screens—crisp KPI cards, streamlined navigation, and real-time data views that keep key metrics accessible.',
-    stack: ['Flutter', 'React Native', 'API integration'],
-    type: 'Mobile analytics',
-    url: 'https://idavid.dev/mobile-dashboard',
-  },
-  {
-    id: 'web-dashboard',
-    title: 'Mamba.app',
-    subtitle: 'TikTok Shop analytics · Profit reporting',
-    description: 'An analytics dashboard for TikTok Shop sellers to track gross merchandise value, net profit, order trends, and creator campaign performance.',
-    stack: ['TypeScript', 'React', 'Next.js', 'REST APIs'],
-    type: 'E-commerce analytics',
-    url: 'https://mamba.app',
-  },
-  {
-    id: 'dash-3d',
-    title: 'Dash 3D',
-    subtitle: '3D Arcade Highway Racer · Three.js & WebGL',
-    description:
-      'A lightweight 3D reimagining of the OutRun-inspired Dash highway racer featuring a sculpted 3D sports coupe, curved and hilly procedural tarmac, 3-lane traffic, nitro boost, dynamic skies, and procedural Web Audio engine synthesis.',
-    stack: ['Three.js', 'Motion', 'WebGL', 'TypeScript', 'React'],
-    type: '3D WebGL Game',
-    url: 'https://idavid.dev/dash',
-  },
-  {
     id: 'dice-simulator',
     title: 'RollCraft 3D',
     subtitle: '3D Dice Rolling Simulator · Three.js & Motion',
@@ -125,22 +63,14 @@ const projects: Project[] = [
     url: 'https://idavid.dev/dice',
   },
   {
-    id: 'gooey-text',
-    title: 'Gooey Text',
-    subtitle: 'Interactive typography · Fluid WebGL motion',
-    description: 'An interactive typography experiment exploring fluid, morphing letterforms—combining creative shader motion with smooth 60fps front-end engineering.',
-    stack: ['HTML', 'CSS', 'Three.js', 'Motion', 'WebGL'],
-    type: 'Creative engineering',
-    url: 'https://idavid.dev/gooey-text',
-  },
-  {
-    id: 'zapiack',
-    title: 'Zapiack',
-    subtitle: 'Communications platform · Backend services',
-    description: 'API-driven communication workflows unifying email, SMS, and real-time webhook automation into a reliable, scalable messaging platform.',
-    stack: ['Node.js', 'Express', 'Python', 'REST APIs', 'Webhooks'],
-    type: 'Backend engineering',
-    url: 'https://idavid.dev/zapiack',
+    id: 'careerflow',
+    title: 'Careerflow',
+    subtitle: 'AI Resume & Application Tailoring Workspace',
+    description:
+      'An AI-powered job application workspace built with Next.js, Supabase, and OpenAI—parsing uploaded PDF/DOCX CVs, matching requirements against job descriptions, and drafting role-specific resumes and cover letters without inventing experience.',
+    stack: ['Next.js', 'TypeScript', 'React', 'REST APIs', 'AI agent workflows'],
+    type: 'Full-Stack · AI',
+    url: 'https://idavid.dev/careerflow',
   },
   {
     id: 'invoice-generator',
@@ -159,6 +89,87 @@ const projects: Project[] = [
     stack: ['Python', 'REST APIs', 'TypeScript', 'React', 'HTML', 'CSS'],
     type: 'SaaS Tool · Python',
     url: 'https://idavid.dev/qr',
+  },
+  {
+    id: 'sydhustle',
+    title: 'sydHustle',
+    subtitle: 'Service marketplace · iOS, Android & Backend',
+    description: 'A two-sided mobile marketplace for getting tasks done and finding paid work—post requests, discover skilled providers nearby, chat in-app, moderate content, and settle payments through an integrated wallet.',
+    stack: ['React Native', 'Expo', 'Node.js', 'Express', 'REST APIs', 'Webhooks', 'OpenAI Moderation API'],
+    type: 'Live marketplace',
+    url: 'https://idavid.dev/sydhustle',
+  },
+  {
+    id: 'homerun',
+    title: 'Homerun',
+    subtitle: 'Cross-platform mobile app · Product engineering',
+    description: 'End-to-end mobile product experience with intuitive user flows, deliberate visual hierarchy, and clean API integrations tailored to how real users complete core daily tasks.',
+    stack: ['Flutter', 'REST APIs', 'API integration'],
+    type: 'Mobile application',
+    url: 'https://idavid.dev/homerun',
+  },
+  {
+    id: 'stakewell',
+    title: 'Stakewell',
+    subtitle: 'Prediction markets & Python quant forecaster',
+    description: 'A real-time prediction market and quantitative forecasting platform powered by Python—combining live Polymarket YES/NO odds, interactive USDC order tickets, and 90-day Bear/Base/Bull volatility cones.',
+    stack: ['Python', 'REST APIs', 'TypeScript', 'React', 'Motion', 'API integration'],
+    type: 'Web3 · Quant',
+    url: 'https://idavid.dev/stakewell',
+  },
+  {
+    id: 'campingplan',
+    title: 'CampingPlan',
+    subtitle: 'Outdoor trip planner · Live weather & gear',
+    description: 'An interactive outdoor trip planner combining real-time 7-day park weather forecasts, trail & campsite maps, day-by-day itineraries, and smart weather-aware packing checklists.',
+    stack: ['TypeScript', 'React', 'HTML', 'CSS', 'REST APIs', 'API integration', 'Motion'],
+    type: 'Web application',
+    url: 'https://idavid.dev/campingplan',
+  },
+  {
+    id: 'gooey-text',
+    title: 'Gooey Text',
+    subtitle: 'Interactive typography · Fluid WebGL motion',
+    description: 'An interactive typography experiment exploring fluid, morphing letterforms—combining creative shader motion with smooth 60fps front-end engineering.',
+    stack: ['HTML', 'CSS', 'Three.js', 'Motion', 'WebGL'],
+    type: 'Creative engineering',
+    url: 'https://idavid.dev/gooey-text',
+  },
+  {
+    id: 'web-dashboard',
+    title: 'Mamba.app',
+    subtitle: 'TikTok Shop analytics · Profit reporting',
+    description: 'An analytics dashboard for TikTok Shop sellers to track gross merchandise value, net profit, order trends, and creator campaign performance.',
+    stack: ['TypeScript', 'React', 'Next.js', 'REST APIs'],
+    type: 'E-commerce analytics',
+    url: 'https://mamba.app',
+  },
+  {
+    id: 'events-guide',
+    title: 'Events Guide',
+    subtitle: 'Community discovery · Event browsing flows',
+    description: 'A community events platform helping people discover local happenings through fast filtering, rich event detail pages, and a responsive layout built for everyday mobile and desktop browsing.',
+    stack: ['TypeScript', 'React', 'Next.js', 'HTML', 'CSS'],
+    type: 'Discovery platform',
+    url: 'https://idavid.dev/events-guide',
+  },
+  {
+    id: 'mobile-dashboard',
+    title: 'Mobile Dashboard',
+    subtitle: 'Mobile analytics · Data-first interface',
+    description: 'A cross-platform mobile analytics dashboard prioritizing legibility on small screens—crisp KPI cards, streamlined navigation, and real-time data views that keep key metrics accessible.',
+    stack: ['Flutter', 'React Native', 'API integration'],
+    type: 'Mobile analytics',
+    url: 'https://idavid.dev/mobile-dashboard',
+  },
+  {
+    id: 'zapiack',
+    title: 'Zapiack',
+    subtitle: 'Communications platform · Backend services',
+    description: 'API-driven communication workflows unifying email, SMS, and real-time webhook automation into a reliable, scalable messaging platform.',
+    stack: ['Node.js', 'Express', 'Python', 'REST APIs', 'Webhooks'],
+    type: 'Backend engineering',
+    url: 'https://idavid.dev/zapiack',
   },
   {
     id: 'pulsequeue',
@@ -300,7 +311,7 @@ function FoldModeSwitch() {
     <p className="duo-hinge-readout" aria-hidden="true">
       <span>{angle}°</span> · {angle === 0 ? 'Folded' : angle === 180 ? 'Fully open' : 'Unfolding'} · Drag phone or slide
     </p>
-    <ScrollCue sectionId="top" targetId="skills" label="Scroll down to expertise" />
+    <ScrollCue sectionId="top" targetId="built" label="Scroll down to projects I have built" />
   </div>
 }
 
@@ -986,7 +997,7 @@ export default function App() {
               {!deviceReady ? (
                 <div className="duo-hinge-dock">
                   <p className="duo-hinge-readout">Lightweight device mounted · Slow connection detected, 3D device loading in background…</p>
-                  <ScrollCue sectionId="top" targetId="skills" label="Scroll down to expertise" />
+                  <ScrollCue sectionId="top" targetId="built" label="Scroll down to projects I have built" />
                 </div>
               ) : (
                 <FoldModeSwitch />
@@ -995,6 +1006,19 @@ export default function App() {
           </div>
         )}
       </section>
+
+      <BuiltProjectsSection
+        projects={projects}
+        onInspectProject={project => {
+          const match = toolFolders.find(folder => folder.tools.some(tool => project.stack.includes(tool)))
+          if (match) {
+            setSelectedPreviewProjectId(project.id)
+            setOpenSkillFolder(match.name)
+          } else {
+            document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+        }}
+      />
 
       <section className="skills-section section-shell" id="skills">
         <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Built with intention<span>.</span></h2></div><p className="section-aside">Open a folder to explore projects built with those tools.</p></div>

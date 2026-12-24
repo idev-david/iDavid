@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/careerflow",
+      "destination": "https://careerflow-red.vercel.app/careerflow"
+    },
+    {
+      "source": "/careerflow/:path*",
+      "destination": "https://careerflow-red.vercel.app/careerflow/:path*"
+    },
+    {
       "source": "/((?!api/|assets/|audio/|cv/|illustrations/|models/|sounds/|work/|id-logo\\.svg|og-image\\.png|apple-touch-icon\\.png|icon-512\\.png).*)",
       "destination": "/index.html"
     }
