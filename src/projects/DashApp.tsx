@@ -66,7 +66,7 @@ export default function DashApp() {
   const [countdownVal, setCountdownVal] = useState<string>('3')
   const [paint, setPaint] = useState<CarPaint>(CAR_PAINTS[0])
   const [theme, setTheme] = useState<AtmosphereTheme>(ATMOSPHERES[0])
-  const [muted, setMuted] = useState<boolean>(false)
+  const [carMuted, setCarMuted] = useState<boolean>(false)
   const [finishReason, setFinishReason] = useState<'won' | 'timeout'>('won')
   const [finalLap, setFinalLap] = useState<string>(`0'00"000`)
   const [stations, setStations] = useState<RadioStation[]>([])
@@ -78,7 +78,6 @@ export default function DashApp() {
   const stationsRef = useRef<RadioStation[]>([])
   const stationIdxRef = useRef<number>(0)
   const radioOnRef = useRef<boolean>(true)
-  const mutedRef = useRef<boolean>(false)
   const radioRetriesRef = useRef<number>(0)
   const [bestLaps, setBestLaps] = useState<string[]>(() => {
     if (typeof window === 'undefined') return []
@@ -130,7 +129,6 @@ export default function DashApp() {
   stationsRef.current = stations
   stationIdxRef.current = stationIdx
   radioOnRef.current = radioOn
-  mutedRef.current = muted
 
   const playStationIndex = useCallback((idx: number, listOverride?: RadioStation[]) => {
     const list = listOverride ?? stationsRef.current
@@ -141,7 +139,7 @@ export default function DashApp() {
 
     const audio = radioAudioRef.current
     if (!audio) return
-    if (!radioOnRef.current || mutedRef.current) {
+    if (!radioOnRef.current) {
       audio.pause()
       setRadioStatus('ready')
       return
@@ -203,7 +201,7 @@ export default function DashApp() {
     audio.volume = 0.62
     audio.onerror = () => {
       const list = stationsRef.current
-      if (radioOnRef.current && !mutedRef.current && list.length > 1 && radioRetriesRef.current < 4) {
+      if (radioOnRef.current && list.length > 1 && radioRetriesRef.current < 4) {
         radioRetriesRef.current += 1
         playStationIndex(stationIdxRef.current + 1)
       } else {
@@ -235,13 +233,13 @@ export default function DashApp() {
   useEffect(() => {
     const audio = radioAudioRef.current
     if (!audio) return
-    if (muted || !radioOn) {
+    if (!radioOn) {
       audio.pause()
       setRadioStatus((s) => (s === 'playing' ? 'ready' : s))
     } else if (stationsRef.current.length > 0 && phaseRef.current !== 'title') {
       playStationIndex(stationIdxRef.current)
     }
-  }, [muted, radioOn, playStationIndex])
+  }, [radioOn, playStationIndex])
 
   const clearCountdownTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id))
@@ -258,8 +256,8 @@ export default function DashApp() {
   }, [clearCountdownTimers])
 
   useEffect(() => {
-    dashAudio.setMuted(muted)
-  }, [muted])
+    dashAudio.setMuted(carMuted)
+  }, [carMuted])
 
   const updateHudDom = useCallback(
     (speed: number, timeLeft: number, s: number, lapStr: string, nitro: number, boosting: boolean) => {
@@ -319,7 +317,7 @@ export default function DashApp() {
     clearCountdownTimers()
     dashAudio.startEngine()
     resetSimulation()
-    if (radioOnRef.current && !mutedRef.current && stationsRef.current.length > 0) {
+    if (radioOnRef.current && stationsRef.current.length > 0) {
       playStationIndex(stationIdxRef.current)
     }
     setPhase('countdown')
@@ -354,7 +352,7 @@ export default function DashApp() {
       if ((e.code === 'KeyC' || e.code === 'Space') && (phaseRef.current === 'title' || phaseRef.current === 'finished')) {
         startRace()
       } else if (e.code === 'KeyM') {
-        setMuted((m) => !m)
+        setCarMuted((m) => !m)
       } else if (e.code === 'KeyR') {
         cycleStation(1)
       } else if (e.code === 'Escape' && (phaseRef.current === 'racing' || phaseRef.current === 'countdown')) {
@@ -872,11 +870,12 @@ export default function DashApp() {
 
           <button
             type="button"
-            className="dsh-icon-btn"
-            onClick={() => setMuted((m) => !m)}
-            aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+            className={`dsh-icon-btn${carMuted ? ' is-muted' : ''}`}
+            onClick={() => setCarMuted((m) => !m)}
+            aria-label={carMuted ? 'Unmute car sound' : 'Mute car sound'}
+            title="Toggle engine & car sound effects (M)"
           >
-            {muted ? 'Muted' : 'Audio'}
+            {carMuted ? 'Car SFX: Off' : 'Car SFX: On'}
           </button>
 
           <a className="dsh-back-link" href="/">← iDavid</a>
@@ -887,9 +886,8 @@ export default function DashApp() {
       <div className="dsh-radio">
         <button
           type="button"
-          className={`dsh-radio-toggle${radioOn && !muted ? ' is-live' : ''}`}
+          className={`dsh-radio-toggle${radioOn ? ' is-live' : ''}`}
           onClick={() => {
-            if (muted) setMuted(false)
             setRadioOn((v) => {
               const next = !v
               radioOnRef.current = next
@@ -899,10 +897,10 @@ export default function DashApp() {
               return next
             })
           }}
-          aria-label={radioOn ? 'Pause radio' : 'Play radio'}
-          title="Toggle live car radio"
+          aria-label={radioOn ? 'Turn off radio' : 'Turn on radio'}
+          title="Toggle live car radio independently"
         >
-          {radioStatus === 'playing' && radioOn && !muted ? 'FM ON' : 'FM OFF'}
+          {radioOn ? (radioStatus === 'playing' ? 'FM ON' : 'FM READY') : 'FM OFF'}
         </button>
 
         <button
