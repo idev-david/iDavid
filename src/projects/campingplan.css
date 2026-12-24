@@ -150,6 +150,129 @@
   stroke-linejoin: round;
 }
 
+@keyframes cp-pill-grow {
+  from {
+    opacity: 0;
+    transform: scaleX(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.cp-pill-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 5px;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+  transform-origin: right center;
+  animation: cp-pill-grow 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cp-pill-opt {
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #3a3f39;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 560;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cp-pill-opt:hover {
+  background: rgb(0 0 0 / 0.05);
+}
+
+.cp-pill-opt.is-on {
+  color: #fff;
+  background: #738365;
+}
+
+.cp-pill-div {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: rgb(0 0 0 / 0.1);
+}
+
+.cp-pill-select {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #3a3f39;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 560;
+  outline: none;
+  cursor: pointer;
+}
+
+.cp-search-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  width: 240px;
+  padding: 0 12px;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+  transform-origin: right center;
+  animation: cp-pill-grow 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cp-search-pill input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1f241f;
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.cp-search-pill button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #555;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cp-map-root.is-dark .cp-pill-bar,
+.cp-map-root.is-dark .cp-search-pill {
+  background: rgb(28 29 26 / 0.94);
+  border-color: rgb(255 255 255 / 0.1);
+}
+
+.cp-map-root.is-dark .cp-pill-opt,
+.cp-map-root.is-dark .cp-pill-select,
+.cp-map-root.is-dark .cp-search-pill input,
+.cp-map-root.is-dark .cp-search-pill button {
+  color: #f2f1ec;
+}
+
+.cp-map-root.is-dark .cp-pill-div {
+  background: rgb(255 255 255 / 0.12);
+}
+
 .cp-popover {
   position: absolute;
   top: 64px;
@@ -639,6 +762,237 @@
   gap: 8px;
   font-size: 13px;
   cursor: pointer;
+}
+
+.cp-detail-page.is-dark {
+  background: #141513;
+  color: #f2f1ec;
+}
+
+.cp-detail-page.is-dark .cp-detail-nav {
+  background: #1b1c19;
+  border-bottom-color: rgb(255 255 255 / 0.08);
+}
+
+.cp-detail-page.is-dark .cp-detail-back {
+  color: #f2f1ec;
+}
+
+.cp-detail-page.is-dark .cp-detail-desc,
+.cp-detail-page.is-dark .cp-pack-btn {
+  color: #d6d4cc;
+}
+
+.cp-detail-page.is-dark .cp-sb-weather,
+.cp-detail-page.is-dark .cp-wday,
+.cp-detail-page.is-dark .cp-cg-card {
+  background: #1f201d;
+  border-color: rgb(255 255 255 / 0.09);
+  color: #f2f1ec;
+}
+
+.cp-detail-page.is-dark .cp-amenity {
+  background: #2b2d29;
+  color: #d6d4cc;
+}
+
+.cp-map-root.is-dark {
+  background: #141513;
+}
+
+.cp-map-root.is-dark .cp-brand-pill,
+.cp-map-root.is-dark .cp-back-pill,
+.cp-map-root.is-dark .cp-tool-btn,
+.cp-map-root.is-dark .cp-zoom-dock,
+.cp-map-root.is-dark .cp-scale-pill,
+.cp-map-root.is-dark @keyframes cp-pill-grow {
+  from {
+    opacity: 0;
+    transform: scaleX(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.cp-pill-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 5px;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+  transform-origin: right center;
+  animation: cp-pill-grow 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cp-pill-opt {
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #3a3f39;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 560;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cp-pill-opt:hover {
+  background: rgb(0 0 0 / 0.05);
+}
+
+.cp-pill-opt.is-on {
+  color: #fff;
+  background: #738365;
+}
+
+.cp-pill-div {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: rgb(0 0 0 / 0.1);
+}
+
+.cp-pill-select {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #3a3f39;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 560;
+  outline: none;
+  cursor: pointer;
+}
+
+.cp-search-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  width: 240px;
+  padding: 0 12px;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+  transform-origin: right center;
+  animation: cp-pill-grow 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cp-search-pill input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1f241f;
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.cp-search-pill button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #555;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cp-map-root.is-dark .cp-pill-bar,
+.cp-map-root.is-dark .cp-search-pill {
+  background: rgb(28 29 26 / 0.94);
+  border-color: rgb(255 255 255 / 0.1);
+}
+
+.cp-map-root.is-dark .cp-pill-opt,
+.cp-map-root.is-dark .cp-pill-select,
+.cp-map-root.is-dark .cp-search-pill input,
+.cp-map-root.is-dark .cp-search-pill button {
+  color: #f2f1ec;
+}
+
+.cp-map-root.is-dark .cp-pill-div {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.cp-popover {
+  background: rgb(28 29 26 / 0.92);
+  border-color: rgb(255 255 255 / 0.1);
+  color: #f2f1ec;
+}
+
+.cp-map-root.is-dark .cp-zoom-dock button {
+  color: #f2f1ec;
+}
+
+.cp-map-root.is-dark .cp-zoom-dock button + button {
+  border-top-color: rgb(255 255 255 / 0.1);
+}
+
+.cp-map-root.is-dark .cp-pop-input {
+  background: #141513;
+  border-color: rgb(255 255 255 / 0.14);
+  color: #f2f1ec;
+}
+
+.cp-map-root.is-dark .cp-pop-item {
+  color: #f2f1ec;
+}
+
+.cp-map-root.is-dark .cp-pop-item:hover {
+  background: #2b2d29;
+}
+
+.cp-map-root.is-dark .cp-marker-dist {
+  color: #b7b9b0;
+  text-shadow: 0 1px 2px #000;
+}
+
+.cp-map-root.is-dark .cp-sidebar {
+  background: #1a1b18;
+  border-left-color: rgb(255 255 255 / 0.08);
+  color: #f2f1ec;
+}
+
+.cp-map-root.is-dark .cp-sb-title,
+.cp-map-root.is-dark .cp-sb-section-label {
+  color: #f2f1ec;
+}
+
+.cp-map-root.is-dark .cp-sb-desc,
+.cp-map-root.is-dark .cp-sb-close {
+  color: #c8c6be;
+}
+
+.cp-map-root.is-dark .cp-sb-weather,
+.cp-map-root.is-dark .cp-cg-card,
+.cp-map-root.is-dark .cp-btn-outline {
+  background: #232521;
+  border-color: rgb(255 255 255 / 0.09);
+  color: #f2f1ec;
+}
+
+.cp-map-root.is-dark .cp-amenity {
+  background: #2d2f2b;
+  color: #d0cec6;
+}
+
+.cp-map-root.is-dark .cp-sb-footer {
+  background: #1a1b18;
+  border-top-color: rgb(255 255 255 / 0.08);
 }
 
 @media (max-width: 820px) {

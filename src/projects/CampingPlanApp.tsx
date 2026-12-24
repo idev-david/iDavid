@@ -280,6 +280,123 @@ const SITES: CampSite[] = [
     description: 'Carved alpine peaks, mountain goats, and clear glacial lakes.',
     campgrounds: [{ name: 'Many Glacier', sites: 109, terrain: 'Alpine Valley', amenities: ['Flush Toilets', 'Camp Store', 'Trailheads'] }],
   },
+  {
+    id: 'nahanni', name: 'Nahanni National Park', shortName: 'Nahanni', region: 'Northwest Territories', badge: 'national', bearCountry: true,
+    season: 'Jun 01 – Sep 15', lat: 61.6, lon: -125.6, kind: 'park', distLabel: '11.3k km',
+    image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://reservation.pc.gc.ca',
+    activities: ['River Expeditions', 'Virginia Falls', 'Backcountry'],
+    description: 'Deep limestone canyons and Virginia Falls twice the height of Niagara.',
+    campgrounds: [{ name: 'Rabbitkettle Lake', sites: 18, terrain: 'Canyon Basin', amenities: ['Bear Caches', 'Tent Pads', 'River Access'] }],
+  },
+  {
+    id: 'wood-buffalo', name: 'Wood Buffalo National Park', shortName: 'Wood Buffalo', region: 'Alberta / NWT', badge: 'national', bearCountry: true,
+    season: 'May 15 – Sep 30', lat: 59.5, lon: -112.2, kind: 'camp', distLabel: '10.9k km',
+    image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://reservation.pc.gc.ca',
+    activities: ['Dark-Sky Stargazing', 'Salt Plains', 'Bison'],
+    description: "World's largest dark-sky preserve and vast boreal salt plains.",
+    campgrounds: [{ name: 'Pine Lake', sites: 36, terrain: 'Sinkhole Lake', amenities: ['Fire Pits', 'Beach', 'Vault Toilets'] }],
+  },
+  {
+    id: 'athabasca', name: 'Athabasca Sand Dunes', shortName: 'Athabasca', region: 'Saskatchewan', badge: 'provincial',
+    season: 'Jun 01 – Sep 15', lat: 58.6, lon: -115.6, kind: 'camp', distLabel: '11.2k km',
+    image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://parks.saskatchewan.ca',
+    activities: ['Dune Hiking', 'Canoeing', 'Wilderness'],
+    description: 'Northernmost active sand dunes stretching along Lake Athabasca.',
+    campgrounds: [{ name: 'Lake Shore Camp', sites: 22, terrain: 'Sand & Pine', amenities: ['Fire Rings', 'Lakeside'] }],
+  },
+  {
+    id: 'wapusk', name: 'Wapusk Wilderness', shortName: 'Wapusk', region: 'Manitoba', badge: 'national', bearCountry: true,
+    season: 'Jun 15 – Sep 30', lat: 57.3, lon: -102.5, kind: 'park', distLabel: '10.7k km',
+    image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://reservation.pc.gc.ca',
+    activities: ['Tundra', 'Wildlife', 'Photography'],
+    description: 'Subarctic tundra lakes and boreal transition zone.',
+    campgrounds: [{ name: 'Reindeer Lake North', sites: 24, terrain: 'Boreal Shield', amenities: ['Boat Launch', 'Fire Pits'] }],
+  },
+  {
+    id: 'polar-bear', name: 'Polar Bear Provincial Camp', shortName: 'Hudson Coast', region: 'Ontario North', badge: 'provincial', bearCountry: true,
+    season: 'Jun 15 – Sep 15', lat: 53.8, lon: -88.2, kind: 'camp', distLabel: '10.1k km',
+    image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://reservations.ontarioparks.ca',
+    activities: ['Paddling', 'Tundra', 'Fishing'],
+    description: 'Remote boreal shield lakes and Hudson Bay lowland rivers.',
+    campgrounds: [{ name: 'Winisk River Camp', sites: 16, terrain: 'Riverbank', amenities: ['Tent Pads', 'Fire Rings'] }],
+  },
+  {
+    id: 'haida-gwaii', name: 'Gwaii Haanas', shortName: 'Haida Gwaii', region: 'British Columbia', badge: 'national', bearCountry: true,
+    season: 'May 01 – Sep 30', lat: 53.2, lon: -132.1, kind: 'camp', distLabel: '12.2k km',
+    image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://reservation.pc.gc.ca',
+    activities: ['Sea Kayaking', 'Hot Springs', 'Cedar Forests'],
+    description: 'Misty Pacific archipelago of ancient spruce and Haida heritage.',
+    campgrounds: [{ name: 'Moresby Camp', sites: 28, terrain: 'Fjord Coast', amenities: ['Boat Launch', 'Tent Pads'] }],
+  },
+  {
+    id: 'skeena', name: 'Tweedsmuir & Skeena', shortName: 'Skeena', region: 'British Columbia', badge: 'provincial', bearCountry: true,
+    season: 'May 15 – Oct 05', lat: 54.6, lon: -128.4, kind: 'camp', distLabel: '11.9k km',
+    image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://camping.bcparks.ca',
+    activities: ['Salmon Rivers', 'Glacier Trails', 'Fishing'],
+    description: 'Coast Mountain peaks and emerald glacier-fed rivers.',
+    campgrounds: [{ name: 'Lakelse Lake', sites: 156, terrain: 'Old Growth', amenities: ['Showers', 'Fire Pits', 'Beach'] }],
+  },
+  {
+    id: 'wells-gray', name: 'Wells Gray Provincial Park', shortName: 'Wells Gray', region: 'British Columbia', badge: 'provincial', bearCountry: true,
+    season: 'May 15 – Oct 10', lat: 51.95, lon: -120.0, kind: 'park', distLabel: '11.7k km',
+    image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://camping.bcparks.ca',
+    activities: ['Helmcken Falls', 'Canoeing', 'Hiking'],
+    description: '41 named waterfalls and volcanic canyon campgrounds.',
+    campgrounds: [{ name: 'Clearwater Lake', sites: 75, terrain: 'Lakeside Forest', amenities: ['Fire Pits', 'Canoe Launch', 'Vault Toilets'] }],
+  },
+  {
+    id: 'cypress-hills', name: 'Cypress Hills Interprovincial', shortName: 'Cypress Hills', region: 'Saskatchewan / AB', badge: 'provincial',
+    season: 'May 15 – Oct 10', lat: 49.65, lon: -109.5, kind: 'park', distLabel: '10.9k km',
+    image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://parks.saskatchewan.ca',
+    activities: ['Dark-Sky', 'Pine Trails', 'Ziplining'],
+    description: 'Lodgepole pine plateau rising high above the surrounding prairies.',
+    campgrounds: [{ name: 'Loch Leven', sites: 145, terrain: 'Pine Plateau', amenities: ['Showers', 'Electricity', 'Beach'] }],
+  },
+  {
+    id: 'quetico', name: 'Quetico Provincial Park', shortName: 'Quetico', region: 'Ontario', badge: 'provincial', bearCountry: true,
+    season: 'May 15 – Oct 15', lat: 48.65, lon: -91.2, kind: 'park', distLabel: '9.9k km',
+    image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://reservations.ontarioparks.ca',
+    activities: ['Canoe Country', 'Portaging', 'Fishing'],
+    description: '2,000+ wilderness lakes along the Boundary Waters.',
+    campgrounds: [{ name: 'Dawson Trail', sites: 107, terrain: 'Shield Lake', amenities: ['Showers', 'Canoe Rental', 'Beach'] }],
+  },
+  {
+    id: 'lake-superior', name: 'Lake Superior Provincial Park', shortName: 'Lake Superior', region: 'Ontario', badge: 'provincial', bearCountry: true,
+    season: 'May 15 – Oct 15', lat: 47.6, lon: -84.8, kind: 'camp', distLabel: '9.7k km',
+    image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://reservations.ontarioparks.ca',
+    activities: ['Agawa Pictographs', 'Coastal Hiking', 'Swimming'],
+    description: 'Dramatic Lake Superior cliffs and sandy crescent beaches.',
+    campgrounds: [{ name: 'Agawa Bay', sites: 147, terrain: 'Superior Beach', amenities: ['Showers', 'Electricity', 'Beach'] }],
+  },
+  {
+    id: 'tremblant', name: 'Parc du Mont-Tremblant', shortName: 'Tremblant', region: 'Quebec', badge: 'provincial',
+    season: 'May 15 – Oct 14', lat: 46.4, lon: -74.5, kind: 'park', distLabel: '9.0k km',
+    image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://www.sepaq.com',
+    activities: ['Via Ferrata', 'Canoeing', 'Mountain Trails'],
+    description: 'Laurentian peaks, 400 lakes, and six winding rivers.',
+    campgrounds: [{ name: 'La Diable', sites: 215, terrain: 'River & Forest', amenities: ['Showers', 'Store', 'Beach'] }],
+  },
+  {
+    id: 'kejimkujik', name: 'Kejimkujik National Park', shortName: 'Kejimkujik', region: 'Nova Scotia', badge: 'national',
+    season: 'May 18 – Oct 31', lat: 44.38, lon: -65.25, kind: 'park', distLabel: '8.2k km',
+    image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=80',
+    bookingUrl: 'https://reservation.pc.gc.ca',
+    activities: ['Dark-Sky', 'Canoeing', 'Petroglyphs'],
+    description: 'Old-growth hemlock forests and Mi’kmaq canoe routes.',
+    campgrounds: [{ name: 'Jeremy’s Bay', sites: 360, terrain: 'Lakeside Hemlock', amenities: ['Showers', 'Electricity', 'Canoe Rental'] }],
+  },
 ]
 
 const PACKING_GROUPS: { group: string; items: string[] }[] = [
@@ -295,7 +412,37 @@ type MapLibreInstance = {
   zoomIn: () => void
   zoomOut: () => void
   getZoom: () => number
+  getStyle: () => { layers?: { id: string; type: string; 'source-layer'?: string }[] } | undefined
+  setPaintProperty: (layerId: string, name: string, value: unknown) => void
+  setStyle: (style: string) => void
   flyTo: (opts: { center: [number, number]; zoom: number; duration?: number }) => void
+}
+
+function applyMapPalette(map: MapLibreInstance, isDark: boolean) {
+  const layers = map.getStyle()?.layers ?? []
+  const land = isDark ? '#262623' : '#f4f2eb'
+  const water = isDark ? '#0b0c0a' : '#b9ccd9'
+  const border = isDark ? '#706351' : '#a89984'
+  const label = isDark ? '#a8a69e' : '#4a4c47'
+
+  for (const layer of layers) {
+    try {
+      if (layer.type === 'background') {
+        map.setPaintProperty(layer.id, 'background-color', land)
+      } else if (layer.type === 'fill' && (layer.id.includes('water') || layer['source-layer'] === 'water')) {
+        map.setPaintProperty(layer.id, 'fill-color', water)
+      } else if (layer.type === 'fill' && (layer.id.includes('land') || layer.id.includes('park') || layer.id.includes('wood'))) {
+        map.setPaintProperty(layer.id, 'fill-color', isDark ? '#2c2d29' : '#ebe8df')
+      } else if (layer.type === 'line' && (layer.id.includes('boundary') || layer.id.includes('border') || layer.id.includes('admin'))) {
+        map.setPaintProperty(layer.id, 'line-color', border)
+      } else if (layer.type === 'symbol') {
+        map.setPaintProperty(layer.id, 'text-color', label)
+        map.setPaintProperty(layer.id, 'text-halo-color', isDark ? '#181816' : '#f4f2eb')
+      }
+    } catch {
+      // ignore unsupported paint properties
+    }
+  }
 }
 
 type MapLibreLib = {
@@ -338,9 +485,15 @@ export default function CampingPlanApp() {
   const markersRef = useRef<{ remove: () => void }[]>([])
 
   const [mapReady, setMapReady] = useState(false)
-  const [mapZoom, setMapZoom] = useState(3.2)
-  const [filterKind, setFilterKind] = useState<'all' | 'park' | 'camp'>('all')
-  const [activeTool, setActiveTool] = useState<'weather' | 'filter' | 'search' | null>(null)
+  const [dark, setDark] = useState(false)
+  const [mapZoom, setMapZoom] = useState(3.85)
+  const [scaleLabel, setScaleLabel] = useState('1000 km')
+  const [filterBadge, setFilterBadge] = useState<'all' | 'national' | 'provincial'>('all')
+  const [nearbyOnly, setNearbyOnly] = useState(false)
+  const [provinceFilter, setProvinceFilter] = useState('all')
+  const [amenityFilter, setAmenityFilter] = useState('all')
+  const [filterExpanded, setFilterExpanded] = useState(false)
+  const [searchExpanded, setSearchExpanded] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedSite, setSelectedSite] = useState<CampSite | null>(null)
   const [detailMode, setDetailMode] = useState(false)
@@ -365,10 +518,20 @@ export default function CampingPlanApp() {
     try { localStorage.setItem('campingplan_packed_v2', JSON.stringify(packed)) } catch { /* ignore */ }
   }, [packed])
 
+  const provinces = useMemo(
+    () => Array.from(new Set(SITES.map(s => s.region))).sort(),
+    [],
+  )
+
   const visibleSites = useMemo(() => {
-    if (filterKind === 'all') return SITES
-    return SITES.filter(s => s.kind === filterKind || s.kind === 'cluster')
-  }, [filterKind])
+    return SITES.filter(s => {
+      if (filterBadge !== 'all' && s.badge !== filterBadge) return false
+      if (provinceFilter !== 'all' && s.region !== provinceFilter) return false
+      if (amenityFilter !== 'all' && !s.campgrounds.some(c => c.amenities.includes(amenityFilter))) return false
+      if (nearbyOnly && s.lon < -118) return false
+      return true
+    })
+  }, [filterBadge, provinceFilter, amenityFilter, nearbyOnly])
 
   useEffect(() => {
     if (detailMode) return
@@ -379,19 +542,32 @@ export default function CampingPlanApp() {
         const map = new ml.Map({
           container: mapContainerRef.current,
           style: 'https://tiles.openfreemap.org/styles/positron',
-          center: selectedSite ? [selectedSite.lon, selectedSite.lat] : [-96, 52],
-          zoom: selectedSite ? 5.6 : 3.2,
+          center: selectedSite ? [selectedSite.lon, selectedSite.lat] : [-95, 56.5],
+          zoom: selectedSite ? 5.8 : 3.85,
           attributionControl: false,
         })
         mapRef.current = map
+        const updateScale = () => {
+          const z = map.getZoom()
+          setMapZoom(z)
+          const metersPerPx = (156543.03392 * Math.cos((54 * Math.PI) / 180)) / Math.pow(2, z)
+          const rawKm = (metersPerPx * 84) / 1000
+          const steps = [2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]
+          const nice = steps.find(s => s >= rawKm) ?? 1000
+          setScaleLabel(`${nice} km`)
+        }
         map.on('load', () => {
           if (!cancelled) {
+            applyMapPalette(map, dark)
             setMapReady(true)
-            setMapZoom(map.getZoom())
+            updateScale()
           }
         })
+        map.on('zoom', () => {
+          if (!cancelled) updateScale()
+        })
         map.on('zoomend', () => {
-          if (!cancelled) setMapZoom(map.getZoom())
+          if (!cancelled) updateScale()
         })
         window.setTimeout(() => { if (!cancelled) setMapReady(true) }, 2200)
       })
@@ -407,6 +583,12 @@ export default function CampingPlanApp() {
   }, [detailMode])
 
   useEffect(() => {
+    if (mapRef.current && mapReady) {
+      applyMapPalette(mapRef.current, dark)
+    }
+  }, [dark, mapReady])
+
+  useEffect(() => {
     const map = mapRef.current
     const win = window as Window & { maplibregl?: MapLibreLib }
     if (!map || !win.maplibregl || detailMode) return
@@ -416,7 +598,7 @@ export default function CampingPlanApp() {
 
     // Dynamic zoom-based clustering: nearby pins group into numbered clusters when zoomed out,
     // and split into individual clickable parks when clicked or zoomed in.
-    const thresholdDeg = mapZoom < 3.7 ? 5.5 : mapZoom < 4.8 ? 2.6 : mapZoom < 5.7 ? 1.1 : 0
+    const thresholdDeg = mapZoom < 4.3 ? 2.6 : mapZoom < 5.1 ? 1.5 : mapZoom < 5.9 ? 0.7 : 0
     const used = new Set<string>()
     type RenderItem =
       | { type: 'single'; site: CampSite }
@@ -540,12 +722,27 @@ export default function CampingPlanApp() {
     const totalSitesCount = selectedSite.campgrounds.reduce((s, c) => s + c.sites, 0)
     const minLow = forecast.length ? Math.min(...forecast.map(f => f.minC)) : 0
     return (
-      <div className="cp-detail-page">
+      <div className={`cp-detail-page${dark ? ' is-dark' : ''}`}>
         <nav className="cp-detail-nav">
           <button type="button" className="cp-detail-back" onClick={() => setDetailMode(false)}>
             ← CampingPlan
           </button>
-          <a className="cp-back-pill" href="/">← iDavid</a>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              className="cp-tool-btn"
+              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={() => setDark(d => !d)}
+            >
+              {dark ? (
+                <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" /></svg>
+              )}
+            </button>
+            <a className="cp-back-pill" href="/">← iDavid</a>
+          </div>
         </nav>
 
         <div className="cp-detail-grid">
@@ -683,7 +880,7 @@ export default function CampingPlanApp() {
   }
 
   return (
-    <div className={`cp-map-root${selectedSite ? ' has-sidebar' : ''}`}>
+    <div className={`cp-map-root${selectedSite ? ' has-sidebar' : ''}${dark ? ' is-dark' : ''}`}>
       <div className="cp-map-canvas" ref={mapContainerRef} />
 
       <div className={`cp-splash${mapReady ? ' is-hidden' : ''}`} aria-hidden={mapReady}>
@@ -702,41 +899,122 @@ export default function CampingPlanApp() {
       <div className="cp-top-right">
         <button
           type="button"
-          className={`cp-tool-btn${activeTool === 'weather' ? ' is-active' : ''}`}
-          aria-label="Live weather status"
-          onClick={() => setActiveTool(v => (v === 'weather' ? null : 'weather'))}
+          className="cp-tool-btn"
+          aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          onClick={() => setDark(d => !d)}
         >
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" /></svg>
+          {dark ? (
+            <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" /></svg>
+          )}
         </button>
-        <button
-          type="button"
-          className={`cp-tool-btn${activeTool === 'filter' ? ' is-active' : ''}`}
-          aria-label="Filter parks"
-          onClick={() => setActiveTool(v => (v === 'filter' ? null : 'filter'))}
-        >
-          <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-        </button>
-        <button
-          type="button"
-          className={`cp-tool-btn${activeTool === 'search' ? ' is-active' : ''}`}
-          aria-label="Search parks"
-          onClick={() => setActiveTool(v => (v === 'search' ? null : 'search'))}
-        >
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        </button>
+        {filterExpanded ? (
+          <div className="cp-pill-bar">
+            <button
+              type="button"
+              className={`cp-pill-opt${filterBadge === 'national' ? ' is-on' : ''}`}
+              onClick={() => setFilterBadge(v => (v === 'national' ? 'all' : 'national'))}
+            >
+              National
+            </button>
+            <button
+              type="button"
+              className={`cp-pill-opt${filterBadge === 'provincial' ? ' is-on' : ''}`}
+              onClick={() => setFilterBadge(v => (v === 'provincial' ? 'all' : 'provincial'))}
+            >
+              Provincial
+            </button>
+            <span className="cp-pill-div" />
+            <button
+              type="button"
+              className={`cp-pill-opt${nearbyOnly ? ' is-on' : ''}`}
+              onClick={() => setNearbyOnly(v => !v)}
+            >
+              Nearby
+            </button>
+            <select
+              className="cp-pill-select"
+              aria-label="Filter by province"
+              value={provinceFilter}
+              onChange={e => setProvinceFilter(e.target.value)}
+            >
+              <option value="all">All provinces</option>
+              {provinces.map(p => <option key={p} value={p}>{p}</option>)}
+            </select>
+            <select
+              className="cp-pill-select"
+              aria-label="Filter by amenities"
+              value={amenityFilter}
+              onChange={e => setAmenityFilter(e.target.value)}
+            >
+              <option value="all">Amenities</option>
+              {['Fire Pits', 'Showers', 'Electricity', 'Potable Water', 'Boat Launch', 'Beach'].map(a => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+            {(filterBadge !== 'all' || nearbyOnly || provinceFilter !== 'all' || amenityFilter !== 'all') && (
+              <button
+                type="button"
+                className="cp-pill-opt"
+                onClick={() => { setFilterBadge('all'); setNearbyOnly(false); setProvinceFilter('all'); setAmenityFilter('all') }}
+              >
+                × Clear
+              </button>
+            )}
+            <button
+              type="button"
+              className="cp-pill-opt"
+              aria-label="Collapse filters"
+              onClick={() => setFilterExpanded(false)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="cp-tool-btn"
+            aria-label="Filter parks"
+            onClick={() => setFilterExpanded(true)}
+          >
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+          </button>
+        )}
+
+        {searchExpanded ? (
+          <div className="cp-search-pill">
+            <input
+              type="search"
+              placeholder="Search parks..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              autoFocus
+            />
+            <button
+              type="button"
+              aria-label="Close search"
+              onClick={() => { setSearchExpanded(false); setSearchQuery('') }}
+            >
+              ×
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="cp-tool-btn"
+            aria-label="Search parks"
+            onClick={() => setSearchExpanded(true)}
+          >
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          </button>
+        )}
       </div>
 
-      {activeTool === 'search' && (
+      {searchExpanded && searchQuery.trim() && (
         <div className="cp-popover">
-          <input
-            type="search"
-            className="cp-pop-input"
-            placeholder="Search parks & campgrounds…"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            autoFocus
-          />
-          <div className="cp-pop-list">
+          <div className="cp-pop-list" style={{ marginTop: 0 }}>
             {searchResults.map(site => (
               <button
                 key={site.id}
@@ -744,7 +1022,8 @@ export default function CampingPlanApp() {
                 className="cp-pop-item"
                 onClick={() => {
                   setSelectedSite(site)
-                  setActiveTool(null)
+                  setSearchExpanded(false)
+                  setSearchQuery('')
                   mapRef.current?.flyTo({ center: [site.lon, site.lat], zoom: 5.8, duration: 900 })
                 }}
               >
@@ -753,34 +1032,6 @@ export default function CampingPlanApp() {
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      {activeTool === 'filter' && (
-        <div className="cp-popover">
-          <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>Show on map</div>
-          <div className="cp-pop-list" style={{ marginTop: 0 }}>
-            {([['all', 'All Parks & Campgrounds'], ['park', 'National Parks'], ['camp', 'Provincial & Wilderness']] as const).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                className="cp-pop-item"
-                onClick={() => { setFilterKind(k); setActiveTool(null) }}
-              >
-                <span>{label}</span>
-                {filterKind === k && <span>✓</span>}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {activeTool === 'weather' && (
-        <div className="cp-popover">
-          <div style={{ fontSize: 13, fontWeight: 700 }}>Live Park Weather Sync</div>
-          <p style={{ margin: '6px 0 0', fontSize: 12, color: '#5c6358', lineHeight: 1.5 }}>
-            Click any pin on the map to open its sidebar with live Open-Meteo weather, campgrounds, and booking.
-          </p>
         </div>
       )}
 
@@ -837,7 +1088,7 @@ export default function CampingPlanApp() {
         </aside>
       )}
 
-      <div className="cp-scale-pill">1000 km</div>
+      <div className="cp-scale-pill">{scaleLabel}</div>
 
       <div className="cp-zoom-dock" aria-label="Map zoom">
         <button type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()}>+</button>
