@@ -120,6 +120,14 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     accent: '#7dd3fc',
     icon: 'chart',
   },
+  'dice-simulator': {
+    artwork: '/work/dice-simulator.jpg',
+    gradient: 'radial-gradient(circle at 46% 24%, #f5c451 0%, #3b2a14 50%, #0c0e13 100%)',
+    scrim: 'rgba(12, 14, 19, 0.74)',
+    badge: '3D · Physics',
+    accent: '#f5c451',
+    icon: 'cube',
+  },
   classbridge: {
     artwork: oakridgePortalArtwork,
     gradient: 'radial-gradient(circle at 42% 20%, #3b82f6 0%, #1e3a8a 52%, #0b1633 100%)',
@@ -155,6 +163,7 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
 }
 
 const PROJECT_LANDSCAPE_BACKDROPS: Record<string, string> = {
+  'dice-simulator': '/work/landscape/dice-simulator.jpg',
   classbridge: '/work/landscape/classbridge.jpg',
   soundwave: '/work/landscape/soundwave.jpg',
   stakewell: '/work/landscape/stakewell.jpg',
@@ -166,7 +175,7 @@ export function getProjectArtwork(projectId: string): string {
   return PROJECT_META[projectId]?.artwork || `/work/${projectId}.jpg`
 }
 
-const PHONE_PORTRAIT_PROJECTS = new Set(['classbridge', 'web-dashboard', 'soundwave', 'stakewell'])
+const PHONE_PORTRAIT_PROJECTS = new Set(['dice-simulator', 'classbridge', 'web-dashboard', 'soundwave', 'stakewell'])
 
 export function isPhonePortraitProject(projectId: string): boolean {
   return PHONE_PORTRAIT_PROJECTS.has(projectId)

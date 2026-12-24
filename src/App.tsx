@@ -106,6 +106,15 @@ const projects: Project[] = [
     url: 'https://mamba.app',
   },
   {
+    id: 'dice-simulator',
+    title: 'RollCraft 3D',
+    subtitle: '3D Dice Rolling Simulator · Three.js & Motion',
+    description: 'A real-time 3D WebGL 6-sided dice rolling simulator with custom rigid-body physics, felt & wall collisions, synthesized Web Audio clatter, material presets, and session roll analytics.',
+    stack: ['Three.js', 'Motion', 'WebGL', 'TypeScript', 'React'],
+    type: '3D WebGL Studio',
+    url: 'https://idavid.dev/dice',
+  },
+  {
     id: 'gooey-text',
     title: 'Gooey Text',
     subtitle: 'Interactive typography · Fluid WebGL motion',
@@ -765,367 +774,367 @@ export default function App() {
   const davidDate = dateParts('Africa/Lagos')
   return <main className={`portfolio ${dark ? 'portfolio-dark' : ''}`}>
     {helloComplete && <>
-    <header className="site-header">
-      <a className="wordmark" href="#top" aria-label="iDavid home"><img src="/id-logo.svg" alt="" /><span>iDavid</span></a>
-      <nav className="desktop-nav" aria-label="Main navigation">
-        <a href="#work">My Works</a>
-        <a href="#skills">My Expertise</a>
-        <a href="/cv/Alatise_David_Professional_CV.pdf" target="_blank" rel="noreferrer">My Resume</a>
-        <div
-          className="nav-dropdown"
-          ref={contactMenuRef}
-          onPointerEnter={e => { if (e.pointerType === 'mouse') openMenu('contact') }}
-          onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleCloseMenu() }}
-        >
-          <button
-            type="button"
-            className={`nav-dropdown-trigger nav-contact-cta${openHeaderMenu === 'contact' ? ' is-open' : ''}`}
-            aria-expanded={openHeaderMenu === 'contact'}
-            aria-haspopup="menu"
-            onClick={() => (openHeaderMenu === 'contact' ? setOpenHeaderMenu(null) : openMenu('contact'))}
+      <header className="site-header">
+        <a className="wordmark" href="#top" aria-label="iDavid home"><img src="/id-logo.svg" alt="" /><span>iDavid</span></a>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          <a href="#work">My Works</a>
+          <a href="#skills">My Expertise</a>
+          <a href="/cv/Alatise_David_Professional_CV.pdf" target="_blank" rel="noreferrer">My Resume</a>
+          <div
+            className="nav-dropdown"
+            ref={contactMenuRef}
+            onPointerEnter={e => { if (e.pointerType === 'mouse') openMenu('contact') }}
+            onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleCloseMenu() }}
           >
-            <span>Contact Me</span>
-            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
-          </button>
-          {openHeaderMenu === 'contact' && (
-            <ContactMenuItems onSelect={() => setOpenHeaderMenu(null)} />
-          )}
-        </div>
-      </nav>
-      <div className="site-header-actions">
-        <div
-          className="nav-dropdown"
-          ref={availableMenuRef}
-          onPointerEnter={e => { if (e.pointerType === 'mouse') openMenu('available') }}
-          onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleCloseMenu() }}
-        >
-          <button
-            type="button"
-            className={`availability${openHeaderMenu === 'available' ? ' is-open' : ''}`}
-            aria-expanded={openHeaderMenu === 'available'}
-            aria-haspopup="menu"
-            onClick={() => (openHeaderMenu === 'available' ? setOpenHeaderMenu(null) : openMenu('available'))}
-          >
-            <span /> Available
-          </button>
-          {openHeaderMenu === 'available' && (
-            <ContactMenuItems onSelect={() => setOpenHeaderMenu(null)} />
-          )}
-        </div>
-        <button
-          className="header-icon-btn header-sound-btn"
-          type="button"
-          data-sound-toggle
-          onClick={enablePhoneSounds}
-          aria-pressed={soundEnabled && !soundBlocked}
-          aria-label={!soundEnabled ? 'Turn phone sounds on' : soundBlocked ? 'Tap to enable phone sounds' : 'Turn phone sounds off'}
-          title={!soundEnabled ? 'Sound off' : soundBlocked ? 'Enable sound' : 'Sound on'}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M3 8h3l4-3v10l-4-3H3z" />
-            {soundEnabled ? (
-              <path className={soundBlocked ? 'sound-wave' : 'sound-wave is-on'} d="M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" />
-            ) : (
-              <path d="M13 8l4 4m0-4l-4 4" />
+            <button
+              type="button"
+              className={`nav-dropdown-trigger nav-contact-cta${openHeaderMenu === 'contact' ? ' is-open' : ''}`}
+              aria-expanded={openHeaderMenu === 'contact'}
+              aria-haspopup="menu"
+              onClick={() => (openHeaderMenu === 'contact' ? setOpenHeaderMenu(null) : openMenu('contact'))}
+            >
+              <span>Contact Me</span>
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
+            </button>
+            {openHeaderMenu === 'contact' && (
+              <ContactMenuItems onSelect={() => setOpenHeaderMenu(null)} />
             )}
-          </svg>
-        </button>
-        <button
-          className="header-icon-btn"
-          type="button"
-          onClick={() => setDark(!dark)}
-          aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-          title={dark ? 'Light mode' : 'Dark mode'}
-        >
-          {dark ? (
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="10" cy="10" r="3.6" />
-              <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7 14 6M6 14l-1.3 1.3" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M15.8 11.8A6.2 6.2 0 0 1 8.2 4.2a6.4 6.4 0 1 0 7.6 7.6Z" />
-            </svg>
-          )}
-        </button>
-        <div className="mobile-menu-wrap" ref={mobileMenuRef}>
-          <button
-            className={`header-icon-btn mobile-menu-btn${mobileMenuOpen ? ' is-open' : ''}`}
-            type="button"
-            aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onClick={() => setMobileMenuOpen(v => !v)}
+          </div>
+        </nav>
+        <div className="site-header-actions">
+          <div
+            className="nav-dropdown"
+            ref={availableMenuRef}
+            onPointerEnter={e => { if (e.pointerType === 'mouse') openMenu('available') }}
+            onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleCloseMenu() }}
           >
-            {mobileMenuOpen ? (
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
-            ) : (
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6.5h13M3.5 10h13M3.5 13.5h13" /></svg>
+            <button
+              type="button"
+              className={`availability${openHeaderMenu === 'available' ? ' is-open' : ''}`}
+              aria-expanded={openHeaderMenu === 'available'}
+              aria-haspopup="menu"
+              onClick={() => (openHeaderMenu === 'available' ? setOpenHeaderMenu(null) : openMenu('available'))}
+            >
+              <span /> Available
+            </button>
+            {openHeaderMenu === 'available' && (
+              <ContactMenuItems onSelect={() => setOpenHeaderMenu(null)} />
             )}
-          </button>
-          {mobileMenuOpen && (
-            <div className="mobile-nav-drawer" role="menu" aria-label="Mobile navigation">
-              <a role="menuitem" href="#work" onClick={() => setMobileMenuOpen(false)}>My Works <span>↓</span></a>
-              <a role="menuitem" href="#skills" onClick={() => setMobileMenuOpen(false)}>My Expertise <span>↓</span></a>
-              <a role="menuitem" href="/cv/Alatise_David_Professional_CV.pdf" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>My Resume <span>↗</span></a>
-              <div className="mobile-nav-divider" />
-              <a role="menuitem" href="mailto:hello@idavid.dev" onClick={() => setMobileMenuOpen(false)}>Mail <span>hello@idavid.dev</span></a>
-              <a role="menuitem" href="https://wa.me/2349162825597" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>WhatsApp <span>↗</span></a>
-              <a role="menuitem" href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>LinkedIn <span>↗</span></a>
-            </div>
-          )}
-        </div>
-      </div>
-    </header>
-
-    <section className="hero" id="top" aria-label="Interactive iPhone Duo">
-      {isMobile ? (
-        <MobileStoryHero dark={dark} />
-      ) : (
-        <div className="device-stage" aria-label="Interactive iPhone Duo project preview">
-          <FoldablePhone defaultValue={0} duration={3.1} className="portfolio-phone" onValueChange={handlePhoneProgress}>
-            <AutoOpen active={deviceReady && !loaderVisible} />
-            <PhoneBackground data-background="Studio" />
-            <div className="duo-stage-frame">
-              {storyScreenRef.current && (
-                <PhoneFallbackDevice
-                  liveScreen={storyScreenRef.current}
-                  visible={!deviceReady}
-                />
+          </div>
+          <button
+            className="header-icon-btn header-sound-btn"
+            type="button"
+            data-sound-toggle
+            onClick={enablePhoneSounds}
+            aria-pressed={soundEnabled && !soundBlocked}
+            aria-label={!soundEnabled ? 'Turn phone sounds on' : soundBlocked ? 'Tap to enable phone sounds' : 'Turn phone sounds off'}
+            title={!soundEnabled ? 'Sound off' : soundBlocked ? 'Enable sound' : 'Sound on'}
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 8h3l4-3v10l-4-3H3z" />
+              {soundEnabled ? (
+                <path className={soundBlocked ? 'sound-wave' : 'sound-wave is-on'} d="M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" />
+              ) : (
+                <path d="M13 8l4 4m0-4l-4 4" />
               )}
-              <Suspense fallback={<div className="duo-device" aria-hidden="true" />}>
-                {cover && <PhoneDevice modelSrc="/models/iphone-duo.glb" screenSrc={screen || cover} coverSrc={cover} liveScreen={storyScreenRef.current ?? undefined} className={!deviceReady ? 'is-preloading' : ''} rotation={0} exposure={1.12} blur={44} parallax={1} onReady={() => setDeviceReady(true)} isScreenIconAt={(u, v, isCover) => {
-                  if (isCover) return getCoverIconAt(u * 1024, v * 1488) !== null
-                  return storyScreenRef.current?.isInteractiveAt(u * 2048, v * 1440) ?? false
-                }} onScreenIconTap={(u, v, isCover) => {
-                  if (!isCover) {
-                    return storyScreenRef.current?.handleTap(u * 2048, v * 1440) ?? false
-                  }
-                  const icon = getCoverIconAt(u * 1024, v * 1488)
-                  if (!icon) return false
-                  if (icon === 'visitor-time' || icon === 'david-time' || icon === 'status-time') {
-                    setPhoneTime(new Date())
-                    setPhoneOverlay('time')
-                    return true
-                  }
-                  if (icon === 'search') {
-                    setSearchQuery('')
-                    setPhoneOverlay('search')
-                    return true
-                  }
-                  if (icon === 'wifi') {
-                    setPhoneOverlay('wifi')
-                    return true
-                  }
-                  if (icon === 'pages-home' || icon === 'pages-work') {
-                    const target = icon === 'pages-home' ? 'top' : 'work'
-                    document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    return true
-                  }
-                  const projectId = icon === 'sydhustle' ? 'sydhustle' : icon === 'homerun' ? 'homerun' : null
-                  if (projectId) {
-                    document.getElementById(projectId)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                    return true
-                  }
-                  if (icon === 'notes') {
-                    document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    return true
-                  }
-                  const destinations: Partial<Record<typeof icon, string>> = {
-                    whatsapp: 'https://wa.me/2349162825597',
-                    linkedin: 'https://www.linkedin.com/in/idevdavid',
-                    github: 'https://github.com/ozoneeT',
-                    x: 'https://x.com/',
-                    mail: 'mailto:hello@idavid.dev',
-                    spotify: 'https://open.spotify.com/',
-                  }
-                  const destination = destinations[icon]
-                  if (!destination) return false
-                  if (destination.startsWith('mailto:')) window.location.href = destination
-                  else window.open(destination, '_blank', 'noopener,noreferrer')
-                  return true
-                }} />}
-              </Suspense>
-            </div>
-            {!deviceReady ? (
-              <div className="duo-hinge-dock">
-                <p className="duo-hinge-readout">Lightweight device mounted · Slow connection detected, 3D device loading in background…</p>
-                <ScrollCue sectionId="top" targetId="skills" label="Scroll down to expertise" />
-              </div>
+            </svg>
+          </button>
+          <button
+            className="header-icon-btn"
+            type="button"
+            onClick={() => setDark(!dark)}
+            aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={dark ? 'Light mode' : 'Dark mode'}
+          >
+            {dark ? (
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="3.6" />
+                <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7 14 6M6 14l-1.3 1.3" />
+              </svg>
             ) : (
-              <FoldModeSwitch />
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M15.8 11.8A6.2 6.2 0 0 1 8.2 4.2a6.4 6.4 0 1 0 7.6 7.6Z" />
+              </svg>
             )}
-          </FoldablePhone>
+          </button>
+          <div className="mobile-menu-wrap" ref={mobileMenuRef}>
+            <button
+              className={`header-icon-btn mobile-menu-btn${mobileMenuOpen ? ' is-open' : ''}`}
+              type="button"
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setMobileMenuOpen(v => !v)}
+            >
+              {mobileMenuOpen ? (
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+              ) : (
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6.5h13M3.5 10h13M3.5 13.5h13" /></svg>
+              )}
+            </button>
+            {mobileMenuOpen && (
+              <div className="mobile-nav-drawer" role="menu" aria-label="Mobile navigation">
+                <a role="menuitem" href="#work" onClick={() => setMobileMenuOpen(false)}>My Works <span>↓</span></a>
+                <a role="menuitem" href="#skills" onClick={() => setMobileMenuOpen(false)}>My Expertise <span>↓</span></a>
+                <a role="menuitem" href="/cv/Alatise_David_Professional_CV.pdf" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>My Resume <span>↗</span></a>
+                <div className="mobile-nav-divider" />
+                <a role="menuitem" href="mailto:hello@idavid.dev" onClick={() => setMobileMenuOpen(false)}>Mail <span>hello@idavid.dev</span></a>
+                <a role="menuitem" href="https://wa.me/2349162825597" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>WhatsApp <span>↗</span></a>
+                <a role="menuitem" href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>LinkedIn <span>↗</span></a>
+              </div>
+            )}
+          </div>
         </div>
-      )}
-    </section>
+      </header>
 
-    <section className="skills-section section-shell" id="skills">
-      <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Built with intention<span>.</span></h2></div><p className="section-aside">Open a folder to explore projects built with those tools.</p></div>
-      <div className="skill-folder-grid" aria-label="Languages and technologies">
-        {toolFolders.map(folder => {
-          const associatedProjects = projects.filter(project => folder.tools.some(tool => project.stack.includes(tool)))
-          const previewProjects = associatedProjects.slice(0, 3)
-          return <button className={`skill-folder${selectedSkill === folder.name ? ' active' : ''}`} type="button" key={folder.name} aria-label={`Open ${folder.name} folder, ${associatedProjects.length} associated projects`} aria-haspopup="dialog" onClick={() => { setSelectedPreviewProjectId(associatedProjects[0]?.id ?? null); setOpenSkillFolder(folder.name) }}>
-            <span className="skill-folder-art" aria-hidden="true">
-              <span className="skill-folder-body">
-                <svg className="skill-folder-back" viewBox="0 0 456 386" aria-hidden="true">
-                  <path d="M0 34C0 15.222 15.222 0 34 0h112c20 0 28 6 35 16s15 16 34 16h209c17.673 0 32 14.327 32 32v290c0 17.673-14.327 32-32 32H32c-17.673 0-32-14.327-32-32Z" />
-                </svg>
-                <span className={`skill-folder-tab-logos count-${folder.tools.length}`} aria-hidden="true">
-                  {folder.tools.map(tool => (
-                    <span className="skill-folder-tab-logo" key={tool} title={tool}>
-                      <ToolLogo tool={tool} />
-                    </span>
-                  ))}
-                </span>
-                <span className={`skill-folder-preview count-${previewProjects.length}`}>
-                  {previewProjects.map((project, previewIndex) => (
-                    <span className={`skill-folder-thumb thumb-${previewIndex + 1}`} key={project.id}>
-                      <img className={isPhonePortraitProject(project.id) ? 'is-phone' : undefined} src={getProjectArtwork(project.id)} alt="" />
-                    </span>
-                  ))}
-                </span>
-                <span className="skill-folder-front">
-                  <svg className="skill-folder-glyph" viewBox="0 0 48 40" aria-hidden="true">
-                    <rect className="glyph-back" x="5" y="7" width="23" height="18" rx="5" transform="rotate(-9 16.5 16)" />
-                    <rect className="glyph-front" x="19" y="13" width="23" height="18" rx="5" />
+      <section className="hero" id="top" aria-label="Interactive iPhone Duo">
+        {isMobile ? (
+          <MobileStoryHero dark={dark} />
+        ) : (
+          <div className="device-stage" aria-label="Interactive iPhone Duo project preview">
+            <FoldablePhone defaultValue={0} duration={3.1} className="portfolio-phone" onValueChange={handlePhoneProgress}>
+              <AutoOpen active={deviceReady && !loaderVisible} />
+              <PhoneBackground data-background="Studio" />
+              <div className="duo-stage-frame">
+                {storyScreenRef.current && (
+                  <PhoneFallbackDevice
+                    liveScreen={storyScreenRef.current}
+                    visible={!deviceReady}
+                  />
+                )}
+                <Suspense fallback={<div className="duo-device" aria-hidden="true" />}>
+                  {cover && <PhoneDevice modelSrc="/models/iphone-duo.glb" screenSrc={screen || cover} coverSrc={cover} liveScreen={storyScreenRef.current ?? undefined} className={!deviceReady ? 'is-preloading' : ''} rotation={0} exposure={1.12} blur={44} parallax={1} onReady={() => setDeviceReady(true)} isScreenIconAt={(u, v, isCover) => {
+                    if (isCover) return getCoverIconAt(u * 1024, v * 1488) !== null
+                    return storyScreenRef.current?.isInteractiveAt(u * 2048, v * 1440) ?? false
+                  }} onScreenIconTap={(u, v, isCover) => {
+                    if (!isCover) {
+                      return storyScreenRef.current?.handleTap(u * 2048, v * 1440) ?? false
+                    }
+                    const icon = getCoverIconAt(u * 1024, v * 1488)
+                    if (!icon) return false
+                    if (icon === 'visitor-time' || icon === 'david-time' || icon === 'status-time') {
+                      setPhoneTime(new Date())
+                      setPhoneOverlay('time')
+                      return true
+                    }
+                    if (icon === 'search') {
+                      setSearchQuery('')
+                      setPhoneOverlay('search')
+                      return true
+                    }
+                    if (icon === 'wifi') {
+                      setPhoneOverlay('wifi')
+                      return true
+                    }
+                    if (icon === 'pages-home' || icon === 'pages-work') {
+                      const target = icon === 'pages-home' ? 'top' : 'work'
+                      document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      return true
+                    }
+                    const projectId = icon === 'sydhustle' ? 'sydhustle' : icon === 'homerun' ? 'homerun' : null
+                    if (projectId) {
+                      document.getElementById(projectId)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                      return true
+                    }
+                    if (icon === 'notes') {
+                      document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      return true
+                    }
+                    const destinations: Partial<Record<typeof icon, string>> = {
+                      whatsapp: 'https://wa.me/2349162825597',
+                      linkedin: 'https://www.linkedin.com/in/idevdavid',
+                      github: 'https://github.com/ozoneeT',
+                      x: 'https://x.com/',
+                      mail: 'mailto:hello@idavid.dev',
+                      spotify: 'https://open.spotify.com/',
+                    }
+                    const destination = destinations[icon]
+                    if (!destination) return false
+                    if (destination.startsWith('mailto:')) window.location.href = destination
+                    else window.open(destination, '_blank', 'noopener,noreferrer')
+                    return true
+                  }} />}
+                </Suspense>
+              </div>
+              {!deviceReady ? (
+                <div className="duo-hinge-dock">
+                  <p className="duo-hinge-readout">Lightweight device mounted · Slow connection detected, 3D device loading in background…</p>
+                  <ScrollCue sectionId="top" targetId="skills" label="Scroll down to expertise" />
+                </div>
+              ) : (
+                <FoldModeSwitch />
+              )}
+            </FoldablePhone>
+          </div>
+        )}
+      </section>
+
+      <section className="skills-section section-shell" id="skills">
+        <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Built with intention<span>.</span></h2></div><p className="section-aside">Open a folder to explore projects built with those tools.</p></div>
+        <div className="skill-folder-grid" aria-label="Languages and technologies">
+          {toolFolders.map(folder => {
+            const associatedProjects = projects.filter(project => folder.tools.some(tool => project.stack.includes(tool)))
+            const previewProjects = associatedProjects.slice(0, 3)
+            return <button className={`skill-folder${selectedSkill === folder.name ? ' active' : ''}`} type="button" key={folder.name} aria-label={`Open ${folder.name} folder, ${associatedProjects.length} associated projects`} aria-haspopup="dialog" onClick={() => { setSelectedPreviewProjectId(associatedProjects[0]?.id ?? null); setOpenSkillFolder(folder.name) }}>
+              <span className="skill-folder-art" aria-hidden="true">
+                <span className="skill-folder-body">
+                  <svg className="skill-folder-back" viewBox="0 0 456 386" aria-hidden="true">
+                    <path d="M0 34C0 15.222 15.222 0 34 0h112c20 0 28 6 35 16s15 16 34 16h209c17.673 0 32 14.327 32 32v290c0 17.673-14.327 32-32 32H32c-17.673 0-32-14.327-32-32Z" />
                   </svg>
+                  <span className={`skill-folder-tab-logos count-${folder.tools.length}`} aria-hidden="true">
+                    {folder.tools.map(tool => (
+                      <span className="skill-folder-tab-logo" key={tool} title={tool}>
+                        <ToolLogo tool={tool} />
+                      </span>
+                    ))}
+                  </span>
+                  <span className={`skill-folder-preview count-${previewProjects.length}`}>
+                    {previewProjects.map((project, previewIndex) => (
+                      <span className={`skill-folder-thumb thumb-${previewIndex + 1}`} key={project.id}>
+                        <img className={isPhonePortraitProject(project.id) ? 'is-phone' : undefined} src={getProjectArtwork(project.id)} alt="" />
+                      </span>
+                    ))}
+                  </span>
+                  <span className="skill-folder-front">
+                    <svg className="skill-folder-glyph" viewBox="0 0 48 40" aria-hidden="true">
+                      <rect className="glyph-back" x="5" y="7" width="23" height="18" rx="5" transform="rotate(-9 16.5 16)" />
+                      <rect className="glyph-front" x="19" y="13" width="23" height="18" rx="5" />
+                    </svg>
+                  </span>
                 </span>
               </span>
-            </span>
-            <span className="skill-folder-label">{folder.name}</span>
-            <span className="skill-folder-count">{associatedProjects.length} {associatedProjects.length === 1 ? 'project' : 'projects'}</span>
-          </button>
-        })}
-      </div>
-      <p className="skill-hint">Each folder groups related tools <span>·</span> Open one to explore the work</p>
-      <div className="section-scroll-cue">
-        <ScrollCue sectionId="skills" targetId="work" label="Scroll down to selected work" />
-      </div>
-    </section>
-
-    <SelectedWorkCarousel
-      projects={visibleProjects}
-      selectedSkill={selectedSkill}
-      onClearFilter={() => setSelectedSkill(null)}
-    />
-
-    <section className="contact-section" id="contact">
-      <div className="contact-inner"><p className="eyebrow">Have something in mind?</p><h2>Let’s make it<br /><span>mean something.</span></h2><a className="contact-link" href="mailto:hello@idavid.dev">Start a conversation <span>↗</span></a></div>
-      <div className="contact-bottom"><span>David - software engineer</span><div className="footer-links"><a href="mailto:hello@idavid.dev">Email</a><a href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/ozoneeT" target="_blank" rel="noreferrer">GitHub</a><a href="#top">Back to top ↑</a></div></div>
-    </section>
-    <footer className="site-footer"><span>© {new Date().getFullYear()} iDavid</span><span>Made with curiosity and care.</span><span>Designed for people, not just pixels.</span></footer>
-    {storyFullscreen && storyScreenRef.current && (
-      <div
-        className="duo-fullscreen-backdrop"
-        role="dialog"
-        aria-modal="true"
-        aria-label="A little About Me fullscreen"
-        onClick={() => setStoryFullscreen(false)}
-      >
-        <div className="duo-fullscreen-modal" onClick={e => e.stopPropagation()}>
-          <PhoneFallbackDevice liveScreen={storyScreenRef.current} visible fullscreen />
-        </div>
-      </div>
-    )}
-    {openSkillFolder && (() => {
-      const selectedIndex = Math.max(0, folderProjects.findIndex(project => project.id === selectedPreviewProjectId))
-      const selectedProject = folderProjects[selectedIndex] ?? folderProjects[0]
-      return <div className="skill-folder-backdrop" onClick={() => setOpenSkillFolder(null)}>
-        <section className="skill-folder-modal" role="dialog" aria-modal="true" aria-labelledby="skill-folder-title" onClick={event => event.stopPropagation()}>
-          {selectedProject && <div className="skill-folder-gallery-ambient" aria-hidden="true">
-            <img key={selectedProject.id} src={getProjectBackdrop(selectedProject.id)} alt="" />
-          </div>}
-          <header className="skill-folder-gallery-header">
-            <div className="skill-folder-gallery-heading">
-              <h2 id="skill-folder-title">{openSkillFolder}</h2>
-              <p>
-                {folderProjects.length} {folderProjects.length === 1 ? 'project' : 'projects'}
-                {folderProjects.length > 1 && selectedProject && <span> · {String(selectedIndex + 1).padStart(2, '0')} / {String(folderProjects.length).padStart(2, '0')}</span>}
-              </p>
-            </div>
-            <button className="skill-folder-close" type="button" onClick={() => setOpenSkillFolder(null)} aria-label="Close folder preview">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+              <span className="skill-folder-label">{folder.name}</span>
+              <span className="skill-folder-count">{associatedProjects.length} {associatedProjects.length === 1 ? 'project' : 'projects'}</span>
             </button>
-          </header>
-          {selectedProject ? <>
-            <div className="skill-folder-gallery-stage">
-              <div className="skill-folder-gallery-frame">
-                {folderProjects.length > 1 && <button className="skill-folder-gallery-arrow is-left" type="button" onClick={() => moveFolderPreview(-1)} aria-label="Previous project">
-                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
-                </button>}
-                <div key={selectedProject.id} className="skill-folder-gallery-split">
-                  <div className="skill-folder-gallery-media">
-                    <div className={`skill-folder-gallery-card${isPhonePortraitProject(selectedProject.id) ? ' is-phone' : ''}`}>
-                      <img className="skill-folder-gallery-image" src={getProjectArtwork(selectedProject.id)} alt={`${selectedProject.title} project preview`} />
-                    </div>
-                  </div>
-                  <div className="skill-folder-gallery-details">
-                    <p className="skill-folder-gallery-kicker">{selectedProject.type}</p>
-                    <h3 className="skill-folder-gallery-title">{selectedProject.title}</h3>
-                    <p className="skill-folder-gallery-subtitle">{selectedProject.subtitle}</p>
-                    <p className="skill-folder-gallery-description">{selectedProject.description}</p>
-                    {selectedProject.url && (
-                      <a className="skill-folder-gallery-link" href={selectedProject.url} target="_blank" rel="noreferrer">
-                        {selectedProject.url.replace(/^https?:\/\//, '')} <span>↗</span>
-                      </a>
-                    )}
-                    <div className="skill-folder-gallery-meta">
-                      <span className="skill-folder-gallery-meta-label">Built with</span>
-                      <ul className="skill-folder-gallery-tags" aria-label="Technologies used">
-                        {selectedProject.stack.map(item => <li key={item}>{item}</li>)}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-                {folderProjects.length > 1 && <button className="skill-folder-gallery-arrow is-right" type="button" onClick={() => moveFolderPreview(1)} aria-label="Next project">
-                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
-                </button>}
-              </div>
-            </div>
-            <div className="skill-folder-gallery-thumbnails" aria-label="Projects in this folder">
-              {folderProjects.map(project => <button type="button" className={`skill-folder-gallery-thumb${selectedProject.id === project.id ? ' active' : ''}`} key={project.id} onClick={() => setSelectedPreviewProjectId(project.id)} aria-label={`Preview ${project.title}`} aria-pressed={selectedProject.id === project.id}>
-                <img className={isPhonePortraitProject(project.id) ? 'is-phone' : undefined} src={getProjectArtwork(project.id)} alt="" loading="lazy" />
-              </button>)}
-            </div>
-          </> : <div className="skill-folder-gallery-empty">No projects in this folder yet.</div>}
-          <button className="skill-folder-gallery-action" type="button" onClick={() => { setSelectedSkill(folderProjects.length ? openSkillFolder : null); setOpenSkillFolder(null); document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{folderProjects.length ? `View ${openSkillFolder} projects` : 'Browse all projects'} <span aria-hidden="true">↗</span></button>
-        </section>
-      </div>
-    })()}
-    {phoneOverlay && <div className="phone-overlay-backdrop" onClick={() => setPhoneOverlay(null)}>
-      <section className="phone-overlay" role="dialog" aria-modal="true" aria-labelledby="phone-overlay-title" onClick={event => event.stopPropagation()}>
-        <button className="phone-overlay-close" type="button" onClick={() => setPhoneOverlay(null)} aria-label="Close">×</button>
-        {phoneOverlay === 'time' && <>
-          <p className="phone-overlay-kicker">World clock · Live details</p>
-          <h2 id="phone-overlay-title">Time, fully explained.</h2>
-          <p className="phone-overlay-intro">Both clocks update live. Yours follows this browser’s time zone; Mine stays on David’s West Africa Time.</p>
-          <div className="time-detail-grid">
-            {[{ label: 'Yours · visitor local time', data: visitorDate }, { label: 'Mine · David’s time', data: davidDate }].map(({ label, data }) => <article className="time-detail-card" key={label}>
-              <span>{label}</span><strong>{data.time}</strong><b>{data.date}</b>
-              <dl><div><dt>Time zone</dt><dd>{data.zone}</dd></div><div><dt>Zone ID</dt><dd>{data.id}</dd></div><div><dt>UTC offset</dt><dd>{data.offset || 'UTC offset unavailable'}</dd></div></dl>
-            </article>)}
-          </div>
-          <p className="phone-overlay-footnote">Current date and time are read from your device clock. Daylight saving time is applied automatically where relevant.</p>
-        </>}
-        {phoneOverlay === 'search' && <>
-          <p className="phone-overlay-kicker">iDavid · Portfolio search</p>
-          <h2 id="phone-overlay-title">Find something.</h2>
-          <label className="portfolio-search-box"><span aria-hidden="true">⌕</span><input ref={searchInputRef} value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search projects, skills, and sections" aria-label="Search the portfolio" /><kbd>ESC</kbd></label>
-          <div className="portfolio-search-results" aria-live="polite">
-            {!normalizedQuery && <p className="search-empty">Search across projects, tools, experience, and portfolio sections.</p>}
-            {normalizedQuery && searchResults.length === 0 && <p className="search-empty">No matches for “{searchQuery.trim()}”. Try a project, skill, or section name.</p>}
-            {searchResults.map((result, index) => <button type="button" className="portfolio-search-result" key={`${result.kind}-${result.title}-${index}`} onClick={() => openSearchResult(result.target, result.kind, result.title)}><span className="search-result-kind">{result.kind}</span><span className="search-result-copy"><strong>{result.title}</strong><small>{result.detail}</small></span><span aria-hidden="true">↗</span></button>)}
-          </div>
-        </>}
-        {phoneOverlay === 'wifi' && <>
-          <p className="phone-overlay-kicker">Device status</p>
-          <h2 id="phone-overlay-title">You’re connected.</h2>
-          <p className="phone-overlay-intro">The Wi-Fi and page indicators are part of the iPhone Duo preview. The portfolio itself is ready to explore.</p>
-          <div className="status-detail"><span className="status-detail-dot" />Portfolio preview online<span>Interactive device · 2 screens</span></div>
-        </>}
+          })}
+        </div>
+        <p className="skill-hint">Each folder groups related tools <span>·</span> Open one to explore the work</p>
+        <div className="section-scroll-cue">
+          <ScrollCue sectionId="skills" targetId="work" label="Scroll down to selected work" />
+        </div>
       </section>
-    </div>}
+
+      <SelectedWorkCarousel
+        projects={visibleProjects}
+        selectedSkill={selectedSkill}
+        onClearFilter={() => setSelectedSkill(null)}
+      />
+
+      <section className="contact-section" id="contact">
+        <div className="contact-inner"><p className="eyebrow">Have something in mind?</p><h2>Let’s make it<br /><span>mean something.</span></h2><a className="contact-link" href="mailto:hello@idavid.dev">Start a conversation <span>↗</span></a></div>
+        <div className="contact-bottom"><span>David - software engineer</span><div className="footer-links"><a href="mailto:hello@idavid.dev">Email</a><a href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/ozoneeT" target="_blank" rel="noreferrer">GitHub</a><a href="#top">Back to top ↑</a></div></div>
+      </section>
+      <footer className="site-footer"><span>© {new Date().getFullYear()} iDavid</span><span>Made with curiosity and care.</span><span>Designed for people, not just pixels.</span></footer>
+      {storyFullscreen && storyScreenRef.current && (
+        <div
+          className="duo-fullscreen-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="A little About Me fullscreen"
+          onClick={() => setStoryFullscreen(false)}
+        >
+          <div className="duo-fullscreen-modal" onClick={e => e.stopPropagation()}>
+            <PhoneFallbackDevice liveScreen={storyScreenRef.current} visible fullscreen />
+          </div>
+        </div>
+      )}
+      {openSkillFolder && (() => {
+        const selectedIndex = Math.max(0, folderProjects.findIndex(project => project.id === selectedPreviewProjectId))
+        const selectedProject = folderProjects[selectedIndex] ?? folderProjects[0]
+        return <div className="skill-folder-backdrop" onClick={() => setOpenSkillFolder(null)}>
+          <section className="skill-folder-modal" role="dialog" aria-modal="true" aria-labelledby="skill-folder-title" onClick={event => event.stopPropagation()}>
+            {selectedProject && <div className="skill-folder-gallery-ambient" aria-hidden="true">
+              <img key={selectedProject.id} src={getProjectBackdrop(selectedProject.id)} alt="" />
+            </div>}
+            <header className="skill-folder-gallery-header">
+              <div className="skill-folder-gallery-heading">
+                <h2 id="skill-folder-title">{openSkillFolder}</h2>
+                <p>
+                  {folderProjects.length} {folderProjects.length === 1 ? 'project' : 'projects'}
+                  {folderProjects.length > 1 && selectedProject && <span> · {String(selectedIndex + 1).padStart(2, '0')} / {String(folderProjects.length).padStart(2, '0')}</span>}
+                </p>
+              </div>
+              <button className="skill-folder-close" type="button" onClick={() => setOpenSkillFolder(null)} aria-label="Close folder preview">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+              </button>
+            </header>
+            {selectedProject ? <>
+              <div className="skill-folder-gallery-stage">
+                <div className="skill-folder-gallery-frame">
+                  {folderProjects.length > 1 && <button className="skill-folder-gallery-arrow is-left" type="button" onClick={() => moveFolderPreview(-1)} aria-label="Previous project">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+                  </button>}
+                  <div key={selectedProject.id} className="skill-folder-gallery-split">
+                    <div className="skill-folder-gallery-media">
+                      <div className={`skill-folder-gallery-card${isPhonePortraitProject(selectedProject.id) ? ' is-phone' : ''}`}>
+                        <img className="skill-folder-gallery-image" src={getProjectArtwork(selectedProject.id)} alt={`${selectedProject.title} project preview`} />
+                      </div>
+                    </div>
+                    <div className="skill-folder-gallery-details">
+                      <p className="skill-folder-gallery-kicker">{selectedProject.type}</p>
+                      <h3 className="skill-folder-gallery-title">{selectedProject.title}</h3>
+                      <p className="skill-folder-gallery-subtitle">{selectedProject.subtitle}</p>
+                      <p className="skill-folder-gallery-description">{selectedProject.description}</p>
+                      {selectedProject.url && (
+                        <a className="skill-folder-gallery-link" href={selectedProject.url} target="_blank" rel="noreferrer">
+                          {selectedProject.url.replace(/^https?:\/\//, '')} <span>↗</span>
+                        </a>
+                      )}
+                      <div className="skill-folder-gallery-meta">
+                        <span className="skill-folder-gallery-meta-label">Built with</span>
+                        <ul className="skill-folder-gallery-tags" aria-label="Technologies used">
+                          {selectedProject.stack.map(item => <li key={item}>{item}</li>)}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                  {folderProjects.length > 1 && <button className="skill-folder-gallery-arrow is-right" type="button" onClick={() => moveFolderPreview(1)} aria-label="Next project">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
+                  </button>}
+                </div>
+              </div>
+              <div className="skill-folder-gallery-thumbnails" aria-label="Projects in this folder">
+                {folderProjects.map(project => <button type="button" className={`skill-folder-gallery-thumb${selectedProject.id === project.id ? ' active' : ''}`} key={project.id} onClick={() => setSelectedPreviewProjectId(project.id)} aria-label={`Preview ${project.title}`} aria-pressed={selectedProject.id === project.id}>
+                  <img className={isPhonePortraitProject(project.id) ? 'is-phone' : undefined} src={getProjectArtwork(project.id)} alt="" loading="lazy" />
+                </button>)}
+              </div>
+            </> : <div className="skill-folder-gallery-empty">No projects in this folder yet.</div>}
+            <button className="skill-folder-gallery-action" type="button" onClick={() => { setSelectedSkill(folderProjects.length ? openSkillFolder : null); setOpenSkillFolder(null); document.getElementById('work')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{folderProjects.length ? `View ${openSkillFolder} projects` : 'Browse all projects'} <span aria-hidden="true">↗</span></button>
+          </section>
+        </div>
+      })()}
+      {phoneOverlay && <div className="phone-overlay-backdrop" onClick={() => setPhoneOverlay(null)}>
+        <section className="phone-overlay" role="dialog" aria-modal="true" aria-labelledby="phone-overlay-title" onClick={event => event.stopPropagation()}>
+          <button className="phone-overlay-close" type="button" onClick={() => setPhoneOverlay(null)} aria-label="Close">×</button>
+          {phoneOverlay === 'time' && <>
+            <p className="phone-overlay-kicker">World clock · Live details</p>
+            <h2 id="phone-overlay-title">Time, fully explained.</h2>
+            <p className="phone-overlay-intro">Both clocks update live. Yours follows this browser’s time zone; Mine stays on David’s West Africa Time.</p>
+            <div className="time-detail-grid">
+              {[{ label: 'Yours · visitor local time', data: visitorDate }, { label: 'Mine · David’s time', data: davidDate }].map(({ label, data }) => <article className="time-detail-card" key={label}>
+                <span>{label}</span><strong>{data.time}</strong><b>{data.date}</b>
+                <dl><div><dt>Time zone</dt><dd>{data.zone}</dd></div><div><dt>Zone ID</dt><dd>{data.id}</dd></div><div><dt>UTC offset</dt><dd>{data.offset || 'UTC offset unavailable'}</dd></div></dl>
+              </article>)}
+            </div>
+            <p className="phone-overlay-footnote">Current date and time are read from your device clock. Daylight saving time is applied automatically where relevant.</p>
+          </>}
+          {phoneOverlay === 'search' && <>
+            <p className="phone-overlay-kicker">iDavid · Portfolio search</p>
+            <h2 id="phone-overlay-title">Find something.</h2>
+            <label className="portfolio-search-box"><span aria-hidden="true">⌕</span><input ref={searchInputRef} value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search projects, skills, and sections" aria-label="Search the portfolio" /><kbd>ESC</kbd></label>
+            <div className="portfolio-search-results" aria-live="polite">
+              {!normalizedQuery && <p className="search-empty">Search across projects, tools, experience, and portfolio sections.</p>}
+              {normalizedQuery && searchResults.length === 0 && <p className="search-empty">No matches for “{searchQuery.trim()}”. Try a project, skill, or section name.</p>}
+              {searchResults.map((result, index) => <button type="button" className="portfolio-search-result" key={`${result.kind}-${result.title}-${index}`} onClick={() => openSearchResult(result.target, result.kind, result.title)}><span className="search-result-kind">{result.kind}</span><span className="search-result-copy"><strong>{result.title}</strong><small>{result.detail}</small></span><span aria-hidden="true">↗</span></button>)}
+            </div>
+          </>}
+          {phoneOverlay === 'wifi' && <>
+            <p className="phone-overlay-kicker">Device status</p>
+            <h2 id="phone-overlay-title">You’re connected.</h2>
+            <p className="phone-overlay-intro">The Wi-Fi and page indicators are part of the iPhone Duo preview. The portfolio itself is ready to explore.</p>
+            <div className="status-detail"><span className="status-detail-dot" />Portfolio preview online<span>Interactive device · 2 screens</span></div>
+          </>}
+        </section>
+      </div>}
     </>}
     {loaderVisible && <HelloLoader leaving={loaderLeaving} onCycle={handleHelloComplete} />}
   </main>
