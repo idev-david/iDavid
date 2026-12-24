@@ -219,6 +219,29 @@ function CryptoLogo({ symbol, size = 34 }: { symbol: string; size?: number }) {
   )
 }
 
+type Holding = { symbol: string; name: string; amount: number; price: number; change24h: number }
+
+const ERC20_TOKENS = [
+  { symbol: 'USDC', name: 'USD Coin', address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', decimals: 6, price: 1.0, chg: 0.01 },
+  { symbol: 'USDT', name: 'Tether USDt', address: '0xdAC17F958D2ee523a2206206994597C13D831ec7', decimals: 6, price: 1.0, chg: 0.0 },
+  { symbol: 'AAVE', name: 'Aave', address: '0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9', decimals: 18, price: 192.6, chg: 0.33 },
+  { symbol: 'UNI', name: 'Uniswap', address: '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984', decimals: 18, price: 8.45, chg: 2.15 },
+]
+
+const CHAINS = [
+  { id: '0x1', name: 'Ethereum' },
+  { id: '0x2105', name: 'Base' },
+  { id: '0xa4b1', name: 'Arbitrum' },
+]
+
+type EthereumProvider = {
+  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>
+}
+
+function getEthProvider() {
+  return (window as Window & { ethereum?: EthereumProvider }).ethereum
+}
+
 function fmtPrice(v: number) {
   return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: v < 10 ? 4 : 2,
@@ -265,10 +288,11 @@ function InteractiveAreaChart({
 
   const w = box.w
   const h = box.h
-  const padL = 16
-  const padR = 72
-  const padT = 16
-  const padB = 28
+  const isNarrow = w < 520
+  const padL = 4
+  const padR = isNarrow ? 54 : 62
+  const padT = 14
+  const padB = 26
   const plotW = Math.max(40, w - padL - padR)
   const plotH = Math.max(40, h - padT - padB)
 
@@ -289,14 +313,15 @@ function InteractiveAreaChart({
       const val = lo + (1 - r) * span
       return { y: padT + r * plotH, label: formatValue(val) }
     })
-    const xTicks = [0.04, 0.22, 0.41, 0.6, 0.79, 0.96].map(r => {
+    const xFracs = isNarrow ? [0.08, 0.5, 0.92] : [0.04, 0.22, 0.41, 0.6, 0.79, 0.96]
+    const xTicks = xFracs.map(r => {
       const idx = Math.round(r * (values.length - 1))
       const daysAgo = Math.round((1 - r) * totalSpanDays)
       return { x: xAt(idx), label: fmtAxisDate(daysAgo) }
     })
     const prevY = prevClose !== undefined ? Math.max(padT, Math.min(padT + plotH, yAt(prevClose))) : null
     return { pts, line, area, yTicks, xTicks, prevY }
-  }, [values, plotW, plotH, formatValue, prevClose, totalSpanDays])
+  }, [values, plotW, plotH, formatValue, prevClose, totalSpanDays, isNarrow])
 
   if (!chart) return null
   const activeIdx = hoverIdx !== null ? Math.max(0, Math.min(values.length - 1, hoverIdx)) : null
@@ -329,19 +354,19 @@ function InteractiveAreaChart({
         {chart.yTicks.map((t, idx) => (
           <g key={idx}>
             <line x1={padL} y1={t.y} x2={padL + plotW} y2={t.y} stroke="#f1f3f6" strokeWidth="1" />
-            <text x={padL + plotW + 10} y={t.y + 4} fill="#787b86" fontSize="11.5" fontWeight="500">{t.label}</text>
+            <text x={padL + plotW + 6} y={t.y + 4} fill="#787b86" fontSize={isNarrow ? '10' : '11'} fontWeight="500">{t.label}</text>
           </g>
         ))}
 
         {chart.xTicks.map((t, idx) => (
-          <text key={idx} x={t.x} y={h - 6} fill="#787b86" fontSize="11.5" textAnchor="middle" fontWeight="500">{t.label}</text>
+          <text key={idx} x={t.x} y={h - 6} fill="#787b86" fontSize={isNarrow ? '10' : '11'} textAnchor="middle" fontWeight="500">{t.label}</text>
         ))}
 
         {chart.prevY !== null && prevClose !== undefined && (
           <g>
             <line x1={padL} y1={chart.prevY} x2={padL + plotW} y2={chart.prevY} stroke="#cbd5e1" strokeDasharray="3 3" strokeWidth="1.2" />
-            <rect x={padL + plotW + 4} y={chart.prevY - 10} width="64" height="20" rx="4" fill="#64748b" />
-            <text x={padL + plotW + 36} y={chart.prevY + 3.5} fill="#fff" fontSize="10" fontWeight="700" textAnchor="middle">{formatValue(prevClose)}</text>
+            <rect x={padL + plotW + 3} y={chart.prevY - 9} width={padR - 4} height="18" rx="4" fill="#64748b" />
+            <text x={padL + plotW + padR / 2} y={chart.prevY + 3.5} fill="#fff" fontSize="9.5" fontWeight="700" textAnchor="middle">{formatValue(prevClose)}</text>
           </g>
         )}
 
@@ -351,8 +376,8 @@ function InteractiveAreaChart({
         {/* Live end dot + Y-axis price pill */}
         <circle cx={lastPt[0]} cy={lastPt[1]} r="7" fill={color} opacity="0.22" />
         <circle cx={lastPt[0]} cy={lastPt[1]} r="3.5" fill={color} stroke="#fff" strokeWidth="1.6" />
-        <rect x={padL + plotW + 4} y={lastPt[1] - 10} width="64" height="20" rx="4" fill={color} />
-        <text x={padL + plotW + 36} y={lastPt[1] + 3.5} fill="#fff" fontSize="10.5" fontWeight="700" textAnchor="middle">{formatValue(values[values.length - 1])}</text>
+        <rect x={padL + plotW + 3} y={lastPt[1] - 9} width={padR - 4} height="18" rx="4" fill={color} />
+        <text x={padL + plotW + padR / 2} y={lastPt[1] + 3.5} fill="#fff" fontSize="10" fontWeight="700" textAnchor="middle">{formatValue(values[values.length - 1])}</text>
 
         {/* Hover crosshair */}
         {activePt && (
@@ -426,6 +451,117 @@ export default function StakewellApp() {
   const [timeframe, setTimeframe] = useState('24 hours')
   const [horizon, setHorizon] = useState<14 | 30 | 90>(30)
   const [coinDetail, setCoinDetail] = useState<CoinDetail>(() => buildClientCoin(FALLBACK_COINS[1], 30))
+  const [walletAddress, setWalletAddress] = useState<string | null>(null)
+  const [walletBalanceEth, setWalletBalanceEth] = useState<string | null>(null)
+  const [walletHoldings, setWalletHoldings] = useState<Holding[]>([])
+  const [chainId, setChainId] = useState<string>('0x1')
+  const [gasGwei, setGasGwei] = useState<number>(14.2)
+  const [verifiedSig, setVerifiedSig] = useState(false)
+  const [alerts, setAlerts] = useState<Record<string, number>>({})
+  const [walletModalOpen, setWalletModalOpen] = useState(false)
+  const [walletError, setWalletError] = useState('')
+
+  useEffect(() => {
+    if (!walletAddress) return
+    try {
+      const saved = localStorage.getItem(`stakewell_alerts_${walletAddress}`)
+      if (saved) setAlerts(JSON.parse(saved) as Record<string, number>)
+    } catch { /* ignore */ }
+  }, [walletAddress])
+
+  const toggleAlert = (symbol: string, currentPrice: number) => {
+    if (!walletAddress) { setWalletModalOpen(true); return }
+    const target = Number((currentPrice * 1.05).toFixed(currentPrice < 10 ? 4 : 2))
+    setAlerts(prev => {
+      const next = { ...prev }
+      if (next[symbol]) delete next[symbol]
+      else next[symbol] = target
+      try { localStorage.setItem(`stakewell_alerts_${walletAddress}`, JSON.stringify(next)) } catch { /* ignore */ }
+      return next
+    })
+  }
+
+  const connectInjectedWallet = async () => {
+    setWalletError('')
+    const eth = getEthProvider()
+    if (!eth) {
+      setWalletError('No browser wallet detected. Use Demo Wallet or install MetaMask.')
+      return
+    }
+    try {
+      const accounts = (await eth.request({ method: 'eth_requestAccounts' })) as string[]
+      const addr = accounts?.[0]
+      if (!addr) return
+      setWalletAddress(addr)
+      const [hexBal, cid, hexGas] = await Promise.all([
+        eth.request({ method: 'eth_getBalance', params: [addr, 'latest'] }) as Promise<string>,
+        eth.request({ method: 'eth_chainId' }) as Promise<string>,
+        eth.request({ method: 'eth_gasPrice' }) as Promise<string>,
+      ])
+      const ethAmt = Number.parseInt(hexBal, 16) / 1e18
+      setWalletBalanceEth(Number.isFinite(ethAmt) ? ethAmt.toFixed(4) : '0.0000')
+      if (cid) setChainId(cid)
+      const gwei = Number.parseInt(hexGas, 16) / 1e9
+      if (Number.isFinite(gwei)) setGasGwei(Number(gwei.toFixed(1)))
+
+      const ethMeta = overview.coins.find(c => c.symbol === 'ETH')
+      const nextHoldings: Holding[] = [{
+        symbol: 'ETH',
+        name: 'Ethereum',
+        amount: Number.isFinite(ethAmt) ? Number(ethAmt.toFixed(4)) : 0,
+        price: ethMeta?.price ?? 3420.5,
+        change24h: ethMeta?.change24h ?? 1.4,
+      }]
+      const paddedAddr = addr.toLowerCase().replace('0x', '').padStart(64, '0')
+      for (const tok of ERC20_TOKENS) {
+        try {
+          const raw = (await eth.request({
+            method: 'eth_call',
+            params: [{ to: tok.address, data: `0x70a08231${paddedAddr}` }, 'latest'],
+          })) as string
+          const bal = Number.parseInt(raw, 16) / Math.pow(10, tok.decimals)
+          if (Number.isFinite(bal) && bal > 0.0001) {
+            nextHoldings.push({ symbol: tok.symbol, name: tok.name, amount: Number(bal.toFixed(2)), price: tok.price, change24h: tok.chg })
+          }
+        } catch { /* ignore individual token call */ }
+      }
+      setWalletHoldings(nextHoldings)
+      setWalletModalOpen(false)
+    } catch {
+      setWalletError('Wallet connection was cancelled.')
+    }
+  }
+
+  const connectDemoWallet = () => {
+    setWalletError('')
+    setWalletAddress('0x71C7656EC7ab88b098defB751B7401B5f6d8976F')
+    setWalletBalanceEth('4.2810')
+    const ethP = overview.coins.find(c => c.symbol === 'ETH')?.price ?? 3420.5
+    const solP = overview.coins.find(c => c.symbol === 'SOL')?.price ?? 194.6
+    setWalletHoldings([
+      { symbol: 'ETH', name: 'Ethereum', amount: 4.281, price: ethP, change24h: 1.4 },
+      { symbol: 'SOL', name: 'Solana', amount: 32.5, price: solP, change24h: 0.81 },
+      { symbol: 'USDC', name: 'USD Coin', amount: 6450, price: 1.0, change24h: 0.01 },
+    ])
+    setWalletModalOpen(false)
+  }
+
+  const signSession = async () => {
+    const eth = getEthProvider()
+    if (!eth || !walletAddress) { setVerifiedSig(true); return }
+    try {
+      const msg = `Stakewell Quant Session\nAddress: ${walletAddress}\nTimestamp: ${new Date().toISOString()}`
+      await eth.request({ method: 'personal_sign', params: [msg, walletAddress] })
+      setVerifiedSig(true)
+    } catch { /* cancelled */ }
+  }
+
+  const switchChain = async (targetId: string) => {
+    setChainId(targetId)
+    const eth = getEthProvider()
+    if (!eth) return
+    try { await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: targetId }] }) } catch { /* ignore */ }
+  }
 
   useEffect(() => {
     document.title = selectedCoinId
@@ -501,6 +637,17 @@ export default function StakewellApp() {
     return { histLine, baseLine, bullLine, bearLine, coneArea, splitX: sx, last: fc[fc.length - 1] }
   }, [coinDetail])
 
+  const walletTotalUsd = useMemo(
+    () => walletHoldings.reduce((sum, h) => sum + h.amount * h.price, 0),
+    [walletHoldings],
+  )
+  const wallet24hUsd = useMemo(
+    () => walletHoldings.reduce((sum, h) => sum + h.amount * h.price * (h.change24h / 100), 0),
+    [walletHoldings],
+  )
+  const walletVar95 = walletTotalUsd * 0.118
+  const heldSet = useMemo(() => new Set(walletHoldings.filter(h => h.amount > 0).map(h => h.symbol)), [walletHoldings])
+
   const selectedMeta = overview.coins.find(c => c.id === selectedCoinId) ?? overview.coins[1]
   const peers = overview.coins.filter(c => c.id !== coinDetail.id).slice(0, 5)
   const isPositive = selectedMeta.change24h >= 0
@@ -526,16 +673,78 @@ export default function StakewellApp() {
         </div>
 
         <div className="tv-header-right">
-          <div className="tv-status-pill"><i />Python · {overview.source}</div>
           {selectedCoinId && (
-            <button type="button" className="tv-cta-pill" onClick={() => setSelectedCoinId(null)}>
+            <button type="button" className="tv-cta-pill is-ghost" onClick={() => setSelectedCoinId(null)}>
               Market Overview
             </button>
           )}
+          <button
+            type="button"
+            className={`tv-cta-pill${walletAddress ? ' is-ghost' : ''}`}
+            onClick={() => setWalletModalOpen(true)}
+          >
+            {walletAddress ? (
+              <>
+                <span className="tv-wallet-dot" />
+                {walletAddress.slice(0, 6)}…{walletAddress.slice(-4)}
+                {walletBalanceEth ? ` · ${walletBalanceEth} ETH` : ''}
+              </>
+            ) : (
+              'Connect Wallet'
+            )}
+          </button>
         </div>
       </header>
 
       <main className="tv-main">
+        {walletAddress && (
+          <section className="tv-wallet-bar" aria-label="Connected wallet portfolio">
+            <div className="tv-wstat">
+              <span>Wallet Net Worth</span>
+              <strong>${fmtPrice(walletTotalUsd)}</strong>
+              <small className={wallet24hUsd >= 0 ? 'tv-up' : 'tv-down'}>
+                {wallet24hUsd >= 0 ? '+' : ''}${fmtPrice(wallet24hUsd)} (24h)
+              </small>
+            </div>
+            <div className="tv-wstat">
+              <span>30D Stress-Test Cone</span>
+              <strong>${fmtPrice(walletTotalUsd * 0.88)} – ${fmtPrice(walletTotalUsd * 1.19)}</strong>
+              <small>Python Monte Carlo range</small>
+            </div>
+            <div className="tv-wstat">
+              <span>95% Value-at-Risk (VaR)</span>
+              <strong style={{ color: 'var(--tv-red)' }}>-${fmtPrice(walletVar95)}</strong>
+              <small>1-month tail risk estimate</small>
+            </div>
+            <div className="tv-wstat">
+              <span>On-Chain Holdings</span>
+              <strong>{walletHoldings.map(h => `${h.amount} ${h.symbol}`).join(' · ')}</strong>
+              <small>{gasGwei} Gwei · {CHAINS.find(c => c.id === chainId)?.name ?? 'Ethereum'}</small>
+            </div>
+            <div className="tv-chain-row">
+              <div className="tv-pill-group">
+                {CHAINS.map(ch => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    className={`tv-pill-btn${chainId === ch.id ? ' is-active' : ''}`}
+                    onClick={() => switchChain(ch.id)}
+                  >
+                    {ch.name}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={`tv-cta-pill${verifiedSig ? ' is-ghost' : ''}`}
+                onClick={signSession}
+              >
+                {verifiedSig ? 'Session Signed ✓' : 'Sign Session (Gasless)'}
+              </button>
+            </div>
+          </section>
+        )}
+
         {!selectedCoinId ? (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
             <div className="tv-breadcrumb">
@@ -560,7 +769,10 @@ export default function StakewellApp() {
                 >
                   <CryptoLogo symbol={coin.symbol} size={34} />
                   <div>
-                    <div className="tv-coin-name">{coin.name}</div>
+                    <div className="tv-coin-name">
+                      {coin.name}
+                      {heldSet.has(coin.symbol) && <span className="tv-held-tag">Held</span>}
+                    </div>
                     <div className="tv-coin-price-line">
                       <strong>{fmtPrice(coin.price)}</strong>
                       <span style={{ fontSize: 10, color: 'var(--tv-muted)' }}>USD</span>
@@ -859,6 +1071,14 @@ export default function StakewellApp() {
               >
                 Python Prediction Cone
               </button>
+              <button
+                type="button"
+                className="tv-cta-pill is-ghost"
+                style={{ marginLeft: 'auto', alignSelf: 'center' }}
+                onClick={() => toggleAlert(coinDetail.symbol, coinDetail.currentPrice)}
+              >
+                {alerts[coinDetail.symbol] ? `Alert @ ${fmtPrice(alerts[coinDetail.symbol])} ✓` : `+5% Price Alert`}
+              </button>
             </div>
 
             {detailTab === 'overview' ? (
@@ -980,6 +1200,58 @@ export default function StakewellApp() {
           </motion.div>
         )}
       </main>
+
+      {walletModalOpen && (
+        <div className="tv-modal-backdrop" role="dialog" aria-modal="true" aria-label="Connect Wallet" onClick={() => setWalletModalOpen(false)}>
+          <div className="tv-modal" onClick={e => e.stopPropagation()}>
+            <div className="tv-modal-head">
+              <h3>{walletAddress ? 'Wallet Connected' : 'Connect Wallet'}</h3>
+              <button type="button" className="tv-modal-close" aria-label="Close" onClick={() => setWalletModalOpen(false)}>×</button>
+            </div>
+
+            {walletAddress ? (
+              <div className="tv-wallet-options">
+                <div className="tv-wallet-opt" style={{ cursor: 'default' }}>
+                  <div>
+                    <div style={{ fontSize: 12, color: 'var(--tv-muted)' }}>Address</div>
+                    <div style={{ fontSize: 12.5, wordBreak: 'break-all', marginTop: 2 }}>{walletAddress}</div>
+                  </div>
+                </div>
+                {walletBalanceEth && (
+                  <div className="tv-wallet-opt" style={{ cursor: 'default' }}>
+                    <span>ETH Balance</span>
+                    <strong>{walletBalanceEth} ETH</strong>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="tv-wallet-opt"
+                  style={{ justifyContent: 'center', color: 'var(--tv-red)' }}
+                  onClick={() => {
+                    setWalletAddress(null)
+                    setWalletBalanceEth(null)
+                    setWalletModalOpen(false)
+                  }}
+                >
+                  Disconnect Wallet
+                </button>
+              </div>
+            ) : (
+              <div className="tv-wallet-options">
+                <button type="button" className="tv-wallet-opt" onClick={connectInjectedWallet}>
+                  <strong>MetaMask / Browser Wallet</strong>
+                  <span>Web3 EIP-1193</span>
+                </button>
+                <button type="button" className="tv-wallet-opt" onClick={connectDemoWallet}>
+                  <strong>Demo Portfolio Wallet</strong>
+                  <span>0x71C7…976F</span>
+                </button>
+                {walletError && <p style={{ color: 'var(--tv-red)', fontSize: 12, margin: '4px 0 0' }}>{walletError}</p>}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -111,6 +111,9 @@
 }
 
 .tv-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 7px 14px;
   border: 0;
   border-radius: 999px;
@@ -120,6 +123,98 @@
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
+}
+
+.tv-cta-pill.is-ghost {
+  color: var(--tv-ink);
+  background: var(--tv-soft);
+  border: 1px solid var(--tv-line);
+}
+
+.tv-wallet-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tv-green);
+}
+
+.tv-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(15 23 42 / 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.tv-modal {
+  width: min(100%, 400px);
+  padding: 22px;
+  border: 1px solid var(--tv-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgb(15 23 42 / 0.2);
+}
+
+.tv-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.tv-modal-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 720;
+}
+
+.tv-modal-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--tv-line);
+  border-radius: 50%;
+  background: var(--tv-soft);
+  color: var(--tv-ink);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tv-wallet-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tv-wallet-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--tv-line);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--tv-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.tv-wallet-opt:hover {
+  background: var(--tv-soft);
+  border-color: #cbd5e1;
+}
+
+.tv-wallet-opt span {
+  color: var(--tv-muted);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .tv-main {
@@ -721,6 +816,69 @@
 .tv-badge-up { background: var(--tv-green); }
 .tv-badge-down { background: var(--tv-red); }
 
+.tv-wallet-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  border: 1px solid var(--tv-line);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.04);
+}
+
+.tv-wstat span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tv-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tv-wstat strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 19px;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+}
+
+.tv-wstat small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--tv-muted);
+}
+
+.tv-chain-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid var(--tv-line);
+}
+
+.tv-held-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgb(8 153 129 / 0.12);
+  color: var(--tv-green);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .tv-wallet-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1120px) {
   .tv-trends-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -757,8 +915,80 @@
 }
 
 @media (max-width: 600px) {
+  .tv-app {
+    overflow-x: hidden;
+  }
+
+  .tv-header {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .tv-brand {
+    font-size: 15.5px;
+  }
+
+  .tv-cta-pill {
+    padding: 6px 11px;
+    font-size: 11px;
+  }
+
+  .tv-main {
+    padding: 16px 14px 48px;
+  }
+
+  .tv-overview-hero {
+    padding: 8px 0 6px;
+    margin: 6px 0 24px;
+  }
+
+  .tv-coin-pill {
+    min-width: 0;
+    padding: 11px 12px;
+    gap: 9px;
+  }
+
+  .tv-coin-pill > svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .tv-coin-price-line {
+    flex-wrap: wrap;
+    gap: 1px 5px;
+    font-size: 11.5px;
+  }
+
+  .tv-card {
+    padding: 16px;
+  }
+
+  .tv-mcap-chart {
+    height: 260px;
+  }
+
+  .tv-detail-chart {
+    height: 240px;
+  }
+
   .tv-tf-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tv-wallet-bar {
+    grid-template-columns: 1fr;
+    padding: 14px 16px;
+  }
+
+  .tv-table-row {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) auto;
+    gap: 8px;
+  }
+
+  .tv-row-title {
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .tv-status-pill {
