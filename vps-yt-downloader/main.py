@@ -25,19 +25,22 @@ class InfoRequest(BaseModel):
     url: HttpUrl
 
 
-def base_ydl_opts() -> dict:
+def base_ydl_opts(use_fallback_clients: bool = False) -> dict:
     opts: dict = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
         "remote_components": ["ejs:github"],
         "ignore_no_formats_error": True,
-        "extractor_args": {
-            "youtube": {
-                "player_client": ["tv", "android_vr", "web_safari", "web"],
-            }
-        },
     }
+    if Path("/usr/local/bin/deno").is_file():
+        opts["js_runtimes"] = {"deno": {"path": "/usr/local/bin/deno"}}
+    if use_fallback_clients:
+        opts["extractor_args"] = {
+            "youtube": {
+                "player_client": ["web_safari", "web"],
+            }
+        }
     if COOKIES_FILE and Path(COOKIES_FILE).is_file():
         opts["cookiefile"] = COOKIES_FILE
     if PROXY_URL:
@@ -73,14 +76,24 @@ def health():
 
 @app.post("/api/info")
 def get_video_info(payload: InfoRequest):
-    try:
-        with yt_dlp.YoutubeDL(base_ydl_opts()) as ydl:
-            info = ydl.extract_info(str(payload.url), download=False)
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=f"Could not fetch video info: {exc}") from exc
+    info = None
+    last_exc: Exception | None = None
+    for use_fallback in (False, True):
+        try:
+            with yt_dlp.YoutubeDL(base_ydl_opts(use_fallback_clients=use_fallback)) as ydl:
+                candidate = ydl.extract_info(str(payload.url), download=False)
+            fmts = (candidate or {}).get("formats") or []
+            has_video = any(f.get("vcodec") not in (None, "none") and f.get("height") for f in fmts)
+            if has_video:
+                info = candidate
+                break
+            if not info:
+                info = candidate
+        except Exception as exc:
+            last_exc = exc
 
     if not info:
-        raise HTTPException(status_code=404, detail="Video metadata not found")
+        raise HTTPException(status_code=400, detail=f"Could not fetch video info: {last_exc}")
 
     formats = info.get("formats") or []
 
