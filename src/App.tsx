@@ -153,6 +153,15 @@ const projects: Project[] = [
     type: 'Discovery platform',
     url: 'https://idavid.dev/eventguide',
   },
+  {
+    id: 'video-converter',
+    title: 'LocalMux — MKV to MP4',
+    subtitle: '100% local in-browser video converter · WebAssembly',
+    description: 'Privacy-first client-side video converter powered by FFmpeg WebAssembly in a Web Worker. Remuxes MKV, WebM, MOV, and AVI streams to MP4 losslessly on-device so videos never leave your browser.',
+    stack: ['TypeScript', 'React', 'Vite', 'HTML', 'CSS'],
+    type: 'Browser utility',
+    url: 'https://idavid.dev/videoconverter',
+  },
 ]
 
 const skills = ['JavaScript', 'React', 'Next.js', 'HTML', 'CSS', 'TypeScript', 'React Native', 'Expo', 'Flutter', 'Node.js', 'Express', 'PHP', 'Python', 'FastAPI', 'Flask', 'Django', 'REST APIs', 'API integration', 'Webhooks', 'Three.js', 'Motion', 'WebGL', 'Vite', 'Git', 'GitHub', 'Claude Code', 'OpenAI Moderation API', 'AI agent workflows']
@@ -172,7 +181,7 @@ const toolFolders: ToolFolder[] = [
   {
     name: 'Node.js · Express · API Integration',
     tools: ['Node.js', 'Express', 'API integration'],
-    priority: ['sydhustle', 'stakewell', 'campingplan', 'soundwave', 'homerun'],
+    priority: ['stakewell', 'sydhustle', 'campingplan', 'soundwave', 'homerun'],
   },
   {
     name: 'React Native · Expo · Flutter',
@@ -192,7 +201,7 @@ const toolFolders: ToolFolder[] = [
   {
     name: 'HTML · CSS · JavaScript',
     tools: ['HTML', 'CSS', 'JavaScript'],
-    priority: ['soundwave', 'gooey-text', 'campingplan', 'events-guide'],
+    priority: ['events-guide', 'soundwave', 'gooey-text', 'campingplan'],
   },
   {
     name: 'REST APIs · Webhooks · PHP',
@@ -773,8 +782,12 @@ export default function App() {
     }
     setHelloComplete(true)
   }, [])
+  const selectedWorkIds = ['campingplan', 'gooey-text', 'events-guide', 'dash-3d', 'growli', 'dice-simulator', 'soundwave', 'video-converter']
+  const selectedWorkProjects = selectedWorkIds
+    .map(id => projects.find(project => project.id === id))
+    .filter((project): project is Project => Boolean(project))
   const selectedFolder = toolFolders.find(folder => folder.name === selectedSkill)
-  const visibleProjects = selectedFolder ? getFolderProjects(selectedFolder) : projects
+  const visibleProjects = selectedFolder ? getFolderProjects(selectedFolder) : selectedWorkProjects
   const openFolder = toolFolders.find(folder => folder.name === openSkillFolder)
   const folderProjects = openFolder ? getFolderProjects(openFolder) : []
   const currentPreviewIndex = Math.max(0, folderProjects.findIndex(project => project.id === selectedPreviewProjectId))

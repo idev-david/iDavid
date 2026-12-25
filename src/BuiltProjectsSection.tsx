@@ -19,6 +19,7 @@ const LIVE_ROUTES: Record<string, string> = {
   'invoice-generator': '/invoiceGenerator',
   'qr-studio': '/qr',
   'events-guide': '/eventguide',
+  'video-converter': '/videoconverter',
 }
 
 type BuiltFilter = 'all' | 'live' | 'mobile' | 'backend'

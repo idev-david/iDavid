@@ -95,6 +95,14 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     accent: '#fbbf24',
     icon: 'compass',
   },
+  'video-converter': {
+    artwork: '/work/video-converter.jpg',
+    gradient: 'radial-gradient(circle at 50% 20%, #38bdf8 0%, #1e1b4b 56%, #06070b 100%)',
+    scrim: 'rgba(13, 5, 28, 0.74)',
+    badge: 'WASM · Local',
+    accent: '#a78bfa',
+    icon: 'cube',
+  },
   'gooey-text': {
     artwork: '/work/gooey-text.jpg',
     gradient: 'radial-gradient(circle at 50% 24%, #8b5cf6 0%, #2e1d5c 52%, #110b24 100%)',
@@ -200,13 +208,14 @@ const PROJECT_LANDSCAPE_BACKDROPS: Record<string, string> = {
   stakewell: '/work/landscape/stakewell.jpg',
   campingplan: '/work/landscape/campingplan.jpg',
   'web-dashboard': '/work/landscape/web-dashboard.jpg',
+  'video-converter': '/work/landscape/video-converter.jpg',
 }
 
 export function getProjectArtwork(projectId: string): string {
   return PROJECT_META[projectId]?.artwork || `/work/${projectId}.jpg`
 }
 
-const PHONE_PORTRAIT_PROJECTS = new Set(['web-dashboard', 'soundwave', 'stakewell'])
+const PHONE_PORTRAIT_PROJECTS = new Set(['web-dashboard', 'soundwave', 'stakewell', 'video-converter'])
 
 export function isPhonePortraitProject(projectId: string): boolean {
   return PHONE_PORTRAIT_PROJECTS.has(projectId)
