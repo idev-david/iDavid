@@ -12,6 +12,7 @@ const InvoiceApp = lazy(() => import('./projects/InvoiceApp'))
 const QRStudioApp = lazy(() => import('./projects/QRStudioApp'))
 const DashApp = lazy(() => import('./projects/DashApp'))
 const GooeyTextApp = lazy(() => import('./projects/GooeyTextApp'))
+const EventsGuideApp = lazy(() => import('./projects/EventsGuideApp'))
 
 const pathname = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : ''
 const isSoundwave = pathname === '/soundwave'
@@ -23,6 +24,7 @@ const isInvoice = pathname === '/invoiceGenerator'
 const isQrStudio = pathname === '/qr'
 const isDash = pathname === '/dash'
 const isGooeyText = pathname === '/gooey-text'
+const isEventsGuide = pathname === '/eventguide'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')
@@ -63,6 +65,10 @@ createRoot(root).render(
     ) : isGooeyText ? (
       <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#040406' }} />}>
         <GooeyTextApp />
+      </Suspense>
+    ) : isEventsGuide ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#f6f6f3' }} />}>
+        <EventsGuideApp />
       </Suspense>
     ) : (
       <App />

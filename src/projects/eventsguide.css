@@ -1,0 +1,2747 @@
+.lumo-app {
+  min-height: 100dvh;
+  background: #ffffff;
+  color: #131517;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.lumo-app * {
+  box-sizing: border-box;
+}
+
+.lumo-gradient-text {
+  background: linear-gradient(90deg, #a855f7 0%, #ec4899 48%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Topbar */
+.lumo-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px clamp(16px, 3vw, 32px);
+}
+
+.lumo-topbar-left,
+.lumo-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lumo-spark {
+  font-size: 18px;
+  color: #a1a1aa;
+}
+
+.lumo-back-pill,
+.lumo-signin-pill,
+.lumo-nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lumo-back-pill,
+.lumo-signin-pill {
+  border: 1px solid #ececef;
+  background: #f4f4f6;
+  color: #52525b;
+}
+
+.lumo-nav-link {
+  border: 0;
+  background: transparent;
+  color: #71717a;
+}
+
+.lumo-nav-link:hover,
+.lumo-back-pill:hover,
+.lumo-signin-pill:hover {
+  color: #131517;
+}
+
+/* Hero (Full 100dvh) */
+.lumo-hero {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 72px 20px 64px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 44%, #ffffff 0%, #f8fafc 68%, #f4f4f6 100%);
+}
+
+.lumo-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, #ffffff 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.lumo-word-clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.lumo-word {
+  display: inline-block;
+}
+
+.lumo-hero-center {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 580px;
+}
+
+.lumo-wordmark {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: #8c8f96;
+  margin-bottom: 12px;
+}
+
+.lumo-wordmark span {
+  font-size: 16px;
+  vertical-align: super;
+}
+
+.lumo-hero-center h1 {
+  margin: 0;
+  font-size: clamp(54px, 5.4vw, 76px);
+  font-weight: 580;
+  letter-spacing: -0.042em;
+  line-height: 1.02;
+  color: #131517;
+}
+
+.lumo-hero-center p {
+  margin: 22px 0 28px;
+  max-width: 42ch;
+  font-size: 18px;
+  line-height: 1.48;
+  color: #8c8f96;
+}
+
+.lumo-hero-cta {
+  height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #1b1d20;
+  color: #ffffff;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(19, 21, 23, 0.16);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background 0.24s ease;
+}
+
+.lumo-hero-cta:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+/* Circular Clip-Path Portal Reveal */
+.lumo-hero-portal {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 72px 20px 64px;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: circle(0px at 50% 66%);
+  transition: clip-path 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path;
+}
+
+.lumo-hero.is-cta-hovered .lumo-hero-portal {
+  clip-path: circle(clamp(350px, 34.8vw, 720px) at 50% 49%);
+}
+
+.lumo-hero-portal.is-vivid {
+  background: #ff6a00;
+}
+
+.lumo-hero-portal.is-lovely {
+  background: #ff4a6e;
+}
+
+.lumo-hero-portal.is-stellar {
+  background: #111215;
+}
+
+/* Living Portal Worlds */
+.lumo-world-vivid {
+  position: absolute;
+  inset: -14%;
+  overflow: hidden;
+}
+
+.lumo-vivid-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: blur(26px) saturate(1.22);
+  transform: scale(1.1);
+}
+
+.lumo-world-lovely {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #ff5a7a 0%, #ff4568 65%, #f53459 100%);
+}
+
+@keyframes lumo-heart-drift {
+  0%, 100% {
+    transform: translateY(0px) scale(1) rotate(var(--heart-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-12px) scale(1.04) rotate(calc(var(--heart-rot, 0deg) + 6deg));
+  }
+}
+
+.lumo-glossy-heart {
+  position: absolute;
+  filter: drop-shadow(0 18px 28px rgba(136, 12, 36, 0.36));
+  animation: lumo-heart-drift 4.8s ease-in-out infinite;
+}
+
+.lh-1 { top: 14%; left: 29%; animation-delay: 0s; }
+.lh-2 { top: -5%; left: 53%; animation-delay: 0.6s; }
+.lh-3 { top: 2%; right: 23%; animation-delay: 1.2s; }
+.lh-4 { top: 30%; left: 39%; animation-delay: 0.4s; }
+.lh-5 { top: 30%; right: 35%; animation-delay: 1.0s; }
+.lh-6 { bottom: 24%; right: 24%; animation-delay: 1.6s; }
+.lh-7 { bottom: 1%; left: 41%; animation-delay: 0.8s; }
+
+.lumo-world-stellar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.lumo-stellar-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lumo-stellar-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.55) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+}
+
+.lumo-poster.is-portal-card {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(8px);
+}
+
+.lumo-hero-portal.is-lovely .lumo-poster.is-portal-card {
+  background: rgba(255, 108, 138, 0.5);
+  border-color: rgba(255, 175, 192, 0.58);
+}
+
+.lumo-hero-portal.is-stellar .lumo-poster.is-portal-card {
+  background: rgba(22, 23, 28, 0.66);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.lumo-poster-photo {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.lumo-poster-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lumo-art-photo-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.art-photo-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.art-photo-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lumo-hero-center.is-portal-text .lumo-wordmark,
+.lumo-hero-center.is-portal-text h1,
+.lumo-hero-center.is-portal-text p,
+.lumo-hero-center.is-portal-text .is-portal-subcta {
+  color: #ffffff;
+}
+
+.lumo-hero-center.is-portal-text p {
+  opacity: 0.92;
+}
+
+.lumo-hero-center.is-portal-text .lumo-hero-cta.is-portal-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+}
+
+.lumo-hero-subcta {
+  margin-top: 14px;
+  border: 0;
+  background: transparent;
+  color: #71717a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Orbiting Polaroid Posters */
+.lumo-orbit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lumo-poster-slot {
+  position: absolute;
+  pointer-events: none;
+}
+
+@keyframes lumo-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1deg);
+  }
+}
+
+.lumo-poster {
+  pointer-events: auto;
+  padding: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.055);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  animation-name: lumo-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.lumo-poster:hover {
+  animation-play-state: paused;
+  transform: translateY(-6px) scale(1.045);
+  box-shadow: 0 28px 56px rgba(15, 23, 42, 0.18);
+}
+
+.lumo-poster-inner {
+  width: 142px;
+  height: 142px;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.lumo-poster-slot.is-sm .lumo-poster-inner {
+  width: 112px;
+  height: 112px;
+}
+
+.lumo-poster-slot.is-md .lumo-poster-inner {
+  width: 142px;
+  height: 142px;
+}
+
+.lumo-poster-slot.is-lg .lumo-poster-inner {
+  width: 174px;
+  height: 174px;
+}
+
+.lumo-poster-svg {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 2px;
+}
+
+.lumo-poster-sub-top {
+  font-size: 9.5px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.lumo-poster-code {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+}
+
+.lumo-poster-inner strong {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.lumo-poster-slot.is-lg .lumo-poster-inner strong {
+  font-size: 20px;
+}
+
+.lumo-poster-inner span {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.86;
+}
+
+/* Poster art typography helpers */
+.art-top-caps { font-size: 8px; letter-spacing: 0.14em; font-weight: 700; color: #1e293b; }
+.art-bold-sm { font-size: 15px !important; font-weight: 850 !important; }
+.art-bold-md { font-size: 18px !important; font-weight: 850 !important; }
+.art-cond-sm { font-size: 15px !important; font-weight: 900 !important; letter-spacing: -0.02em; }
+.art-cond-md { font-size: 19px !important; font-weight: 900 !important; letter-spacing: -0.03em; line-height: 0.96 !important; }
+.art-cond-lg { font-size: 22px !important; font-weight: 900 !important; letter-spacing: -0.04em; }
+.art-serif-italic { font-family: Georgia, serif; font-style: italic; font-size: 13px !important; font-weight: 700; }
+.art-serif-sm { font-family: Georgia, serif; font-size: 14px !important; font-weight: 700 !important; line-height: 1.08 !important; }
+.art-micro { font-size: 8.5px !important; letter-spacing: 0.08em; font-weight: 700 !important; opacity: 0.85; }
+.art-bottom-bar { margin-top: auto; width: 100%; background: rgba(255, 255, 255, 0.85); color: #0f172a; border-radius: 6px; padding: 3px 0; font-size: 11px; font-weight: 900; letter-spacing: 0.04em; }
+.art-svg-sm { width: 30px; height: 30px; }
+.art-svg-md { width: 42px; height: 42px; }
+.art-svg-lg { width: 56px; height: 52px; }
+.art-keycaps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.art-keycaps span { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; background: linear-gradient(135deg, #f472b6, #a855f7); color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 3px 0 #701a75; opacity: 1 !important; }
+.art-comic-burst { background: #18181b; color: #fde047; padding: 8px 12px; border-radius: 14px; border: 2px solid #ffffff; transform: rotate(-5deg); }
+
+.fp-p1 { top: 10%; left: 7%; }
+.fp-p2 { top: 16%; left: 20%; }
+.fp-p3 { top: -6%; left: 38.5%; }
+.fp-p4 { top: -5%; right: 33.5%; }
+.fp-p5 { top: 8%; right: 17%; }
+.fp-p6 { top: 34%; left: 4.5%; }
+.fp-p7 { top: 50%; left: 11%; }
+.fp-p8 { top: 32%; right: 3.5%; }
+.fp-p9 { top: 51%; right: 22%; }
+.fp-p10 { top: 54%; right: 1%; }
+.fp-p11 { bottom: 11%; right: 11%; }
+.fp-p12 { bottom: 3%; left: 26%; }
+.fp-p13 { bottom: -1%; left: -1.5%; }
+.fp-p14 { bottom: -4%; left: 15%; }
+.fp-p15 { bottom: -6%; left: 43%; }
+.fp-p16 { bottom: -5%; right: 27%; }
+
+/* Container & Sections */
+.lumo-container {
+  width: min(100% - 40px, 840px);
+  margin: 0 auto;
+  padding: 28px 0 48px;
+}
+
+.lumo-section {
+  margin-bottom: 52px;
+}
+
+.lumo-sec-title {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: #131517;
+}
+
+/* Major Events */
+.lumo-major-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lumo-major-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid #ececef;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lumo-major-card:hover {
+  border-color: #d4d4d8;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+.lumo-major-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.lumo-major-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lumo-major-meta strong {
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lumo-major-meta span {
+  font-size: 11px;
+  color: #8c8f96;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Global Communities */
+.lumo-comm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lumo-comm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #ececef;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lumo-comm-card:hover {
+  border-color: #d4d4d8;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.05);
+}
+
+.lumo-comm-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(128, 128, 128, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+.lumo-comm-card strong {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #131517;
+}
+
+.lumo-comm-card p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8c8f96;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Browse by Category */
+.lumo-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lumo-cat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 18px 16px;
+  border-radius: 14px;
+  border: 1px solid #ececef;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lumo-cat-card:hover,
+.lumo-cat-card.is-active {
+  border-color: #131517;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+.lumo-cat-icon {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lumo-cat-card strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #131517;
+}
+
+/* Discover Feed */
+.lumo-discover {
+  padding-top: 12px;
+  scroll-margin-top: 24px;
+}
+
+.lumo-discover-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.lumo-discover-head .lumo-sec-title {
+  margin-bottom: 4px;
+}
+
+.lumo-discover-count {
+  font-size: 12.5px;
+  color: #8c8f96;
+}
+
+.lumo-discover-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lumo-search-input {
+  height: 36px;
+  width: 220px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.lumo-search-input:focus {
+  border-color: #131517;
+  background: #ffffff;
+}
+
+.lumo-reset-pill {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 0;
+  background: #131517;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lumo-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.lumo-event-card {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid #ececef;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lumo-event-card:hover {
+  border-color: #d4d4d8;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+}
+
+.lumo-event-thumb {
+  width: 104px;
+  height: 104px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.lumo-event-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lumo-event-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.lumo-event-date {
+  color: #8c8f96;
+  font-weight: 600;
+}
+
+.lumo-event-price {
+  font-weight: 700;
+  color: #131517;
+}
+
+.lumo-event-body h3 {
+  margin: 4px 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lumo-event-body p {
+  margin: 0;
+  font-size: 12px;
+  color: #71717a;
+}
+
+.lumo-event-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 12px;
+  color: #8c8f96;
+}
+
+.lumo-event-foot strong {
+  color: #131517;
+}
+
+.lumo-event-foot strong.is-going {
+  color: #16a34a;
+}
+
+/* Footer CTA matching Luma */
+.lumo-footer-wrap {
+  margin-top: 32px;
+  padding: 64px 20px 28px;
+  background: radial-gradient(circle at 20% 50%, rgba(236, 72, 153, 0.06), transparent 50%),
+    radial-gradient(circle at 80% 50%, rgba(245, 158, 11, 0.06), transparent 50%);
+}
+
+.lumo-footer-cta {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.lumo-footer-cta h2 {
+  margin: 0 0 22px;
+  font-size: clamp(28px, 3.6vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.lumo-footer-btns {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.lumo-pill-outline,
+.lumo-pill-soft {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lumo-pill-outline {
+  border: 1px solid #d4d4d8;
+  background: #ffffff;
+  color: #131517;
+}
+
+.lumo-pill-soft {
+  border: 0;
+  background: #f4f4f6;
+  color: #52525b;
+}
+
+.lumo-footer-bar {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding-top: 20px;
+  border-top: 1px solid #ececef;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.lumo-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lumo-footer-brand {
+  font-weight: 700;
+  color: #52525b;
+}
+
+.lumo-footer-links button,
+.lumo-footer-links a {
+  border: 0;
+  background: transparent;
+  color: #8c8f96;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Modals */
+.lumo-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(19, 21, 23, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.lumo-modal {
+  width: min(100%, 540px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
+}
+
+.lumo-modal-cover {
+  position: relative;
+  padding: 26px 24px 22px;
+  color: #ffffff;
+}
+
+.lumo-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.lumo-modal-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.lumo-modal-cover h2 {
+  margin: 8px 0 4px;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.lumo-modal-cover p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.lumo-modal-content {
+  padding: 20px 24px 24px;
+}
+
+.lumo-modal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f4f4f5;
+}
+
+.lumo-modal-row strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.lumo-modal-row span {
+  font-size: 12px;
+  color: #71717a;
+}
+
+.lumo-ics-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lumo-price-tag {
+  font-weight: 700;
+  color: #131517 !important;
+}
+
+.lumo-modal-desc {
+  margin: 16px 0 20px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #3f3f46;
+}
+
+.lumo-rsvp-submit {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: #131517;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lumo-rsvp-confirmed {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.lumo-rsvp-confirmed small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #15803d;
+}
+
+.lumo-rsvp-confirmed strong {
+  font-size: 16px;
+  color: #14532d;
+}
+
+.lumo-rsvp-confirmed button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #dcfce7;
+  background: #ffffff;
+  color: #dc2626;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Create Event Form */
+.lumo-create-modal {
+  padding: 22px 24px 24px;
+}
+
+.lumo-create-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.lumo-create-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.lumo-create-head button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.lumo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.lumo-field span {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #52525b;
+}
+
+.lumo-field input,
+.lumo-field select,
+.lumo-field textarea {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.lumo-field input:focus,
+.lumo-field select:focus,
+.lumo-field textarea:focus {
+  border-color: #131517;
+  background: #ffffff;
+}
+
+.lumo-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .lumo-orbit {
+    display: none;
+  }
+  .lumo-major-grid,
+  .lumo-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lumo-comm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lumo-feed-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .lumo-comm-grid,
+  .lumo-field-row {
+    grid-template-columns: 1fr;
+  }
+  .lumo-search-input {
+    width: 100%;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .lumo-app {
+    background: #131517;
+    color: #f4f4f6;
+  }
+
+  .lumo-back-pill,
+  .lumo-signin-pill {
+    background: #1b1d22;
+    border-color: #2c2f36;
+    color: #d4d4d8;
+  }
+
+  .lumo-back-pill:hover,
+  .lumo-signin-pill:hover {
+    background: #23262e;
+    color: #ffffff;
+  }
+
+  .lumo-nav-link {
+    color: #a1a1aa;
+  }
+
+  .lumo-nav-link:hover {
+    color: #f4f4f6;
+  }
+
+  .lumo-hero {
+    background: radial-gradient(circle at 50% 44%, #1a1c20 0%, #141619 68%, #131517 100%);
+  }
+
+  .lumo-hero::after {
+    background: linear-gradient(to bottom, rgba(19, 21, 23, 0) 0%, #131517 100%);
+  }
+
+  .lumo-hero-center h1,
+  .lumo-sec-title,
+  .lumo-comm-card strong,
+  .lumo-cat-card strong,
+  .lumo-event-body h3,
+  .lumo-event-price,
+  .lumo-event-foot strong,
+  .lumo-modal-row strong,
+  .lumo-create-head h2 {
+    color: #f4f4f6;
+  }
+
+  .lumo-hero-cta {
+    background: #f4f4f6;
+    color: #131517;
+  }
+
+  .lumo-hero-cta:hover {
+    background: #ffffff;
+  }
+
+  .lumo-poster {
+    background: #1b1d22;
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+  }
+
+  .lumo-major-card,
+  .lumo-comm-card,
+  .lumo-cat-card,
+  .lumo-event-card {
+    background: #1d1f23;
+    border-color: #2b2e33;
+    color: #f4f4f6;
+  }
+
+  .lumo-major-card:hover,
+  .lumo-comm-card:hover,
+  .lumo-event-card:hover {
+    border-color: #3f434a;
+  }
+
+  .lumo-cat-card:hover,
+  .lumo-cat-card.is-active {
+    border-color: #f4f4f6;
+  }
+
+  .lumo-search-input,
+  .lumo-ics-btn,
+  .lumo-field input,
+  .lumo-field select,
+  .lumo-field textarea {
+    background: #1c1f26;
+    border-color: #2c303a;
+    color: #f4f4f6;
+  }
+
+  .lumo-field input:focus,
+  .lumo-field select:focus,
+  .lumo-field textarea:focus {
+    border-color: #f4f4f6;
+    background: #232730;
+  }
+
+  .lumo-reset-pill,
+  .lumo-rsvp-submit {
+    background: #f4f4f6;
+    color: #131517;
+  }
+
+  .lumo-modal,
+  .lumo-create-modal {
+    background: #16181d;
+    color: #f4f4f6;
+  }
+
+  .lumo-modal-row {
+    border-color: #262930;
+  }
+
+  .lumo-modal-desc {
+    color: #d4d4d8;
+  }
+
+  .lumo-pill-outline {
+    background: #16181d;
+    border-color: #2c303a;
+    color: #f4f4f6;
+  }
+
+  .lumo-pill-soft {
+    background: #1c1f26;
+    color: #d4d4d8;
+  }
+
+  .lumo-footer-bar {
+    border-color: #262930;
+  }
+}
+
+/* =========================================================
+   Luma /create Dedicated View
+   ========================================================= */
+.lumo-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.lumo-create-page {
+  min-height: 100dvh;
+  background: var(--create-bg-light, #eef1f4);
+  color: #131517;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.lumo-create-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  gap: 16px;
+}
+
+.lumo-create-top-left,
+.lumo-create-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lumo-create-brand {
+  border: 0;
+  background: transparent;
+  color: #71717a;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.lumo-create-top-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.lumo-create-top-nav button {
+  border: 0;
+  background: transparent;
+  color: #71717a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.lumo-create-top-nav button:hover {
+  color: #131517;
+}
+
+.lumo-create-clock {
+  font-size: 12.5px;
+  color: #8c8f96;
+}
+
+.lumo-create-nav-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #131517;
+}
+
+.lumo-create-bell {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.lumo-create-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #15803d;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.lumo-create-shell {
+  width: min(100% - 32px, 840px);
+  margin: 26px auto 0;
+  padding-bottom: 64px;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.lumo-create-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lumo-create-cover-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #dce3ea;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+.lumo-create-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lumo-create-cover-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: #131517;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.lumo-create-theme-row {
+  display: flex;
+  gap: 8px;
+}
+
+.lumo-create-theme-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.045);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lumo-create-theme-thumb {
+  width: 34px;
+  height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.lumo-create-theme-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lumo-create-theme-meta small {
+  font-size: 10.5px;
+  color: #71717a;
+}
+
+.lumo-create-theme-meta strong {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.lumo-create-chev {
+  margin-left: auto;
+  color: #71717a;
+  font-size: 14px;
+}
+
+.lumo-create-shuffle {
+  width: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.045);
+  color: #52525b;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.lumo-create-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lumo-create-pills-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lumo-create-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.05);
+  color: #3f3f46;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.lumo-cal-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a7f3d0, #34d399);
+}
+
+.lumo-create-title-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 34px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: #131517;
+  padding: 4px 0 6px;
+  outline: none;
+}
+
+.lumo-create-title-input::placeholder {
+  color: #9ca3af;
+}
+
+.lumo-create-datetime-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 10px;
+}
+
+.lumo-create-time-card {
+  background: rgba(0, 0, 0, 0.045);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lumo-create-time-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lumo-time-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lumo-time-dot.is-solid {
+  background: #9ca3af;
+}
+
+.lumo-time-dot.is-hollow {
+  border: 1.5px solid #9ca3af;
+}
+
+.lumo-time-label {
+  width: 34px;
+  font-size: 13px;
+  font-weight: 550;
+  color: #52525b;
+}
+
+.lumo-time-inputs {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+}
+
+.lumo-time-inputs input {
+  border: 0;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.045);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  color: #131517;
+  outline: none;
+  min-width: 0;
+}
+
+.lumo-time-inputs input:last-child {
+  width: 88px;
+  text-align: center;
+}
+
+.lumo-create-tz-card {
+  background: rgba(0, 0, 0, 0.045);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.lumo-create-tz-card strong {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.lumo-create-tz-card small {
+  font-size: 11.5px;
+  color: #71717a;
+}
+
+.lumo-create-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.045);
+  cursor: text;
+}
+
+.lumo-create-block-icon {
+  font-size: 14px;
+  margin-top: 1px;
+  opacity: 0.72;
+}
+
+.lumo-create-block strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #3f3f46;
+}
+
+.lumo-create-block small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #71717a;
+}
+
+.lumo-create-inline-input,
+.lumo-create-inline-textarea {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  color: #131517;
+  outline: none;
+  resize: vertical;
+}
+
+.lumo-create-options-wrap {
+  margin-top: 4px;
+}
+
+.lumo-create-options-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #52525b;
+  margin-bottom: 8px;
+}
+
+.lumo-create-options-card {
+  background: rgba(0, 0, 0, 0.045);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.lumo-create-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  font-size: 13.5px;
+}
+
+.lumo-create-opt-row + .lumo-create-opt-row {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.lumo-opt-left {
+  font-weight: 550;
+  color: #3f3f46;
+}
+
+.lumo-opt-val {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: #71717a;
+  cursor: pointer;
+}
+
+.lumo-opt-inline {
+  width: 110px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 13px;
+  text-align: right;
+  outline: none;
+}
+
+.lumo-switch {
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  border: 0;
+  background: #cbd5e1;
+  padding: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.18s ease;
+}
+
+.lumo-switch.is-on {
+  background: #131517;
+}
+
+.lumo-switch-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.18s ease;
+}
+
+.lumo-switch.is-on .lumo-switch-thumb {
+  transform: translateX(14px);
+}
+
+.lumo-create-submit-btn {
+  margin-top: 6px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #5c6c7d;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.lumo-create-submit-btn:hover {
+  background: #475569;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 780px) {
+  .lumo-create-top-nav,
+  .lumo-create-clock {
+    display: none;
+  }
+  .lumo-create-shell {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .lumo-create-datetime-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .lumo-create-page {
+    background: var(--create-bg-dark, #131517);
+    color: #f4f4f6;
+  }
+
+  .lumo-create-top-nav button:hover,
+  .lumo-create-nav-label,
+  .lumo-create-title-input,
+  .lumo-time-inputs input,
+  .lumo-create-inline-input,
+  .lumo-create-inline-textarea {
+    color: #f4f4f6;
+  }
+
+  .lumo-create-theme-pill,
+  .lumo-create-shuffle,
+  .lumo-create-mini-pill,
+  .lumo-create-time-card,
+  .lumo-create-tz-card,
+  .lumo-create-block,
+  .lumo-create-options-card {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .lumo-time-inputs input {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .lumo-create-mini-pill,
+  .lumo-time-label,
+  .lumo-create-block strong,
+  .lumo-create-options-label,
+  .lumo-opt-left {
+    color: #d4d4d8;
+  }
+
+  .lumo-create-opt-row + .lumo-create-opt-row {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .lumo-switch {
+    background: #3f3f46;
+  }
+
+  .lumo-switch.is-on {
+    background: #f4f4f6;
+  }
+
+  .lumo-switch.is-on .lumo-switch-thumb {
+    background: #131517;
+  }
+
+  .lumo-create-submit-btn {
+    background: #f4f4f6;
+    color: #131517;
+  }
+
+  .lumo-create-submit-btn:hover {
+    background: #ffffff;
+  }
+}
+
+/* =========================================================
+   Luma Events / Calendars / Discover Subpages
+   ========================================================= */
+.lumo-subpage {
+  min-height: 100dvh;
+  background-color: #faf8f9;
+  background-image: linear-gradient(
+    180deg,
+    rgba(206, 198, 240, 0.56) 0%,
+    rgba(233, 224, 246, 0.34) 110px,
+    rgba(250, 248, 249, 0) 270px
+  );
+  background-repeat: no-repeat;
+  color: #131517;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.lumo-create-top-nav button.is-active {
+  color: #131517;
+  font-weight: 650;
+}
+
+.lumo-sub-create-btn {
+  border: 0;
+  background: transparent;
+  color: #52525b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.lumo-sub-create-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #131517;
+}
+
+.lumo-sub-main {
+  width: min(100% - 32px, 820px);
+  margin: 26px auto 0;
+  padding-bottom: 40px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lumo-sub-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lumo-sub-head-row h1,
+.lumo-sub-head-col h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.lumo-sub-head-col p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #71717a;
+}
+
+.lumo-seg-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.055);
+}
+
+.lumo-seg-toggle button {
+  border: 0;
+  background: transparent;
+  color: #71717a;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.lumo-seg-toggle button.is-active {
+  background: #ffffff;
+  color: #131517;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Events Empty State */
+.lumo-empty-state {
+  margin: 72px auto 64px;
+  text-align: center;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lumo-empty-icon-wrap {
+  position: relative;
+  width: 92px;
+  height: 88px;
+  margin-bottom: 18px;
+}
+
+.lumo-empty-cal-box {
+  width: 82px;
+  height: 82px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #ececef;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.05);
+  padding: 16px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.lumo-empty-cal-box span {
+  border-radius: 5px;
+  background: #e4e4e7;
+}
+
+.lumo-empty-badge {
+  position: absolute;
+  top: -6px;
+  right: 2px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e4e4e7;
+  border: 3px solid #faf8f9;
+  color: #a1a1aa;
+  font-size: 14px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.lumo-empty-state h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  color: #3f3f46;
+}
+
+.lumo-empty-state p {
+  margin: 6px 0 18px;
+  font-size: 13px;
+  color: #8c8f96;
+}
+
+.lumo-empty-cta {
+  border: 0;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.06);
+  color: #3f3f46;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.lumo-empty-cta:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* Calendars View */
+.lumo-cal-welcome-card {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #ececef;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.lumo-cal-welcome-art {
+  height: 108px;
+  border-radius: 12px;
+  background: #f4f4f6;
+  display: grid;
+  place-items: center;
+}
+
+.lumo-cal-mini-page {
+  width: 68px;
+  height: 76px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lumo-cal-mini-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #f472b6, #ec4899);
+}
+
+.lumo-cal-mini-line {
+  height: 7px;
+  border-radius: 4px;
+  background: #e4e4e7;
+}
+
+.lumo-cal-mini-line.is-sm {
+  width: 65%;
+}
+
+.lumo-cal-welcome-body h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.lumo-cal-welcome-body p {
+  margin: 5px 0 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #71717a;
+  max-width: 480px;
+}
+
+.lumo-cal-welcome-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lumo-cal-progress {
+  display: flex;
+  gap: 6px;
+}
+
+.lumo-cal-progress span {
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  background: #e4e4e7;
+}
+
+.lumo-cal-progress span.is-active {
+  background: #131517;
+}
+
+.lumo-cal-next-btn {
+  border: 0;
+  border-radius: 8px;
+  background: #1e2024;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.lumo-cal-sec {
+  margin-top: 28px;
+}
+
+.lumo-cal-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.lumo-cal-sec-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.lumo-cal-create-pill {
+  border: 0;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.06);
+  color: #52525b;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  cursor: pointer;
+}
+
+.lumo-cal-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.lumo-cal-empty-card {
+  padding: 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #ececef;
+}
+
+.lumo-cal-zero-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #e4e4e7;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+
+.lumo-cal-empty-card strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.lumo-cal-empty-card p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #8c8f96;
+}
+
+.lumo-sub-divider {
+  border: 0;
+  border-top: 1px solid #ececef;
+  margin: 30px 0 4px;
+}
+
+/* Discover View */
+.lumo-sub-block {
+  margin-top: 32px;
+}
+
+.lumo-sub-h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lumo-discover-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lumo-discover-cat-pill {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #ececef;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lumo-discover-cat-pill:hover,
+.lumo-discover-cat-pill.is-active {
+  border-color: #131517;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+}
+
+.lumo-discover-cat-ico {
+  font-size: 20px;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.lumo-discover-cat-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.lumo-discover-cat-text strong {
+  font-size: 14px;
+  font-weight: 650;
+  color: #131517;
+}
+
+.lumo-discover-cat-text small {
+  font-size: 12px;
+  color: #8c8f96;
+}
+
+.lumo-discover-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.lumo-discover-cal-card {
+  padding: 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #ececef;
+  display: flex;
+  flex-direction: column;
+}
+
+.lumo-discover-cal-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.lumo-follow-pill {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+  color: #3f3f46;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.lumo-follow-pill.is-following {
+  background: #131517;
+  color: #ffffff;
+}
+
+.lumo-discover-cal-card strong {
+  font-size: 14.5px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+
+.lumo-discover-cal-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #8c8f96;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lumo-region-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.lumo-region-tabs button {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #71717a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.lumo-region-tabs button.is-active {
+  background: rgba(0, 0, 0, 0.07);
+  color: #131517;
+}
+
+.lumo-city-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lumo-city-pill {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #ececef;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lumo-city-pill.is-active {
+  border-color: #131517;
+}
+
+.lumo-city-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.lumo-city-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.lumo-city-meta strong {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: #131517;
+}
+
+.lumo-city-meta small {
+  font-size: 11.5px;
+  color: #8c8f96;
+}
+
+/* Shared Subpage Footer */
+.lumo-sub-footer {
+  margin-top: auto;
+  padding-top: 56px;
+  border-top: 1px solid #ececef;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #8c8f96;
+}
+
+.lumo-sub-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lumo-sub-footer-left button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lumo-sub-footer-right {
+  display: flex;
+  gap: 14px;
+}
+
+@media (max-width: 780px) {
+  .lumo-discover-cat-grid,
+  .lumo-discover-cal-grid,
+  .lumo-cal-cards-row,
+  .lumo-city-grid {
+    grid-template-columns: 1fr;
+  }
+  .lumo-cal-welcome-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .lumo-subpage {
+    background-color: #131517;
+    background-image: linear-gradient(
+      180deg,
+      rgba(129, 114, 210, 0.22) 0%,
+      rgba(88, 76, 155, 0.1) 120px,
+      rgba(19, 21, 23, 0) 280px
+    );
+    color: #f4f4f6;
+  }
+
+  .lumo-create-top-nav button.is-active,
+  .lumo-sub-create-btn:hover,
+  .lumo-discover-cat-text strong,
+  .lumo-city-meta strong {
+    color: #f4f4f6;
+  }
+
+  .lumo-sub-create-btn {
+    color: #a1a1aa;
+  }
+
+  .lumo-sub-create-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .lumo-seg-toggle {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .lumo-seg-toggle button.is-active {
+    background: #27292e;
+    color: #f4f4f6;
+  }
+
+  .lumo-empty-cal-box,
+  .lumo-cal-welcome-card,
+  .lumo-cal-empty-card,
+  .lumo-discover-cat-pill,
+  .lumo-discover-cal-card,
+  .lumo-city-pill {
+    background: #1d1f23;
+    border-color: #2b2e33;
+    color: #f4f4f6;
+  }
+
+  .lumo-empty-badge {
+    background: #2b2e33;
+    border-color: #131517;
+  }
+
+  .lumo-empty-cal-box span,
+  .lumo-cal-zero-icon,
+  .lumo-cal-mini-line,
+  .lumo-cal-progress span {
+    background: #2f333a;
+  }
+
+  .lumo-cal-welcome-art {
+    background: #16181c;
+  }
+
+  .lumo-cal-mini-page {
+    background: #24262b;
+  }
+
+  .lumo-cal-progress span.is-active,
+  .lumo-cal-next-btn,
+  .lumo-follow-pill.is-following {
+    background: #f4f4f6;
+    color: #131517;
+  }
+
+  .lumo-empty-state h2 {
+    color: #e4e4e7;
+  }
+
+  .lumo-empty-cta,
+  .lumo-cal-create-pill,
+  .lumo-follow-pill,
+  .lumo-region-tabs button.is-active {
+    background: rgba(255, 255, 255, 0.09);
+    color: #e4e4e7;
+  }
+
+  .lumo-discover-cat-pill:hover,
+  .lumo-discover-cat-pill.is-active,
+  .lumo-city-pill.is-active {
+    border-color: #f4f4f6;
+  }
+
+  .lumo-sub-divider,
+  .lumo-sub-footer {
+    border-color: #262930;
+  }
+}
+
+/* =========================================================
+   Luma /create Bottom Theme Drawer
+   ========================================================= */
+.lumo-create-page.is-forced-dark {
+  background: var(--create-bg-dark, #131517);
+  color: #f4f4f6;
+}
+
+.lumo-create-page.is-forced-dark .lumo-create-title-input,
+.lumo-create-page.is-forced-dark .lumo-time-inputs input,
+.lumo-create-page.is-forced-dark .lumo-create-inline-input,
+.lumo-create-page.is-forced-dark .lumo-create-inline-textarea,
+.lumo-create-page.is-forced-dark .lumo-create-nav-label {
+  color: #f4f4f6;
+}
+
+.lumo-create-page.is-forced-dark .lumo-create-theme-pill,
+.lumo-create-page.is-forced-dark .lumo-create-shuffle,
+.lumo-create-page.is-forced-dark .lumo-create-mini-pill,
+.lumo-create-page.is-forced-dark .lumo-create-time-card,
+.lumo-create-page.is-forced-dark .lumo-create-tz-card,
+.lumo-create-page.is-forced-dark .lumo-create-block,
+.lumo-create-page.is-forced-dark .lumo-create-options-card {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.lumo-create-page.is-forced-dark .lumo-create-mini-pill,
+.lumo-create-page.is-forced-dark .lumo-time-label,
+.lumo-create-page.is-forced-dark .lumo-create-block strong,
+.lumo-create-page.is-forced-dark .lumo-create-options-label,
+.lumo-create-page.is-forced-dark .lumo-opt-left {
+  color: #d4d4d8;
+}
+
+.lumo-theme-drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: rgba(248, 249, 252, 0.94);
+  backdrop-filter: blur(22px);
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.1);
+  padding: 10px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.lumo-drawer-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+.lumo-drawer-themes {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 2px 4px;
+}
+
+.lumo-drawer-theme-item {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #71717a;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  flex-shrink: 0;
+}
+
+.lumo-drawer-theme-item.is-active {
+  color: #131517;
+  font-weight: 650;
+}
+
+.lumo-drawer-thumb {
+  position: relative;
+  width: 68px;
+  height: 48px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.lumo-drawer-theme-item:hover .lumo-drawer-thumb {
+  transform: translateY(-2px);
+}
+
+.lumo-drawer-theme-item.is-active .lumo-drawer-thumb {
+  border-color: #131517;
+}
+
+.lumo-drawer-mini-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.86);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lumo-drawer-mini-card i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.lumo-drawer-mini-card em {
+  flex: 1;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.lumo-drawer-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.lumo-drawer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.lumo-drawer-ctrl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.85);
+  color: #131517;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.lumo-ctrl-swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+
+.lumo-ctrl-swatch.is-neutral {
+  background: #d4d4d8;
+}
+
+.lumo-ctrl-label {
+  color: #71717a;
+}
+
+.lumo-ctrl-ag {
+  font-weight: 750;
+  font-size: 12px;
+}
+
+.lumo-ctrl-display {
+  font-size: 13px;
+}
+
+.lumo-ctrl-chev {
+  color: #a1a1aa;
+  font-size: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .lumo-theme-drawer {
+    background: rgba(24, 26, 31, 0.94);
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .lumo-drawer-handle {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .lumo-drawer-theme-item.is-active {
+    color: #f4f4f6;
+  }
+
+  .lumo-drawer-theme-item.is-active .lumo-drawer-thumb {
+    border-color: #f4f4f6;
+  }
+
+  .lumo-drawer-ctrl-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #f4f4f6;
+  }
+
+  .lumo-ctrl-label {
+    color: #a1a1aa;
+  }
+}

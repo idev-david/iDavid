@@ -18,6 +18,7 @@ const LIVE_ROUTES: Record<string, string> = {
   'gooey-text': '/gooey-text',
   'invoice-generator': '/invoiceGenerator',
   'qr-studio': '/qr',
+  'events-guide': '/eventguide',
 }
 
 type BuiltFilter = 'all' | 'live' | 'mobile' | 'backend'

@@ -146,12 +146,12 @@ const projects: Project[] = [
   },
   {
     id: 'events-guide',
-    title: 'Events Guide',
-    subtitle: 'Community discovery · Event browsing flows',
-    description: 'A community events platform helping people discover local happenings through fast filtering, rich event detail pages, and a responsive layout built for everyday mobile and desktop browsing.',
+    title: 'LUMO-lumaReplica',
+    subtitle: 'Delightful events platform · Luma replica',
+    description: 'A Luma-inspired event hosting and community discovery platform featuring floating event posters, global communities, category browsing, live event creation, one-click RSVP passes, and .ics calendar exports.',
     stack: ['TypeScript', 'React', 'Next.js', 'HTML', 'CSS'],
     type: 'Discovery platform',
-    url: 'https://idavid.dev/events-guide',
+    url: 'https://idavid.dev/eventguide',
   },
 ]
 
