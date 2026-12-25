@@ -1,18 +1,12 @@
 import os
-import re
-import shutil
-import tempfile
-import uuid
 from pathlib import Path
-from typing import Literal
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
 from pydantic import BaseModel, HttpUrl
 import yt_dlp
 
-app = FastAPI(title="iDavid YouTube Downloader API", version="1.0.0")
+app = FastAPI(title="iDavid YouTube Metadata API (Zero VPS Load)", version="3.0.0")
 
 allowed_origins = os.getenv("ALLOWED_ORIGINS", "*").split(",")
 app.add_middleware(
@@ -25,17 +19,10 @@ app.add_middleware(
 
 COOKIES_FILE = os.getenv("YT_COOKIES_FILE", "").strip()
 PROXY_URL = os.getenv("YT_PROXY_URL", "").strip()
-DOWNLOAD_ROOT = Path(tempfile.gettempdir()) / "idavid-yt-downloads"
-DOWNLOAD_ROOT.mkdir(parents=True, exist_ok=True)
 
 
 class InfoRequest(BaseModel):
     url: HttpUrl
-
-
-def sanitize_filename(name: str) -> str:
-    cleaned = re.sub(r'[\\/:*?"<>|]+', "", name).strip()
-    return cleaned[:90] or "youtube-video"
 
 
 def base_ydl_opts() -> dict:
@@ -43,9 +30,11 @@ def base_ydl_opts() -> dict:
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
+        "remote_components": ["ejs:github"],
+        "ignore_no_formats_error": True,
         "extractor_args": {
             "youtube": {
-                "player_client": ["tv", "web_safari", "web"],
+                "player_client": ["tv", "android_vr", "web_safari", "web"],
             }
         },
     }
@@ -56,21 +45,36 @@ def base_ydl_opts() -> dict:
     return opts
 
 
+def quality_tag(height: int) -> str:
+    if height >= 2160:
+        return "4K"
+    if height >= 1440:
+        return "QHD"
+    if height >= 1080:
+        return "FHD"
+    if height >= 720:
+        return "HD"
+    return "SD"
+
+
+def size_mb(fmt: dict) -> float | None:
+    size = fmt.get("filesize") or fmt.get("filesize_approx")
+    return round(float(size) / (1024 * 1024), 2) if size else None
+
+
 @app.get("/health")
 def health():
     return {
         "ok": True,
-        "ffmpeg": shutil.which("ffmpeg") is not None,
+        "mode": "direct-links-only",
         "cookies_configured": bool(COOKIES_FILE and Path(COOKIES_FILE).is_file()),
     }
 
 
 @app.post("/api/info")
 def get_video_info(payload: InfoRequest):
-    opts = base_ydl_opts()
-    opts["ignore_no_formats_error"] = True
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
+        with yt_dlp.YoutubeDL(base_ydl_opts()) as ydl:
             info = ydl.extract_info(str(payload.url), download=False)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Could not fetch video info: {exc}") from exc
@@ -78,81 +82,86 @@ def get_video_info(payload: InfoRequest):
     if not info:
         raise HTTPException(status_code=404, detail="Video metadata not found")
 
-    heights = sorted(
-        {
-            int(f["height"])
-            for f in (info.get("formats") or [])
-            if f.get("vcodec") not in (None, "none") and f.get("height")
-        },
-        reverse=True,
-    )
-    preferred = [h for h in [2160, 1440, 1080, 720, 480, 360] if h in heights]
-    if not preferred:
-        preferred = heights[:4] or [720, 480, 360]
+    formats = info.get("formats") or []
+
+    # Direct muxed (video + audio together) and video-only streams
+    by_height: dict[int, dict] = {}
+    for f in formats:
+        h = f.get("height")
+        if not h or f.get("vcodec") in (None, "none") or not f.get("url"):
+            continue
+        h = int(h)
+        if h not in [2160, 1440, 1080, 720, 480, 360, 240, 144]:
+            continue
+        has_audio = f.get("acodec") not in (None, "none")
+        score = (1 if has_audio else 0, 1 if f.get("ext") == "mp4" else 0, float(f.get("tbr") or 0))
+        existing = by_height.get(h)
+        if not existing or score > existing["_score"]:
+            by_height[h] = {**f, "_score": score, "_has_audio": has_audio}
+
+    video_formats = []
+    for h in sorted(by_height.keys(), reverse=True):
+        f = by_height[h]
+        video_formats.append(
+            {
+                "height": h,
+                "label": quality_tag(h),
+                "ext": (f.get("ext") or "mp4").upper(),
+                "size_mb": size_mb(f),
+                "has_audio": bool(f["_has_audio"]),
+                "direct_url": f["url"],
+            }
+        )
+
+    audio_only = [
+        f for f in formats
+        if f.get("acodec") not in (None, "none")
+        and f.get("vcodec") in (None, "none")
+        and f.get("url")
+    ]
+    audio_only.sort(key=lambda f: float(f.get("abr") or 0), reverse=True)
+
+    audio_formats = []
+    seen_abr = set()
+    for f in audio_only:
+        abr = int(round(float(f.get("abr") or 0)))
+        if abr in seen_abr or abr <= 0:
+            continue
+        seen_abr.add(abr)
+        audio_formats.append(
+            {
+                "id": f.get("format_id"),
+                "label": f"{abr} kbps",
+                "ext": (f.get("ext") or "m4a").upper(),
+                "size_mb": size_mb(f),
+                "direct_url": f["url"],
+            }
+        )
+        if len(audio_formats) >= 6:
+            break
+
+    raw_subs = info.get("subtitles") or {}
+    subtitles = []
+    for lang, items in list(raw_subs.items())[:12]:
+        first = items[0] if items else {}
+        subtitles.append(
+            {
+                "lang": lang,
+                "name": first.get("name") or lang,
+                "direct_url": first.get("url") or "",
+            }
+        )
 
     return {
         "id": info.get("id"),
         "title": info.get("title") or "Untitled Video",
         "channel": info.get("uploader") or info.get("channel") or "YouTube",
+        "description": (info.get("description") or "")[:220],
         "duration": info.get("duration") or 0,
+        "view_count": info.get("view_count"),
+        "like_count": info.get("like_count"),
         "thumbnail": info.get("thumbnail"),
-        "qualities": preferred,
+        "video_formats": video_formats,
+        "audio_formats": audio_formats,
+        "subtitles": subtitles,
     }
-
-
-def cleanup_dir(path: Path):
-    shutil.rmtree(path, ignore_errors=True)
-
-
-@app.get("/api/download")
-def download_video(
-    background_tasks: BackgroundTasks,
-    url: str = Query(..., min_length=10),
-    format_type: Literal["mp4", "mp3"] = Query("mp4"),
-    quality: int = Query(1080, ge=144, le=2160),
-):
-    job_dir = DOWNLOAD_ROOT / uuid.uuid4().hex
-    job_dir.mkdir(parents=True, exist_ok=True)
-    out_template = str(job_dir / "%(title).80s.%(ext)s")
-
-    opts = base_ydl_opts()
-    opts["outtmpl"] = out_template
-
-    if format_type == "mp3":
-        opts["format"] = "bestaudio/best"
-        opts["postprocessors"] = [
-            {
-                "key": "FFmpegExtractAudio",
-                "preferredcodec": "mp3",
-                "preferredquality": "192",
-            }
-        ]
-    else:
-        opts["format"] = (
-            f"bv*[height<={quality}]+ba/b[height<={quality}]/bv*+ba/b"
-        )
-        opts["merge_output_format"] = "mp4"
-
-    try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-    except Exception as exc:
-        cleanup_dir(job_dir)
-        raise HTTPException(status_code=400, detail=f"Download failed: {exc}") from exc
-
-    files = [p for p in job_dir.iterdir() if p.is_file()]
-    if not files:
-        cleanup_dir(job_dir)
-        raise HTTPException(status_code=500, detail="Output file was not produced")
-
-    target_file = files[0]
-    safe_title = sanitize_filename(info.get("title") or target_file.stem)
-    ext = "mp3" if format_type == "mp3" else "mp4"
-    media_type = "audio/mpeg" if format_type == "mp3" else "video/mp4"
-
-    background_tasks.add_task(cleanup_dir, job_dir)
-    return FileResponse(
-        path=target_file,
-        media_type=media_type,
-        filename=f"{safe_title}.{ext}",
-    )
