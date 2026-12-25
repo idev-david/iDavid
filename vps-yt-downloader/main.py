@@ -43,6 +43,11 @@ def base_ydl_opts() -> dict:
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["tv", "web_safari", "web"],
+            }
+        },
     }
     if COOKIES_FILE and Path(COOKIES_FILE).is_file():
         opts["cookiefile"] = COOKIES_FILE
@@ -63,6 +68,7 @@ def health():
 @app.post("/api/info")
 def get_video_info(payload: InfoRequest):
     opts = base_ydl_opts()
+    opts["ignore_no_formats_error"] = True
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(str(payload.url), download=False)
@@ -123,8 +129,7 @@ def download_video(
         ]
     else:
         opts["format"] = (
-            f"bestvideo[height<={quality}][ext=mp4]+bestaudio[ext=m4a]/"
-            f"bestvideo[height<={quality}]+bestaudio/best[height<={quality}]/best"
+            f"bv*[height<={quality}]+ba/b[height<={quality}]/bv*+ba/b"
         )
         opts["merge_output_format"] = "mp4"
 
