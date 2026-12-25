@@ -3,13 +3,14 @@ import { FFmpeg } from '@ffmpeg/ffmpeg'
 import { fetchFile, toBlobURL } from '@ffmpeg/util'
 import './videoconverter.css'
 
-type OutputMode = 'remux-mp4' | 'transcode-mp4' | 'webm' | 'mp3'
+type OutputMode = 'remux-mp4' | 'transcode-mp4' | 'webm' | 'gif' | 'mp3'
 type ConvertStatus = 'idle' | 'loading-engine' | 'converting' | 'done' | 'error'
 
 const OUTPUT_MODES: Array<{ id: OutputMode; short: string; label: string; ext: string; mime: string }> = [
   { id: 'remux-mp4', short: 'MP4 · Remux', label: 'MP4 (Remux · Lossless)', ext: 'mp4', mime: 'video/mp4' },
   { id: 'transcode-mp4', short: 'MP4 · H.264', label: 'MP4 (H.264 + AAC)', ext: 'mp4', mime: 'video/mp4' },
   { id: 'webm', short: 'WebM', label: 'WebM (VP8)', ext: 'webm', mime: 'video/webm' },
+  { id: 'gif', short: 'GIF · Clip', label: 'GIF (Max 10s)', ext: 'gif', mime: 'image/gif' },
   { id: 'mp3', short: 'MP3 Audio', label: 'MP3 (Audio Only)', ext: 'mp3', mime: 'audio/mpeg' },
 ]
 
@@ -41,6 +42,8 @@ export default function VideoConverterApp() {
   const [file, setFile] = useState<File | null>(null)
   const [dragOver, setDragOver] = useState(false)
   const [mode, setMode] = useState<OutputMode>('remux-mp4')
+  const [gifStart, setGifStart] = useState<number>(0)
+  const [gifDuration, setGifDuration] = useState<number>(5)
   const [status, setStatus] = useState<ConvertStatus>('idle')
   const [progress, setProgress] = useState(0)
   const [statusText, setStatusText] = useState('')
@@ -114,27 +117,92 @@ export default function VideoConverterApp() {
       const outFile = `output.${selectedMode.ext}`
       const baseTitle = file.name.replace(/\.[^.]+$/, '') || 'converted'
 
-      setStatusText('Loading file into local memory…')
+      setStatusText('Inspecting local media streams…')
       await ffmpeg.writeFile(inputName, await fetchFile(file))
+
+      let probeLog = ''
+      const onLog = ({ message }: { message: string }) => {
+        probeLog += `${message}\n`
+      }
+      ffmpeg.on('log', onLog)
+      await ffmpeg.exec(['-i', inputName]).catch(() => 1)
+      ffmpeg.off('log', onLog)
+
+      const isHevc = /Video:\s*hevc/i.test(probeLog) || /x265|hevc|h\.?265/i.test(file.name)
+      const hasAudio = /Audio:/i.test(probeLog)
+      const audioCompat = /Audio:\s*(aac|mp3|alac)/i.test(probeLog)
+      const tagArgs = isHevc ? ['-tag:v', 'hvc1'] : []
+      const mapArgs = ['-map', '0:v:0', '-map', '0:a:0?', '-sn', '-dn']
 
       let code = 1
       if (mode === 'remux-mp4') {
-        setStatusText('Remuxing streams losslessly into MP4…')
-        code = await ffmpeg.exec(['-i', inputName, '-c', 'copy', '-movflags', '+faststart', outFile])
+        if (!hasAudio || audioCompat) {
+          setStatusText('Remuxing streams losslessly into QuickTime-ready MP4…')
+          code = await ffmpeg.exec([
+            '-i', inputName,
+            ...mapArgs,
+            '-c:v', 'copy',
+            '-c:a', 'copy',
+            ...tagArgs,
+            '-movflags', '+faststart',
+            outFile,
+          ])
+        }
         if (code !== 0) {
-          setStatusText('Transcoding audio track to AAC locally…')
-          code = await ffmpeg.exec(['-i', inputName, '-c:v', 'copy', '-c:a', 'aac', '-movflags', '+faststart', outFile])
+          setStatusText('Converting audio to AAC (keeping original video)…')
+          code = await ffmpeg.exec([
+            '-i', inputName,
+            ...mapArgs,
+            '-c:v', 'copy',
+            '-c:a', 'aac',
+            '-b:a', '192k',
+            ...tagArgs,
+            '-movflags', '+faststart',
+            outFile,
+          ])
         }
         if (code !== 0) {
           setStatusText('Transcoding video to H.264 + AAC locally…')
-          code = await ffmpeg.exec(['-i', inputName, '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', '-movflags', '+faststart', outFile])
+          code = await ffmpeg.exec([
+            '-i', inputName,
+            ...mapArgs,
+            '-c:v', 'libx264',
+            '-preset', 'ultrafast',
+            '-pix_fmt', 'yuv420p',
+            '-c:a', 'aac',
+            '-b:a', '192k',
+            '-movflags', '+faststart',
+            outFile,
+          ])
         }
       } else if (mode === 'transcode-mp4') {
         setStatusText('Transcoding to H.264 + AAC locally…')
-        code = await ffmpeg.exec(['-i', inputName, '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', '-movflags', '+faststart', outFile])
+        code = await ffmpeg.exec([
+          '-i', inputName,
+          ...mapArgs,
+          '-c:v', 'libx264',
+          '-preset', 'ultrafast',
+          '-pix_fmt', 'yuv420p',
+          '-c:a', 'aac',
+          '-b:a', '192k',
+          '-movflags', '+faststart',
+          outFile,
+        ])
       } else if (mode === 'webm') {
         setStatusText('Encoding WebM locally…')
-        code = await ffmpeg.exec(['-i', inputName, '-c:v', 'libvpx', '-b:v', '1M', '-c:a', 'libvorbis', outFile])
+        code = await ffmpeg.exec(['-i', inputName, ...mapArgs, '-c:v', 'libvpx', '-b:v', '1M', '-c:a', 'libvorbis', outFile])
+      } else if (mode === 'gif') {
+        const startSec = Math.max(0, Number.isFinite(gifStart) ? gifStart : 0)
+        const durSec = Math.max(1, Math.min(10, Number.isFinite(gifDuration) ? gifDuration : 5))
+        setStatusText(`Rendering ${durSec}s GIF locally (480p · 12 fps)…`)
+        code = await ffmpeg.exec([
+          '-ss', String(startSec),
+          '-t', String(durSec),
+          '-i', inputName,
+          '-vf', 'fps=12,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse',
+          '-loop', '0',
+          outFile,
+        ])
       } else {
         setStatusText('Extracting MP3 audio locally…')
         code = await ffmpeg.exec(['-i', inputName, '-vn', '-c:a', 'libmp3lame', '-q:a', '2', outFile])
@@ -200,6 +268,37 @@ export default function VideoConverterApp() {
 
         {/* Glass Dropzone Workspace */}
         <section className="vc-glass-card">
+          <div className="vc-tool-switch" role="tablist" aria-label="Converter mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode !== 'gif'}
+              className={mode !== 'gif' ? 'is-active' : ''}
+              onClick={() => {
+                if (mode === 'gif') {
+                  setMode('remux-mp4')
+                  setStatus('idle')
+                }
+              }}
+              disabled={status === 'loading-engine' || status === 'converting'}
+            >
+              Video Converter
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'gif'}
+              className={mode === 'gif' ? 'is-active' : ''}
+              onClick={() => {
+                setMode('gif')
+                setStatus('idle')
+              }}
+              disabled={status === 'loading-engine' || status === 'converting'}
+            >
+              Video to GIF <span className="vc-switch-tag">Max 10s</span>
+            </button>
+          </div>
+
           <input
             ref={fileInputRef}
             type="file"
@@ -230,7 +329,7 @@ export default function VideoConverterApp() {
                   <span>↑</span>
                 </div>
                 <p className="vc-drop-title">
-                  Drop a video here, or{' '}
+                  {mode === 'gif' ? 'Drop a video to turn into a GIF, or ' : 'Drop a video here, or '}
                   <button
                     type="button"
                     className="vc-browse-link"
@@ -243,10 +342,22 @@ export default function VideoConverterApp() {
                   </button>
                 </p>
                 <div className="vc-format-pills">
-                  <span>MKV</span>
-                  <span>WEBM</span>
-                  <span>MOV</span>
-                  <span>AVI</span>
+                  {mode === 'gif' ? (
+                    <>
+                      <span>MP4</span>
+                      <span>MKV</span>
+                      <span>MOV</span>
+                      <span>WEBM</span>
+                      <span>→ GIF</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>MKV</span>
+                      <span>WEBM</span>
+                      <span>MOV</span>
+                      <span>AVI</span>
+                    </>
+                  )}
                 </div>
               </div>
             ) : (
@@ -269,19 +380,49 @@ export default function VideoConverterApp() {
                   </button>
                 </div>
 
-                <div className="vc-mode-pills" role="group" aria-label="Output format">
-                  {OUTPUT_MODES.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className={`vc-mode-chip${mode === m.id ? ' is-active' : ''}`}
-                      onClick={() => setMode(m.id)}
-                      disabled={status === 'loading-engine' || status === 'converting'}
-                    >
-                      {m.short}
-                    </button>
-                  ))}
-                </div>
+                {mode !== 'gif' && (
+                  <div className="vc-mode-pills" role="group" aria-label="Output format">
+                    {OUTPUT_MODES.filter((m) => m.id !== 'gif').map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={`vc-mode-chip${mode === m.id ? ' is-active' : ''}`}
+                        onClick={() => setMode(m.id)}
+                        disabled={status === 'loading-engine' || status === 'converting'}
+                      >
+                        {m.short}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {mode === 'gif' && (
+                  <div className="vc-gif-controls">
+                    <label>
+                      <span>Start (sec)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={gifStart}
+                        onChange={(e) => setGifStart(Math.max(0, Number(e.target.value) || 0))}
+                        disabled={status === 'loading-engine' || status === 'converting'}
+                      />
+                    </label>
+                    <label>
+                      <span>Duration (max 10s): <strong>{gifDuration}s</strong></span>
+                      <input
+                        type="range"
+                        min={1}
+                        max={10}
+                        step={1}
+                        value={gifDuration}
+                        onChange={(e) => setGifDuration(Number(e.target.value))}
+                        disabled={status === 'loading-engine' || status === 'converting'}
+                      />
+                    </label>
+                  </div>
+                )}
 
                 {(status === 'loading-engine' || status === 'converting') && (
                   <div className="vc-progress-box">
@@ -305,7 +446,9 @@ export default function VideoConverterApp() {
                         {formatBytes(outputSize)} · {(elapsedMs / 1000).toFixed(2)}s · Local
                       </small>
                     </div>
-                    {mode !== 'mp3' ? (
+                    {mode === 'gif' ? (
+                      <img className="vc-preview-player" src={outputUrl} alt="Converted GIF preview" />
+                    ) : mode !== 'mp3' ? (
                       <video className="vc-preview-player" src={outputUrl} controls />
                     ) : (
                       <audio className="vc-preview-audio" src={outputUrl} controls />
