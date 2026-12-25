@@ -1,12 +1,13 @@
+import json
 import os
+import subprocess
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, HttpUrl
-import yt_dlp
 
-app = FastAPI(title="iDavid YouTube Metadata API (Zero VPS Load)", version="3.0.0")
+app = FastAPI(title="iDavid YouTube Metadata API (Zero VPS Load)", version="3.1.0")
 
 allowed_origins = os.getenv("ALLOWED_ORIGINS", "*").split(",")
 app.add_middleware(
@@ -23,29 +24,6 @@ PROXY_URL = os.getenv("YT_PROXY_URL", "").strip()
 
 class InfoRequest(BaseModel):
     url: HttpUrl
-
-
-def base_ydl_opts(use_fallback_clients: bool = False) -> dict:
-    opts: dict = {
-        "quiet": True,
-        "no_warnings": True,
-        "noplaylist": True,
-        "remote_components": ["ejs:github"],
-        "ignore_no_formats_error": True,
-    }
-    if Path("/usr/local/bin/deno").is_file():
-        opts["js_runtimes"] = {"deno": {"path": "/usr/local/bin/deno"}}
-    if use_fallback_clients:
-        opts["extractor_args"] = {
-            "youtube": {
-                "player_client": ["web_safari", "web"],
-            }
-        }
-    if COOKIES_FILE and Path(COOKIES_FILE).is_file():
-        opts["cookiefile"] = COOKIES_FILE
-    if PROXY_URL:
-        opts["proxy"] = PROXY_URL
-    return opts
 
 
 def quality_tag(height: int) -> str:
@@ -74,26 +52,42 @@ def health():
     }
 
 
+def extract_info_via_cli(url: str) -> dict:
+    yt_dlp_bin = str(Path(__file__).resolve().parent / ".venv" / "bin" / "yt-dlp")
+    if not Path(yt_dlp_bin).is_file():
+        yt_dlp_bin = "yt-dlp"
+
+    cmd = [
+        yt_dlp_bin,
+        "--dump-single-json",
+        "--no-warnings",
+        "--no-playlist",
+        "--ignore-no-formats-error",
+        "--remote-components",
+        "ejs:github",
+    ]
+    if COOKIES_FILE and Path(COOKIES_FILE).is_file():
+        cmd.extend(["--cookies", COOKIES_FILE])
+    if PROXY_URL:
+        cmd.extend(["--proxy", PROXY_URL])
+    cmd.append(url)
+
+    env = os.environ.copy()
+    env["PATH"] = f"/usr/local/bin:{env.get('PATH', '/usr/bin:/bin')}"
+
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=30)
+    if proc.returncode != 0 or not proc.stdout.strip():
+        err = (proc.stderr or proc.stdout or "yt-dlp failed").strip()
+        raise RuntimeError(err)
+    return json.loads(proc.stdout)
+
+
 @app.post("/api/info")
 def get_video_info(payload: InfoRequest):
-    info = None
-    last_exc: Exception | None = None
-    for use_fallback in (False, True):
-        try:
-            with yt_dlp.YoutubeDL(base_ydl_opts(use_fallback_clients=use_fallback)) as ydl:
-                candidate = ydl.extract_info(str(payload.url), download=False)
-            fmts = (candidate or {}).get("formats") or []
-            has_video = any(f.get("vcodec") not in (None, "none") and f.get("height") for f in fmts)
-            if has_video:
-                info = candidate
-                break
-            if not info:
-                info = candidate
-        except Exception as exc:
-            last_exc = exc
-
-    if not info:
-        raise HTTPException(status_code=400, detail=f"Could not fetch video info: {last_exc}")
+    try:
+        info = extract_info_via_cli(str(payload.url))
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Could not fetch video info: {exc}") from exc
 
     formats = info.get("formats") or []
 
