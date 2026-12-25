@@ -162,6 +162,15 @@ const projects: Project[] = [
     type: 'Browser utility',
     url: 'https://idavid.dev/videoconverter',
   },
+  {
+    id: 'youtube-downloader',
+    title: 'YTDL — YouTube Downloader',
+    subtitle: 'FastAPI · yt-dlp · FFmpeg on VPS',
+    description: 'Full-stack YouTube video and audio extractor backed by a Python FastAPI + yt-dlp + FFmpeg worker running on a dedicated VPS, streaming 1080p/4K MP4 and 192kbps MP3 directly to the browser.',
+    stack: ['Python', 'FastAPI', 'REST APIs', 'TypeScript', 'React'],
+    type: 'Media utility',
+    url: 'https://idavid.dev/youtube',
+  },
 ]
 
 const skills = ['JavaScript', 'React', 'Next.js', 'HTML', 'CSS', 'TypeScript', 'React Native', 'Expo', 'Flutter', 'Node.js', 'Express', 'PHP', 'Python', 'FastAPI', 'Flask', 'Django', 'REST APIs', 'API integration', 'Webhooks', 'Three.js', 'Motion', 'WebGL', 'Vite', 'Git', 'GitHub', 'Claude Code', 'OpenAI Moderation API', 'AI agent workflows']
@@ -196,7 +205,7 @@ const toolFolders: ToolFolder[] = [
   {
     name: 'Python · FastAPI · Flask · Django',
     tools: ['Python', 'FastAPI', 'Flask', 'Django'],
-    priority: ['invoice-generator', 'qr-studio', 'stakewell', 'classbridge'],
+    priority: ['youtube-downloader', 'invoice-generator', 'qr-studio', 'stakewell', 'classbridge'],
   },
   {
     name: 'HTML · CSS · JavaScript',

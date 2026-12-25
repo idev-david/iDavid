@@ -20,6 +20,7 @@ const LIVE_ROUTES: Record<string, string> = {
   'qr-studio': '/qr',
   'events-guide': '/eventguide',
   'video-converter': '/videoconverter',
+  'youtube-downloader': '/youtube',
 }
 
 type BuiltFilter = 'all' | 'live' | 'mobile' | 'backend'

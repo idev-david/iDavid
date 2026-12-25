@@ -103,6 +103,14 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     accent: '#a78bfa',
     icon: 'cube',
   },
+  'youtube-downloader': {
+    artwork: '/work/landscape/video-converter.jpg',
+    gradient: 'radial-gradient(circle at 50% 20%, #fb7185 0%, #3f1224 56%, #07070b 100%)',
+    scrim: 'rgba(15, 7, 14, 0.74)',
+    badge: 'Python · VPS',
+    accent: '#fb7185',
+    icon: 'spark',
+  },
   'gooey-text': {
     artwork: '/work/gooey-text.jpg',
     gradient: 'radial-gradient(circle at 50% 24%, #8b5cf6 0%, #2e1d5c 52%, #110b24 100%)',
