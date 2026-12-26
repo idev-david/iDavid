@@ -147,6 +147,8 @@ export default function YoutubeDownloaderApp() {
       { height: 720, label: 'HD', ext: 'MP4', size_mb: null, needs_processing: true },
       { height: 480, label: 'SD', ext: 'MP4', size_mb: null, needs_processing: true },
       { height: 360, label: 'SD', ext: 'MP4', size_mb: null, needs_processing: true },
+      { height: 240, label: 'SD', ext: 'MP4', size_mb: null, needs_processing: true },
+      { height: 144, label: 'SD', ext: 'MP4', size_mb: null, needs_processing: true },
     ]
     const defaultAudioFormats: AudioFormatItem[] = [
       { id: 'mp3-192', format_type: 'mp3', label: 'MP3 · 192 kbps', ext: 'MP3', size_mb: null },
