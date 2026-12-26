@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -32,6 +33,8 @@ JOBS_ROOT.mkdir(parents=True, exist_ok=True)
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
+INFO_CACHE: dict[str, tuple[float, dict]] = {}
+INFO_CACHE_TTL = 900.0
 
 
 class InfoRequest(BaseModel):
@@ -108,7 +111,14 @@ def health():
 
 @app.post("/api/info")
 def get_video_info(payload: InfoRequest):
-    cmd = [*yt_base_cmd(), "--dump-single-json", str(payload.url)]
+    url_str = str(payload.url)
+    now = time.time()
+    with JOBS_LOCK:
+        cached = INFO_CACHE.get(url_str)
+        if cached and now - cached[0] < INFO_CACHE_TTL:
+            return cached[1]
+
+    cmd = [*yt_base_cmd(), "--dump-single-json", url_str]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=yt_env(), timeout=35)
     if proc.returncode != 0 or not proc.stdout.strip():
         err = (proc.stderr or proc.stdout or "yt-dlp failed").strip()
@@ -183,7 +193,7 @@ def get_video_info(payload: InfoRequest):
         for lang, items in list(raw_subs.items())[:12]
     ]
 
-    return {
+    result = {
         "id": info.get("id"),
         "title": info.get("title") or "Untitled Video",
         "channel": info.get("uploader") or info.get("channel") or "YouTube",
@@ -196,6 +206,9 @@ def get_video_info(payload: InfoRequest):
         "audio_formats": audio_formats,
         "subtitles": subtitles,
     }
+    with JOBS_LOCK:
+        INFO_CACHE[url_str] = (time.time(), result)
+    return result
 
 
 def run_prepare_job(job_id: str, url: str, format_type: str, quality: int):

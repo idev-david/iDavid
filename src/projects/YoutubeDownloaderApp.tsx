@@ -134,33 +134,76 @@ export default function YoutubeDownloaderApp() {
 
   const handleFetchInfo = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!url.trim()) return
+    const cleanUrl = url.trim()
+    if (!cleanUrl) return
     stopPolling()
     setActiveJob(null)
     setLoading(true)
     setErrorMsg('')
-    setInfo(null)
     setActiveTab('video')
 
+    const defaultVideoFormats: VideoFormatItem[] = [
+      { height: 1080, label: 'FHD', ext: 'MP4', size_mb: null, needs_processing: true },
+      { height: 720, label: 'HD', ext: 'MP4', size_mb: null, needs_processing: true },
+      { height: 480, label: 'SD', ext: 'MP4', size_mb: null, needs_processing: true },
+      { height: 360, label: 'SD', ext: 'MP4', size_mb: null, needs_processing: true },
+    ]
+    const defaultAudioFormats: AudioFormatItem[] = [
+      { id: 'mp3-192', format_type: 'mp3', label: 'MP3 · 192 kbps', ext: 'MP3', size_mb: null },
+      { id: 'm4a-best', format_type: 'm4a', label: 'M4A · Original AAC', ext: 'M4A', size_mb: null },
+    ]
+
+    // 1. Instant oEmbed preview (~200ms) so results appear right away
+    let showedInstant = false
+    const oembedPromise = fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(cleanUrl)}&format=json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((oe) => {
+        if (!oe) return
+        showedInstant = true
+        setInfo((prev) =>
+          prev ?? {
+            id: 'preview',
+            title: oe.title || 'YouTube Video',
+            channel: oe.author_name || 'YouTube',
+            duration: 0,
+            thumbnail: oe.thumbnail_url || null,
+            video_formats: defaultVideoFormats,
+            audio_formats: defaultAudioFormats,
+            subtitles: [],
+          },
+        )
+        setLoading(false)
+      })
+      .catch(() => {})
+
+    // 2. Full VPS metadata enrichment (sizes, views, likes, subtitles) in parallel
     try {
       const clean = apiBase.replace(/\/+$/, '')
-      const res = await fetch(`${clean}/api/info`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: url.trim() }),
-      })
+      const [res] = await Promise.all([
+        fetch(`${clean}/api/info`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: cleanUrl }),
+        }),
+        oembedPromise,
+      ])
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        throw new Error(data.detail || 'Could not fetch video metadata from VPS.')
+        if (!showedInstant) {
+          throw new Error(data.detail || 'Could not fetch video metadata from VPS.')
+        }
+        return
       }
       setInfo(data as VideoInfo)
       setVpsOnline(true)
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'Could not reach your VPS API. Check that FastAPI is running and CORS/HTTPS is configured.',
-      )
+      if (!showedInstant) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : 'Could not reach your VPS API. Check that FastAPI is running and CORS/HTTPS is configured.',
+        )
+      }
     } finally {
       setLoading(false)
     }
