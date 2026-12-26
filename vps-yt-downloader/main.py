@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import threading
 import time
+import urllib.request
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -109,6 +110,100 @@ def health():
     }
 
 
+def extract_video_id(url: str) -> str | None:
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", url)
+    return m.group(1) if m else None
+
+
+def fast_fetch_youtube_metadata(url: str) -> dict | None:
+    vid = extract_video_id(url)
+    if not vid:
+        return None
+
+    req = urllib.request.Request(
+        f"https://www.youtube.com/watch?v={vid}&hl=en",
+        headers={
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=6) as resp:
+        html = resp.read().decode("utf-8", errors="ignore")
+
+    player_match = re.search(r"ytInitialPlayerResponse\s*=\s*(\{.+?\});\s*(?:var|const|let|</script>)", html, re.S)
+    if not player_match:
+        return None
+
+    player = json.loads(player_match.group(1))
+    vd = player.get("videoDetails") or {}
+    if not vd.get("title"):
+        return None
+
+    # Optional like count from ytInitialData
+    like_count = None
+    like_match = re.search(r'"label":"([\d,\.]+)\s+likes"', html)
+    if like_match:
+        try:
+            like_count = int(like_match.group(1).replace(",", ""))
+        except ValueError:
+            like_count = None
+
+    duration = int(vd.get("lengthSeconds") or 0)
+    views = int(vd.get("viewCount")) if str(vd.get("viewCount") or "").isdigit() else None
+    thumbs = (vd.get("thumbnail") or {}).get("thumbnails") or []
+    thumb_url = thumbs[-1].get("url") if thumbs else f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+
+    captions = ((player.get("captions") or {}).get("playerCaptionsTracklistRenderer") or {}).get("captionTracks") or []
+    subtitles = [
+        {
+            "lang": c.get("languageCode") or "en",
+            "name": ((c.get("name") or {}).get("simpleText")) or c.get("languageCode") or "Subtitles",
+            "direct_url": c.get("baseUrl") or "",
+        }
+        for c in captions[:12]
+    ]
+
+    video_formats = [
+        {"height": 1080, "label": "FHD", "ext": "MP4", "size_mb": None, "needs_processing": True},
+        {"height": 720, "label": "HD", "ext": "MP4", "size_mb": None, "needs_processing": True},
+        {"height": 480, "label": "SD", "ext": "MP4", "size_mb": None, "needs_processing": True},
+        {"height": 360, "label": "SD", "ext": "MP4", "size_mb": None, "needs_processing": True},
+        {"height": 240, "label": "SD", "ext": "MP4", "size_mb": None, "needs_processing": True},
+        {"height": 144, "label": "SD", "ext": "MP4", "size_mb": None, "needs_processing": True},
+    ]
+
+    audio_formats = [
+        {
+            "id": "mp3-192",
+            "format_type": "mp3",
+            "label": "MP3 · 192 kbps",
+            "ext": "MP3",
+            "size_mb": round((duration * 192 * 1000 / 8) / (1024 * 1024), 2) if duration else None,
+        },
+        {
+            "id": "m4a-best",
+            "format_type": "m4a",
+            "label": "M4A · Original AAC",
+            "ext": "M4A",
+            "size_mb": round((duration * 128 * 1000 / 8) / (1024 * 1024), 2) if duration else None,
+        },
+    ]
+
+    return {
+        "id": vd.get("videoId") or vid,
+        "title": vd.get("title"),
+        "channel": vd.get("author") or "YouTube",
+        "description": (vd.get("shortDescription") or "")[:220],
+        "duration": duration,
+        "view_count": views,
+        "like_count": like_count,
+        "thumbnail": thumb_url,
+        "video_formats": video_formats,
+        "audio_formats": audio_formats,
+        "subtitles": subtitles,
+    }
+
+
 @app.post("/api/info")
 def get_video_info(payload: InfoRequest):
     url_str = str(payload.url)
@@ -117,6 +212,16 @@ def get_video_info(payload: InfoRequest):
         cached = INFO_CACHE.get(url_str)
         if cached and now - cached[0] < INFO_CACHE_TTL:
             return cached[1]
+
+    # Fast path (~250ms): direct HTML metadata without yt-dlp/Deno cold start
+    try:
+        fast = fast_fetch_youtube_metadata(url_str)
+        if fast:
+            with JOBS_LOCK:
+                INFO_CACHE[url_str] = (time.time(), fast)
+            return fast
+    except Exception:
+        pass
 
     cmd = [*yt_base_cmd(), "--dump-single-json", url_str]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=yt_env(), timeout=35)
