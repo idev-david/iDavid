@@ -212,9 +212,15 @@ def run_prepare_job(job_id: str, url: str, format_type: str, quality: int):
         cmd.extend(
             [
                 "-f",
-                f"bv*[height<={quality}][ext=mp4]+ba[ext=m4a]/bv*[height<={quality}]+ba/b[height<={quality}]/bv*+ba/b",
+                (
+                    f"bv*[height<={quality}][vcodec^=avc1]+ba[acodec^=mp4a]/"
+                    f"bv*[height<={quality}][ext=mp4][vcodec!^=av01][vcodec!^=vp9]+ba[ext=m4a]/"
+                    f"bv*[height<={quality}]+ba/b[height<={quality}]/bv*+ba/b"
+                ),
                 "--merge-output-format",
                 "mp4",
+                "--postprocessor-args",
+                "Merger:-movflags +faststart",
             ]
         )
     cmd.append(url)
