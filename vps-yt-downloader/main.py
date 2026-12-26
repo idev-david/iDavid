@@ -65,6 +65,8 @@ def extract_info_via_cli(url: str) -> dict:
         "--remote-components",
         "ejs:github",
     ]
+    if Path("/usr/local/bin/deno").is_file():
+        cmd.extend(["--js-runtimes", "deno:/usr/local/bin/deno"])
     if COOKIES_FILE and Path(COOKIES_FILE).is_file():
         cmd.extend(["--cookies", COOKIES_FILE])
     if PROXY_URL:
@@ -72,6 +74,8 @@ def extract_info_via_cli(url: str) -> dict:
     cmd.append(url)
 
     env = os.environ.copy()
+    env["HOME"] = "/root"
+    env["XDG_CACHE_HOME"] = "/tmp/yt-dlp-cache"
     env["PATH"] = f"/usr/local/bin:{env.get('PATH', '/usr/bin:/bin')}"
 
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=30)
