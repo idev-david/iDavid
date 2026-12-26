@@ -194,7 +194,19 @@ export default function YoutubeDownloaderApp() {
         }
         return
       }
-      setInfo(data as VideoInfo)
+      const serverFormats = Array.isArray(data.video_formats) ? (data.video_formats as VideoFormatItem[]) : []
+      const mergedFormats =
+        serverFormats.length > 1
+          ? serverFormats
+          : defaultVideoFormats.map((df) => {
+              const match = serverFormats.find((sf) => sf.height === df.height)
+              return match ? { ...df, ...match } : df
+            })
+
+      setInfo({
+        ...(data as VideoInfo),
+        video_formats: mergedFormats,
+      })
       setVpsOnline(true)
     } catch (err) {
       if (!showedInstant) {
