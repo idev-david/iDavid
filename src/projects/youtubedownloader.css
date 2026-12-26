@@ -454,6 +454,19 @@
   transition: width 0.3s ease;
 }
 
+@keyframes yt-indeterminate {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.yt-proc-fill.is-preparing {
+  animation: yt-indeterminate 1.25s ease-in-out infinite;
+}
+
 .yt-proc-stages {
   display: flex;
   align-items: center;

@@ -41,7 +41,7 @@ interface ActiveJob {
   key: string
   label: string
   jobId: string
-  status: 'video' | 'audio' | 'merge' | 'done' | 'error'
+  status: 'preparing' | 'video' | 'audio' | 'merge' | 'done' | 'error'
   progress: number
   error?: string | null
 }
@@ -152,7 +152,8 @@ export default function YoutubeDownloaderApp() {
     ]
     const defaultAudioFormats: AudioFormatItem[] = [
       { id: 'mp3-192', format_type: 'mp3', label: 'MP3 · 192 kbps', ext: 'MP3', size_mb: null },
-      { id: 'm4a-best', format_type: 'm4a', label: 'M4A · Original AAC', ext: 'M4A', size_mb: null },
+      { id: 'm4a-best', format_type: 'm4a', label: 'M4A · 128 kbps AAC', ext: 'M4A', size_mb: null },
+      { id: 'mp3-320', format_type: 'mp3', label: 'MP3 · 320 kbps HQ', ext: 'MP3', size_mb: null },
     ]
 
     // 1. Instant oEmbed preview (~200ms) so results appear right away
@@ -250,8 +251,8 @@ export default function YoutubeDownloaderApp() {
         key,
         label,
         jobId,
-        status: formatType === 'mp4' ? 'video' : 'audio',
-        progress: 4,
+        status: 'preparing',
+        progress: 0,
       })
 
       pollRef.current = window.setInterval(async () => {
@@ -269,7 +270,7 @@ export default function YoutubeDownloaderApp() {
               ? {
                   ...prev,
                   status: jd.status,
-                  progress: jd.progress ?? prev.progress,
+                  progress: Math.max(prev.progress, jd.progress ?? 0),
                   error: jd.error,
                 }
               : null,
@@ -463,7 +464,9 @@ export default function YoutubeDownloaderApp() {
                           </div>
 
                           {isThisJob ? (
-                            <span className="yt-pct-badge">{activeJob.progress}%</span>
+                            <span className="yt-pct-badge">
+                              {activeJob.status === 'preparing' ? 'Starting…' : `${activeJob.progress}%`}
+                            </span>
                           ) : (
                             <button
                               type="button"
@@ -480,14 +483,25 @@ export default function YoutubeDownloaderApp() {
                           <div className="yt-proc-panel">
                             <div className="yt-proc-head">
                               <span>
-                                Processing {activeJob.label} <strong>{activeJob.progress}%</strong>
+                                {activeJob.status === 'preparing' ? (
+                                  `Starting ${activeJob.label} processing…`
+                                ) : (
+                                  <>
+                                    Processing {activeJob.label} <strong>{activeJob.progress}%</strong>
+                                  </>
+                                )}
                               </span>
                               <button type="button" className="yt-stop-btn" onClick={handleStopJob}>
                                 ■ Stop
                               </button>
                             </div>
                             <div className="yt-proc-track">
-                              <div className="yt-proc-fill" style={{ width: `${activeJob.progress}%` }} />
+                              <div
+                                className={`yt-proc-fill${activeJob.status === 'preparing' ? ' is-preparing' : ''}`}
+                                style={{
+                                  width: activeJob.status === 'preparing' ? '36%' : `${activeJob.progress}%`,
+                                }}
+                              />
                             </div>
                             <div className="yt-proc-stages">
                               {stageOrder.map((st, sIdx) => (
@@ -533,7 +547,9 @@ export default function YoutubeDownloaderApp() {
                           </div>
 
                           {isThisJob ? (
-                            <span className="yt-pct-badge">{activeJob.progress}%</span>
+                            <span className="yt-pct-badge">
+                              {activeJob.status === 'preparing' ? 'Starting…' : `${activeJob.progress}%`}
+                            </span>
                           ) : (
                             <button
                               type="button"
@@ -550,14 +566,25 @@ export default function YoutubeDownloaderApp() {
                           <div className="yt-proc-panel">
                             <div className="yt-proc-head">
                               <span>
-                                Processing {activeJob.label} <strong>{activeJob.progress}%</strong>
+                                {activeJob.status === 'preparing' ? (
+                                  `Starting ${activeJob.label} processing…`
+                                ) : (
+                                  <>
+                                    Processing {activeJob.label} <strong>{activeJob.progress}%</strong>
+                                  </>
+                                )}
                               </span>
                               <button type="button" className="yt-stop-btn" onClick={handleStopJob}>
                                 ■ Stop
                               </button>
                             </div>
                             <div className="yt-proc-track">
-                              <div className="yt-proc-fill" style={{ width: `${activeJob.progress}%` }} />
+                              <div
+                                className={`yt-proc-fill${activeJob.status === 'preparing' ? ' is-preparing' : ''}`}
+                                style={{
+                                  width: activeJob.status === 'preparing' ? '36%' : `${activeJob.progress}%`,
+                                }}
+                              />
                             </div>
                           </div>
                         )}

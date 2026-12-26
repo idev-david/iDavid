@@ -183,9 +183,16 @@ def fast_fetch_youtube_metadata(url: str) -> dict | None:
         {
             "id": "m4a-best",
             "format_type": "m4a",
-            "label": "M4A · Original AAC",
+            "label": "M4A · 128 kbps AAC",
             "ext": "M4A",
             "size_mb": round((duration * 128 * 1000 / 8) / (1024 * 1024), 2) if duration else None,
+        },
+        {
+            "id": "mp3-320",
+            "format_type": "mp3",
+            "label": "MP3 · 320 kbps HQ",
+            "ext": "MP3",
+            "size_mb": round((duration * 320 * 1000 / 8) / (1024 * 1024), 2) if duration else None,
         },
     ]
 
@@ -282,13 +289,29 @@ def get_video_info(payload: InfoRequest):
         {
             "id": "m4a-best",
             "format_type": "m4a",
-            "label": "M4A · Original AAC",
+            "label": "M4A · 128 kbps AAC",
             "ext": "M4A",
             "size_mb": round(best_audio_bytes / (1024 * 1024), 2) if best_audio_bytes else None,
+        },
+        {
+            "id": "mp3-320",
+            "format_type": "mp3",
+            "label": "MP3 · 320 kbps HQ",
+            "ext": "MP3",
+            "size_mb": round((float(info.get("duration") or 0) * 320 * 1000 / 8) / (1024 * 1024), 2)
+            if info.get("duration")
+            else None,
         },
     ]
 
     raw_subs = info.get("subtitles") or {}
+    if not raw_subs:
+        auto_caps = info.get("automatic_captions") or {}
+        if "en" in auto_caps:
+            raw_subs = {"en": auto_caps["en"]}
+        elif auto_caps:
+            first_lang = next(iter(auto_caps))
+            raw_subs = {first_lang: auto_caps[first_lang]}
     subtitles = [
         {
             "lang": lang,
@@ -388,13 +411,13 @@ def run_prepare_job(job_id: str, url: str, format_type: str, quality: int):
                         if format_type == "mp4":
                             if stream_idx <= 1:
                                 job["status"] = "video"
-                                job["progress"] = int(pct * 0.65)
+                                job["progress"] = max(job["progress"], int(pct * 0.65))
                             else:
                                 job["status"] = "audio"
-                                job["progress"] = 65 + int(pct * 0.25)
+                                job["progress"] = max(job["progress"], 65 + int(pct * 0.25))
                         else:
                             job["status"] = "audio"
-                            job["progress"] = int(pct * 0.85)
+                            job["progress"] = max(job["progress"], int(pct * 0.85))
 
         rc = proc.wait()
         with JOBS_LOCK:
@@ -434,8 +457,8 @@ def prepare_download(payload: PrepareRequest):
     job_id = uuid.uuid4().hex
     with JOBS_LOCK:
         JOBS[job_id] = {
-            "status": "video" if payload.format_type == "mp4" else "audio",
-            "progress": 2,
+            "status": "preparing",
+            "progress": 0,
             "file_path": None,
             "filename": None,
             "error": None,
