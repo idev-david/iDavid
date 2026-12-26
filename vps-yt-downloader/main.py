@@ -62,7 +62,6 @@ def extract_info_via_cli(url: str) -> dict:
         "--dump-single-json",
         "--no-warnings",
         "--no-playlist",
-        "--ignore-no-formats-error",
         "--remote-components",
         "ejs:github",
     ]

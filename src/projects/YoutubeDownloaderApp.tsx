@@ -141,10 +141,30 @@ export default function YoutubeDownloaderApp() {
     }
   }
 
-  const triggerDirectDownload = (directUrl: string, key: string) => {
+  const triggerDirectDownload = (directUrl: string, key: string, ext = 'mp4') => {
     if (!directUrl) return
     setDownloadingKey(key)
-    window.open(directUrl, '_blank', 'noopener,noreferrer')
+
+    const safeTitle = (info?.title || 'youtube-video').replace(/[\\/:*?"<>|]+/g, '').trim() || 'youtube-video'
+    let finalUrl = directUrl
+    try {
+      const parsed = new URL(directUrl)
+      if (!parsed.searchParams.has('title')) {
+        parsed.searchParams.set('title', safeTitle)
+      }
+      finalUrl = parsed.toString()
+    } catch {
+      // keep original URL if parsing fails
+    }
+
+    const a = document.createElement('a')
+    a.href = finalUrl
+    a.download = `${safeTitle}.${ext.toLowerCase()}`
+    a.rel = 'noopener noreferrer'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+
     window.setTimeout(() => setDownloadingKey(null), 1200)
   }
 
@@ -303,7 +323,7 @@ export default function YoutubeDownloaderApp() {
                         <button
                           type="button"
                           className={`yt-row-dl-btn${isFirst ? ' is-primary' : ''}`}
-                          onClick={() => triggerDirectDownload(vf.direct_url, key)}
+                          onClick={() => triggerDirectDownload(vf.direct_url, key, vf.ext)}
                           disabled={downloadingKey === key}
                         >
                           {downloadingKey === key ? 'Opening…' : '↓ Download'}
@@ -329,7 +349,7 @@ export default function YoutubeDownloaderApp() {
                         <button
                           type="button"
                           className={`yt-row-dl-btn${idx === 0 ? ' is-primary' : ''}`}
-                          onClick={() => triggerDirectDownload(af.direct_url, key)}
+                          onClick={() => triggerDirectDownload(af.direct_url, key, af.ext)}
                           disabled={downloadingKey === key}
                         >
                           {downloadingKey === key ? 'Opening…' : '↓ Download'}
@@ -352,7 +372,7 @@ export default function YoutubeDownloaderApp() {
                           <button
                             type="button"
                             className="yt-row-dl-btn"
-                            onClick={() => triggerDirectDownload(sub.direct_url!, `sub-${sub.lang}`)}
+                            onClick={() => triggerDirectDownload(sub.direct_url!, `sub-${sub.lang}`, 'vtt')}
                           >
                             ↓ Download
                           </button>
