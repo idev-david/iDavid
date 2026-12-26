@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import {
   getProjectBackdrop,
   isPhonePortraitProject,
@@ -6,6 +7,7 @@ import {
 } from './SelectedWorkCarousel'
 import { ScrollCue } from './ScrollCue'
 import { ToolLogo } from './ToolLogos'
+import { ProjectInquiryModal } from './ProjectInquiryModal'
 
 const LIVE_ROUTES: Record<string, string> = {
   soundwave: '/soundwave',
@@ -32,6 +34,8 @@ interface BuiltProjectsSectionProps {
 
 export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjectsSectionProps) {
   const [filter, setFilter] = useState<BuiltFilter>('all')
+  const [ctaHovered, setCtaHovered] = useState(false)
+  const [inquiryOpen, setInquiryOpen] = useState(false)
 
   const filtered = projects.filter((p) => {
     if (filter === 'all') return true
@@ -158,6 +162,67 @@ export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjec
           )
         })}
       </div>
+
+      <motion.div
+        className={`built-closing-note${ctaHovered ? ' is-cta-hovered' : ''}`}
+        initial={{ opacity: 0, y: 26, scale: 0.985 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        onPointerMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect()
+          const x = ((e.clientX - rect.left) / rect.width) * 100
+          const y = ((e.clientY - rect.top) / rect.height) * 100
+          e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`)
+          e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`)
+        }}
+        onPointerLeave={(e) => {
+          e.currentTarget.style.setProperty('--mx', '50%')
+          e.currentTarget.style.setProperty('--my', '30%')
+        }}
+      >
+        <div className="built-closing-border" aria-hidden="true" />
+        <div className="built-closing-grid" aria-hidden="true" />
+        <div className="built-closing-aurora" aria-hidden="true" />
+
+        <div className="built-closing-inner">
+          <p className="built-closing-eyebrow">Beyond this list</p>
+          <h3>This isn’t the end of what I’ve built.</h3>
+          <p>
+            Most of my work is confidential under NDA, still evolving privately on GitHub, archived, or retired—yet
+            every build sharpened how I engineer. Reach out and let’s create something remarkable for your project too.
+          </p>
+          <span className="built-closing-cta-spacer" aria-hidden="true" />
+        </div>
+
+        {/* LUMO-style Circular Portal Reveal on CTA hover */}
+        <div className="built-closing-portal" aria-hidden="true">
+          <div className="built-closing-portal-mesh" />
+          <div className="built-closing-inner is-portal">
+            <p className="built-closing-eyebrow">Great decision</p>
+            <h3>YES — that’s the right choice to make.</h3>
+            <p>
+              Let’s turn your idea into something fast, refined, and built to stand out—send a message and let’s make
+              magic happen.
+            </p>
+            <span className="built-closing-cta-spacer" aria-hidden="true" />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="built-btn built-btn-primary built-closing-cta"
+          onClick={() => setInquiryOpen(true)}
+          onMouseEnter={() => setCtaHovered(true)}
+          onMouseLeave={() => setCtaHovered(false)}
+          onFocus={() => setCtaHovered(true)}
+          onBlur={() => setCtaHovered(false)}
+        >
+          Let’s build your project <span aria-hidden="true">↗</span>
+        </button>
+      </motion.div>
+
+      <ProjectInquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
 
       <div className="section-scroll-cue">
         <ScrollCue sectionId="built" targetId="skills" label="Scroll down to expertise" />

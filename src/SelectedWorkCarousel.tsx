@@ -104,7 +104,7 @@ const PROJECT_META: Record<string, ProjectVisualMeta> = {
     icon: 'cube',
   },
   'youtube-downloader': {
-    artwork: '/work/landscape/video-converter.jpg',
+    artwork: '/work/youtube-downloader.jpg',
     gradient: 'radial-gradient(circle at 50% 20%, #fb7185 0%, #3f1224 56%, #07070b 100%)',
     scrim: 'rgba(15, 7, 14, 0.74)',
     badge: 'Python · VPS',
@@ -217,6 +217,7 @@ const PROJECT_LANDSCAPE_BACKDROPS: Record<string, string> = {
   campingplan: '/work/landscape/campingplan.jpg',
   'web-dashboard': '/work/landscape/web-dashboard.jpg',
   'video-converter': '/work/landscape/video-converter.jpg',
+  'youtube-downloader': '/work/landscape/youtube-downloader.jpg',
 }
 
 export function getProjectArtwork(projectId: string): string {

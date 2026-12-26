@@ -62,18 +62,12 @@ function formatCompactCount(val?: number | null) {
   return String(val)
 }
 
-const DEFAULT_API = (import.meta.env.VITE_YT_API_URL as string | undefined)?.replace(/\/+$/, '') || ''
+const DEFAULT_API =
+  (import.meta.env.VITE_YT_API_URL as string | undefined)?.replace(/\/+$/, '') || 'https://yt-api.idavid.dev'
 
 export default function YoutubeDownloaderApp() {
   const pollRef = useRef<number | null>(null)
-
-  const [apiBase, setApiBase] = useState<string>(() => {
-    if (DEFAULT_API) return DEFAULT_API
-    if (typeof window === 'undefined') return 'http://localhost:8010'
-    return window.localStorage.getItem('idavid-yt-api-url') || 'http://localhost:8010'
-  })
-  const [showEndpoint, setShowEndpoint] = useState(false)
-  const [vpsOnline, setVpsOnline] = useState<boolean | null>(null)
+  const apiBase = DEFAULT_API
 
   const [url, setUrl] = useState('')
   const [loading, setLoading] = useState(false)
@@ -83,7 +77,7 @@ export default function YoutubeDownloaderApp() {
   const [activeJob, setActiveJob] = useState<ActiveJob | null>(null)
 
   useEffect(() => {
-    document.title = 'YouTube Downloader — Python + yt-dlp'
+    document.title = 'YouTube Downloader — YTDL'
     return () => {
       document.title = 'David - software engineer'
     }
@@ -94,36 +88,6 @@ export default function YoutubeDownloaderApp() {
       if (pollRef.current) window.clearInterval(pollRef.current)
     }
   }, [])
-
-  useEffect(() => {
-    let active = true
-    const clean = apiBase.replace(/\/+$/, '')
-    if (!clean) {
-      setVpsOnline(false)
-      return
-    }
-    fetch(`${clean}/health`)
-      .then((r) => r.ok)
-      .then((ok) => {
-        if (active) setVpsOnline(ok)
-      })
-      .catch(() => {
-        if (active) setVpsOnline(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [apiBase])
-
-  const saveApiBase = (next: string) => {
-    const clean = next.trim().replace(/\/+$/, '')
-    setApiBase(clean)
-    try {
-      window.localStorage.setItem('idavid-yt-api-url', clean)
-    } catch {
-      // ignore storage errors
-    }
-  }
 
   const stopPolling = () => {
     if (pollRef.current) {
@@ -210,7 +174,6 @@ export default function YoutubeDownloaderApp() {
         ...(data as VideoInfo),
         video_formats: mergedFormats,
       })
-      setVpsOnline(true)
     } catch (err) {
       if (!showedInstant) {
         setErrorMsg(
@@ -327,21 +290,11 @@ export default function YoutubeDownloaderApp() {
         <div className="yt-brand">
           <span className="yt-brand-mark" aria-hidden="true">▷</span>
           <strong>YTDL</strong>
-          <button
-            type="button"
-            className={`yt-status-pill${vpsOnline ? ' is-online' : ''}`}
-            onClick={() => setShowEndpoint((s) => !s)}
-            title="Configure VPS API URL"
-          >
-            <i />
-            {vpsOnline ? 'VPS CONNECTED' : 'CONFIGURE VPS'}
-          </button>
         </div>
       </header>
 
       <main className="yt-shell">
         <section className="yt-hero">
-          <span className="yt-eyebrow">PYTHON · FASTAPI · YT-DLP · FFMPEG</span>
           <h1>YouTube Downloader</h1>
           <p>
             Videos, Shorts, and Music links work. Paste a link below to merge HD video + audio and download directly.
@@ -349,23 +302,6 @@ export default function YoutubeDownloaderApp() {
         </section>
 
         <section className="yt-glass-card">
-          {showEndpoint && (
-            <div className="yt-endpoint-bar">
-              <label htmlFor="yt-vps-url">VPS API Endpoint</label>
-              <div className="yt-endpoint-row">
-                <input
-                  id="yt-vps-url"
-                  type="url"
-                  value={apiBase}
-                  onChange={(e) => saveApiBase(e.target.value)}
-                  placeholder="https://yt-api.idavid.dev"
-                />
-                <button type="button" onClick={() => setShowEndpoint(false)}>
-                  Done
-                </button>
-              </div>
-            </div>
-          )}
 
           <form className="yt-search-form" onSubmit={handleFetchInfo}>
             <input
@@ -640,10 +576,7 @@ export default function YoutubeDownloaderApp() {
 
           {!info && !errorMsg && (
             <div className="yt-hint-foot">
-              Powered by <code>yt-dlp</code> + <code>ffmpeg</code> ·{' '}
-              <button type="button" onClick={() => setShowEndpoint((s) => !s)}>
-                Endpoint: {apiBase || 'Not set'}
-              </button>
+              Supports 1080p HD MP4, MP3 audio, Shorts, and Subtitles.
             </div>
           )}
         </section>

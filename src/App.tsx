@@ -17,6 +17,25 @@ type Project = CarouselProject
 
 const projects: Project[] = [
   {
+    id: 'careerflow',
+    title: 'Careerflow',
+    subtitle: 'AI Resume & Application Tailoring Workspace',
+    description:
+      'An AI-powered job application workspace built with Next.js, Supabase, and OpenAI—parsing uploaded PDF/DOCX CVs, matching requirements against job descriptions, and drafting role-specific resumes and cover letters without inventing experience.',
+    stack: ['Next.js', 'TypeScript', 'React', 'REST APIs', 'AI agent workflows'],
+    type: 'Full-Stack · AI',
+    url: 'https://idavid.dev/careerflow',
+  },
+  {
+    id: 'youtube-downloader',
+    title: 'YTDL — YouTube Downloader',
+    subtitle: 'FastAPI · yt-dlp · FFmpeg on VPS',
+    description: 'Full-stack YouTube video and audio extractor backed by a Python FastAPI + yt-dlp + FFmpeg worker running on a dedicated VPS, streaming 1080p/4K MP4 and 192kbps MP3 directly to the browser.',
+    stack: ['Python', 'FastAPI', 'REST APIs', 'TypeScript', 'React'],
+    type: 'Media utility',
+    url: 'https://idavid.dev/youtube',
+  },
+  {
     id: 'classbridge',
     title: 'Oakridge Portal',
     subtitle: 'Secondary School Portal · Student, Parent & Teacher Views',
@@ -61,16 +80,6 @@ const projects: Project[] = [
     stack: ['Three.js', 'Motion', 'WebGL', 'TypeScript', 'React'],
     type: '3D WebGL Studio',
     url: 'https://idavid.dev/dice',
-  },
-  {
-    id: 'careerflow',
-    title: 'Careerflow',
-    subtitle: 'AI Resume & Application Tailoring Workspace',
-    description:
-      'An AI-powered job application workspace built with Next.js, Supabase, and OpenAI—parsing uploaded PDF/DOCX CVs, matching requirements against job descriptions, and drafting role-specific resumes and cover letters without inventing experience.',
-    stack: ['Next.js', 'TypeScript', 'React', 'REST APIs', 'AI agent workflows'],
-    type: 'Full-Stack · AI',
-    url: 'https://idavid.dev/careerflow',
   },
   {
     id: 'invoice-generator',
@@ -161,15 +170,6 @@ const projects: Project[] = [
     stack: ['TypeScript', 'React', 'Vite', 'HTML', 'CSS'],
     type: 'Browser utility',
     url: 'https://idavid.dev/videoconverter',
-  },
-  {
-    id: 'youtube-downloader',
-    title: 'YTDL — YouTube Downloader',
-    subtitle: 'FastAPI · yt-dlp · FFmpeg on VPS',
-    description: 'Full-stack YouTube video and audio extractor backed by a Python FastAPI + yt-dlp + FFmpeg worker running on a dedicated VPS, streaming 1080p/4K MP4 and 192kbps MP3 directly to the browser.',
-    stack: ['Python', 'FastAPI', 'REST APIs', 'TypeScript', 'React'],
-    type: 'Media utility',
-    url: 'https://idavid.dev/youtube',
   },
 ]
 
@@ -373,6 +373,10 @@ function ContactMenuItems({ onSelect }: { onSelect: () => void }) {
       </a>
       <a role="menuitem" href="https://wa.me/2349162825597" target="_blank" rel="noreferrer" onClick={onSelect}>
         <span>WhatsApp</span>
+        <small>↗</small>
+      </a>
+      <a role="menuitem" href="https://t.me/iamdaviid" target="_blank" rel="noreferrer" onClick={onSelect}>
+        <span>Telegram</span>
         <small>↗</small>
       </a>
       <a role="menuitem" href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer" onClick={onSelect}>
@@ -791,7 +795,7 @@ export default function App() {
     }
     setHelloComplete(true)
   }, [])
-  const selectedWorkIds = ['campingplan', 'gooey-text', 'events-guide', 'dash-3d', 'growli', 'dice-simulator', 'soundwave', 'video-converter']
+  const selectedWorkIds = ['campingplan', 'gooey-text', 'events-guide', 'dash-3d', 'growli', 'dice-simulator', 'soundwave', 'video-converter', 'youtube-downloader']
   const selectedWorkProjects = selectedWorkIds
     .map(id => projects.find(project => project.id === id))
     .filter((project): project is Project => Boolean(project))
@@ -828,6 +832,7 @@ export default function App() {
       { title: 'LinkedIn', detail: 'Professional profile', target: 'https://www.linkedin.com/in/idevdavid', kind: 'Link' },
       { title: 'GitHub', detail: 'Code and repositories', target: 'https://github.com/ozoneeT', kind: 'Link' },
       { title: 'WhatsApp', detail: 'Message David', target: 'https://wa.me/2349162825597', kind: 'Link' },
+      { title: 'Telegram', detail: 'Direct message @iamdaviid', target: 'https://t.me/iamdaviid', kind: 'Link' },
       { title: 'Spotify', detail: 'Spotify profile', target: 'https://open.spotify.com/', kind: 'Link' },
       { title: 'X', detail: 'Social profile', target: 'https://x.com/', kind: 'Link' },
     ].filter(item => `${item.title} ${item.detail}`.toLocaleLowerCase().includes(normalizedQuery)),
@@ -964,6 +969,7 @@ export default function App() {
                 <div className="mobile-nav-divider" />
                 <a role="menuitem" href="mailto:hello@idavid.dev" onClick={() => setMobileMenuOpen(false)}>Mail <span>hello@idavid.dev</span></a>
                 <a role="menuitem" href="https://wa.me/2349162825597" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>WhatsApp <span>↗</span></a>
+                <a role="menuitem" href="https://t.me/iamdaviid" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>Telegram <span>↗</span></a>
                 <a role="menuitem" href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>LinkedIn <span>↗</span></a>
               </div>
             )}
@@ -1067,7 +1073,7 @@ export default function App() {
       />
 
       <section className="skills-section section-shell" id="skills">
-        <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Built with intention<span>.</span></h2></div><p className="section-aside">Open a folder to explore projects built with those tools.</p></div>
+        <div className="section-heading"><div><p className="eyebrow">The tools behind the work</p><h2>Grouped by tools used<span>.</span></h2></div><p className="section-aside">Open a folder to explore projects built with those tools.</p></div>
         <div className="skill-folder-grid" aria-label="Languages and technologies">
           {toolFolders.map(folder => {
             const associatedProjects = getFolderProjects(folder)
@@ -1119,7 +1125,7 @@ export default function App() {
 
       <section className="contact-section" id="contact">
         <div className="contact-inner"><p className="eyebrow">Have something in mind?</p><h2>Let’s make it<br /><span>mean something.</span></h2><a className="contact-link" href="mailto:hello@idavid.dev">Start a conversation <span>↗</span></a></div>
-        <div className="contact-bottom"><span>David - software engineer</span><div className="footer-links"><a href="mailto:hello@idavid.dev">Email</a><a href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/ozoneeT" target="_blank" rel="noreferrer">GitHub</a><a href="#top">Back to top ↑</a></div></div>
+        <div className="contact-bottom"><span>David - software engineer</span><div className="footer-links"><a href="mailto:hello@idavid.dev">Email</a><a href="https://t.me/iamdaviid" target="_blank" rel="noreferrer">Telegram</a><a href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/ozoneeT" target="_blank" rel="noreferrer">GitHub</a><a href="#top">Back to top ↑</a></div></div>
       </section>
       <footer className="site-footer"><span>© {new Date().getFullYear()} iDavid</span><span>Made with curiosity and care.</span><span>Designed for people, not just pixels.</span></footer>
       {storyFullscreen && storyScreenRef.current && (
