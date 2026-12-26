@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './youtubedownloader.css'
 
 interface VideoFormatItem {
@@ -6,16 +6,15 @@ interface VideoFormatItem {
   label: string
   ext: string
   size_mb: number | null
-  has_audio: boolean
-  direct_url: string
+  needs_processing: boolean
 }
 
 interface AudioFormatItem {
   id: string
+  format_type?: 'mp3' | 'm4a'
   label: string
   ext: string
   size_mb: number | null
-  direct_url: string
 }
 
 interface SubtitleItem {
@@ -38,6 +37,15 @@ interface VideoInfo {
   subtitles: SubtitleItem[]
 }
 
+interface ActiveJob {
+  key: string
+  label: string
+  jobId: string
+  status: 'video' | 'audio' | 'merge' | 'done' | 'error'
+  progress: number
+  error?: string | null
+}
+
 function formatDuration(seconds: number) {
   if (!seconds || seconds <= 0) return '0:00'
   const h = Math.floor(seconds / 3600)
@@ -57,10 +65,12 @@ function formatCompactCount(val?: number | null) {
 const DEFAULT_API = (import.meta.env.VITE_YT_API_URL as string | undefined)?.replace(/\/+$/, '') || ''
 
 export default function YoutubeDownloaderApp() {
+  const pollRef = useRef<number | null>(null)
+
   const [apiBase, setApiBase] = useState<string>(() => {
     if (DEFAULT_API) return DEFAULT_API
-    if (typeof window === 'undefined') return 'http://localhost:8000'
-    return window.localStorage.getItem('idavid-yt-api-url') || 'http://localhost:8000'
+    if (typeof window === 'undefined') return 'http://localhost:8010'
+    return window.localStorage.getItem('idavid-yt-api-url') || 'http://localhost:8010'
   })
   const [showEndpoint, setShowEndpoint] = useState(false)
   const [vpsOnline, setVpsOnline] = useState<boolean | null>(null)
@@ -70,12 +80,18 @@ export default function YoutubeDownloaderApp() {
   const [errorMsg, setErrorMsg] = useState('')
   const [info, setInfo] = useState<VideoInfo | null>(null)
   const [activeTab, setActiveTab] = useState<'video' | 'audio' | 'subtitles'>('video')
-  const [downloadingKey, setDownloadingKey] = useState<string | null>(null)
+  const [activeJob, setActiveJob] = useState<ActiveJob | null>(null)
 
   useEffect(() => {
     document.title = 'YouTube Downloader — Python + yt-dlp'
     return () => {
       document.title = 'David - software engineer'
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) window.clearInterval(pollRef.current)
     }
   }, [])
 
@@ -109,9 +125,18 @@ export default function YoutubeDownloaderApp() {
     }
   }
 
+  const stopPolling = () => {
+    if (pollRef.current) {
+      window.clearInterval(pollRef.current)
+      pollRef.current = null
+    }
+  }
+
   const handleFetchInfo = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!url.trim()) return
+    stopPolling()
+    setActiveJob(null)
     setLoading(true)
     setErrorMsg('')
     setInfo(null)
@@ -141,35 +166,95 @@ export default function YoutubeDownloaderApp() {
     }
   }
 
-  const triggerDirectDownload = (directUrl: string, key: string, ext = 'mp4') => {
-    if (!directUrl) return
-    setDownloadingKey(key)
+  const startPreparedDownload = async (
+    formatType: 'mp4' | 'mp3' | 'm4a',
+    quality: number,
+    key: string,
+    label: string,
+  ) => {
+    if (!info || !url.trim()) return
+    stopPolling()
+    setErrorMsg('')
+    const clean = apiBase.replace(/\/+$/, '')
 
-    const safeTitle = (info?.title || 'youtube-video').replace(/[\\/:*?"<>|]+/g, '').trim() || 'youtube-video'
-    let finalUrl = directUrl
     try {
-      const parsed = new URL(directUrl)
-      if (!parsed.searchParams.has('title')) {
-        parsed.searchParams.set('title', safeTitle)
+      const res = await fetch(`${clean}/api/prepare`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: url.trim(), format_type: formatType, quality }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.job_id) {
+        throw new Error(data.detail || 'Could not start processing job.')
       }
-      finalUrl = parsed.toString()
-    } catch {
-      // keep original URL if parsing fails
+
+      const jobId = data.job_id as string
+      setActiveJob({
+        key,
+        label,
+        jobId,
+        status: formatType === 'mp4' ? 'video' : 'audio',
+        progress: 4,
+      })
+
+      pollRef.current = window.setInterval(async () => {
+        try {
+          const jr = await fetch(`${clean}/api/job/${jobId}`)
+          const jd = await jr.json()
+          if (!jr.ok) {
+            stopPolling()
+            setActiveJob(null)
+            return
+          }
+
+          setActiveJob((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  status: jd.status,
+                  progress: jd.progress ?? prev.progress,
+                  error: jd.error,
+                }
+              : null,
+          )
+
+          if (jd.status === 'done') {
+            stopPolling()
+            const a = document.createElement('a')
+            a.href = `${clean}/api/job/${jobId}/file`
+            a.download = jd.filename || `${info.title}.${formatType}`
+            document.body.appendChild(a)
+            a.click()
+            a.remove()
+            window.setTimeout(() => setActiveJob(null), 2200)
+          } else if (jd.status === 'error') {
+            stopPolling()
+            setErrorMsg(jd.error || 'Processing failed.')
+          }
+        } catch {
+          // keep polling briefly on transient network hiccup
+        }
+      }, 900)
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to start download.')
     }
+  }
 
-    const a = document.createElement('a')
-    a.href = finalUrl
-    a.download = `${safeTitle}.${ext.toLowerCase()}`
-    a.rel = 'noopener noreferrer'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-
-    window.setTimeout(() => setDownloadingKey(null), 1200)
+  const handleStopJob = async () => {
+    if (!activeJob) return
+    const clean = apiBase.replace(/\/+$/, '')
+    const id = activeJob.jobId
+    stopPolling()
+    setActiveJob(null)
+    await fetch(`${clean}/api/job/${id}/cancel`, { method: 'POST' }).catch(() => {})
   }
 
   const viewsLabel = formatCompactCount(info?.view_count)
   const likesLabel = formatCompactCount(info?.like_count)
+  const isBusy = Boolean(activeJob && activeJob.status !== 'done' && activeJob.status !== 'error')
+
+  const stageOrder = ['video', 'audio', 'merge', 'done'] as const
+  const activeStageIdx = activeJob ? stageOrder.indexOf(activeJob.status as (typeof stageOrder)[number]) : -1
 
   return (
     <div className="yt-app">
@@ -201,7 +286,7 @@ export default function YoutubeDownloaderApp() {
           <span className="yt-eyebrow">PYTHON · FASTAPI · YT-DLP · FFMPEG</span>
           <h1>YouTube Downloader</h1>
           <p>
-            Videos, Shorts, and Music links work. Paste a link below to stream HD MP4 or MP3 directly from your VPS.
+            Videos, Shorts, and Music links work. Paste a link below to merge HD video + audio and download directly.
           </p>
         </section>
 
@@ -237,6 +322,8 @@ export default function YoutubeDownloaderApp() {
                 type="button"
                 className="yt-clear-btn"
                 onClick={() => {
+                  stopPolling()
+                  setActiveJob(null)
                   setUrl('')
                   setInfo(null)
                   setErrorMsg('')
@@ -254,7 +341,6 @@ export default function YoutubeDownloaderApp() {
 
           {info && (
             <div className="yt-details-wrap">
-              {/* Media Summary Row */}
               <div className="yt-media-preview">
                 {info.thumbnail && <img src={info.thumbnail} alt={info.title} />}
                 <div className="yt-media-meta">
@@ -269,7 +355,6 @@ export default function YoutubeDownloaderApp() {
                 </div>
               </div>
 
-              {/* 3 Tabs: Video / Audio / Subtitles */}
               <div className="yt-tabs-bar" role="tablist">
                 <button
                   type="button"
@@ -300,34 +385,74 @@ export default function YoutubeDownloaderApp() {
                 </button>
               </div>
 
-              {/* Stacked Format Rows */}
               <div className="yt-format-list">
                 {activeTab === 'video' &&
                   info.video_formats.map((vf, idx) => {
                     const key = `v-${vf.height}`
+                    const isThisJob = activeJob?.key === key
                     const isFirst = idx === 0
                     return (
-                      <div key={key} className="yt-format-row">
-                        <div className="yt-format-left">
-                          <div className="yt-format-top">
-                            <strong>{vf.height}p</strong>
-                            <span className="yt-proc-pill">
-                              {vf.has_audio ? 'Video + Audio' : 'Video only (Direct)'}
-                            </span>
+                      <div key={key} className={`yt-format-card${isThisJob ? ' is-processing' : ''}`}>
+                        <div className="yt-format-row">
+                          <div className="yt-format-left">
+                            <div className="yt-format-top">
+                              <strong>{vf.height}p</strong>
+                              {vf.needs_processing && <span className="yt-proc-pill">Needs processing</span>}
+                            </div>
+                            <small>
+                              {vf.ext} · {vf.label}
+                              {vf.size_mb ? ` · ${vf.size_mb} MB` : ''}
+                            </small>
                           </div>
-                          <small>
-                            {vf.ext} · {vf.label}
-                            {vf.size_mb ? ` · ${vf.size_mb} MB` : ''}
-                          </small>
+
+                          {isThisJob ? (
+                            <span className="yt-pct-badge">{activeJob.progress}%</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className={`yt-row-dl-btn${isFirst ? ' is-primary' : ''}`}
+                              onClick={() => startPreparedDownload('mp4', vf.height, key, `${vf.height}p`)}
+                              disabled={isBusy}
+                            >
+                              ↓ Download
+                            </button>
+                          )}
                         </div>
-                        <button
-                          type="button"
-                          className={`yt-row-dl-btn${isFirst ? ' is-primary' : ''}`}
-                          onClick={() => triggerDirectDownload(vf.direct_url, key, vf.ext)}
-                          disabled={downloadingKey === key}
-                        >
-                          {downloadingKey === key ? 'Opening…' : '↓ Download'}
-                        </button>
+
+                        {isThisJob && (
+                          <div className="yt-proc-panel">
+                            <div className="yt-proc-head">
+                              <span>
+                                Processing {activeJob.label} <strong>{activeJob.progress}%</strong>
+                              </span>
+                              <button type="button" className="yt-stop-btn" onClick={handleStopJob}>
+                                ■ Stop
+                              </button>
+                            </div>
+                            <div className="yt-proc-track">
+                              <div className="yt-proc-fill" style={{ width: `${activeJob.progress}%` }} />
+                            </div>
+                            <div className="yt-proc-stages">
+                              {stageOrder.map((st, sIdx) => (
+                                <span
+                                  key={st}
+                                  className={
+                                    sIdx < activeStageIdx
+                                      ? 'is-done'
+                                      : sIdx === activeStageIdx
+                                        ? 'is-current'
+                                        : ''
+                                  }
+                                >
+                                  ● {st[0].toUpperCase() + st.slice(1)}
+                                </span>
+                              ))}
+                            </div>
+                            <p className="yt-proc-note">
+                              This file is prepared before download. Keep this tab open.
+                            </p>
+                          </div>
+                        )}
                       </div>
                     )
                   })}
@@ -335,25 +460,50 @@ export default function YoutubeDownloaderApp() {
                 {activeTab === 'audio' &&
                   info.audio_formats.map((af, idx) => {
                     const key = `a-${af.id}`
+                    const isThisJob = activeJob?.key === key
+                    const fmt = af.format_type || 'mp3'
                     return (
-                      <div key={key} className="yt-format-row">
-                        <div className="yt-format-left">
-                          <div className="yt-format-top">
-                            <strong>{af.label}</strong>
+                      <div key={key} className={`yt-format-card${isThisJob ? ' is-processing' : ''}`}>
+                        <div className="yt-format-row">
+                          <div className="yt-format-left">
+                            <div className="yt-format-top">
+                              <strong>{af.label}</strong>
+                            </div>
+                            <small>
+                              {af.ext}
+                              {af.size_mb ? ` · ${af.size_mb} MB` : ''}
+                            </small>
                           </div>
-                          <small>
-                            {af.ext}
-                            {af.size_mb ? ` · ${af.size_mb} MB` : ''}
-                          </small>
+
+                          {isThisJob ? (
+                            <span className="yt-pct-badge">{activeJob.progress}%</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className={`yt-row-dl-btn${idx === 0 ? ' is-primary' : ''}`}
+                              onClick={() => startPreparedDownload(fmt, 720, key, af.label)}
+                              disabled={isBusy}
+                            >
+                              ↓ Download
+                            </button>
+                          )}
                         </div>
-                        <button
-                          type="button"
-                          className={`yt-row-dl-btn${idx === 0 ? ' is-primary' : ''}`}
-                          onClick={() => triggerDirectDownload(af.direct_url, key, af.ext)}
-                          disabled={downloadingKey === key}
-                        >
-                          {downloadingKey === key ? 'Opening…' : '↓ Download'}
-                        </button>
+
+                        {isThisJob && (
+                          <div className="yt-proc-panel">
+                            <div className="yt-proc-head">
+                              <span>
+                                Processing {activeJob.label} <strong>{activeJob.progress}%</strong>
+                              </span>
+                              <button type="button" className="yt-stop-btn" onClick={handleStopJob}>
+                                ■ Stop
+                              </button>
+                            </div>
+                            <div className="yt-proc-track">
+                              <div className="yt-proc-fill" style={{ width: `${activeJob.progress}%` }} />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )
                   })}
@@ -361,24 +511,26 @@ export default function YoutubeDownloaderApp() {
                 {activeTab === 'subtitles' &&
                   (info.subtitles.length > 0 ? (
                     info.subtitles.map((sub) => (
-                      <div key={sub.lang} className="yt-format-row">
-                        <div className="yt-format-left">
-                          <div className="yt-format-top">
-                            <strong>{sub.name}</strong>
+                      <div key={sub.lang} className="yt-format-card">
+                        <div className="yt-format-row">
+                          <div className="yt-format-left">
+                            <div className="yt-format-top">
+                              <strong>{sub.name}</strong>
+                            </div>
+                            <small>Language code: {sub.lang}</small>
                           </div>
-                          <small>Language code: {sub.lang}</small>
+                          {sub.direct_url ? (
+                            <a
+                              className="yt-row-dl-btn"
+                              href={sub.direct_url}
+                              download={`${info.title}.${sub.lang}.vtt`}
+                            >
+                              ↓ Download
+                            </a>
+                          ) : (
+                            <span className="yt-proc-pill">Available</span>
+                          )}
                         </div>
-                        {sub.direct_url ? (
-                          <button
-                            type="button"
-                            className="yt-row-dl-btn"
-                            onClick={() => triggerDirectDownload(sub.direct_url!, `sub-${sub.lang}`, 'vtt')}
-                          >
-                            ↓ Download
-                          </button>
-                        ) : (
-                          <span className="yt-proc-pill">Available</span>
-                        )}
                       </div>
                     ))
                   ) : (
@@ -390,6 +542,8 @@ export default function YoutubeDownloaderApp() {
                 type="button"
                 className="yt-another-btn"
                 onClick={() => {
+                  stopPolling()
+                  setActiveJob(null)
                   setUrl('')
                   setInfo(null)
                   setErrorMsg('')
@@ -402,7 +556,7 @@ export default function YoutubeDownloaderApp() {
 
           {!info && !errorMsg && (
             <div className="yt-hint-foot">
-              Powered by <code>yt-dlp</code> + <code>ffmpeg</code> on your VPS ·{' '}
+              Powered by <code>yt-dlp</code> + <code>ffmpeg</code> ·{' '}
               <button type="button" onClick={() => setShowEndpoint((s) => !s)}>
                 Endpoint: {apiBase || 'Not set'}
               </button>

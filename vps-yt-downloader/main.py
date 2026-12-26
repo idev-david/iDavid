@@ -1,13 +1,20 @@
 import json
 import os
+import re
+import shutil
 import subprocess
+import tempfile
+import threading
+import uuid
 from pathlib import Path
+from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, HttpUrl
 
-app = FastAPI(title="iDavid YouTube Metadata API (Zero VPS Load)", version="3.1.0")
+app = FastAPI(title="iDavid YouTube Downloader API", version="4.0.0")
 
 allowed_origins = os.getenv("ALLOWED_ORIGINS", "*").split(",")
 app.add_middleware(
@@ -20,10 +27,54 @@ app.add_middleware(
 
 COOKIES_FILE = os.getenv("YT_COOKIES_FILE", "").strip()
 PROXY_URL = os.getenv("YT_PROXY_URL", "").strip()
+JOBS_ROOT = Path(tempfile.gettempdir()) / "idavid-yt-jobs"
+JOBS_ROOT.mkdir(parents=True, exist_ok=True)
+
+JOBS: dict[str, dict] = {}
+JOBS_LOCK = threading.Lock()
 
 
 class InfoRequest(BaseModel):
     url: HttpUrl
+
+
+class PrepareRequest(BaseModel):
+    url: HttpUrl
+    format_type: Literal["mp4", "mp3", "m4a"] = "mp4"
+    quality: int = 720
+
+
+def sanitize_filename(name: str) -> str:
+    cleaned = re.sub(r'[\\/:*?"<>|]+', "", name).strip()
+    return cleaned[:90] or "youtube-video"
+
+
+def yt_env() -> dict:
+    env = os.environ.copy()
+    env["HOME"] = "/root"
+    env["XDG_CACHE_HOME"] = "/tmp/yt-dlp-cache"
+    env["PATH"] = f"/usr/local/bin:{env.get('PATH', '/usr/bin:/bin')}"
+    return env
+
+
+def yt_base_cmd() -> list[str]:
+    yt_dlp_bin = str(Path(__file__).resolve().parent / ".venv" / "bin" / "yt-dlp")
+    if not Path(yt_dlp_bin).is_file():
+        yt_dlp_bin = "yt-dlp"
+    cmd = [
+        yt_dlp_bin,
+        "--no-warnings",
+        "--no-playlist",
+        "--remote-components",
+        "ejs:github",
+    ]
+    if Path("/usr/local/bin/deno").is_file():
+        cmd.extend(["--js-runtimes", "deno:/usr/local/bin/deno"])
+    if COOKIES_FILE and Path(COOKIES_FILE).is_file():
+        cmd.extend(["--cookies", COOKIES_FILE])
+    if PROXY_URL:
+        cmd.extend(["--proxy", PROXY_URL])
+    return cmd
 
 
 def quality_tag(height: int) -> str:
@@ -38,63 +89,43 @@ def quality_tag(height: int) -> str:
     return "SD"
 
 
-def size_mb(fmt: dict) -> float | None:
+def size_mb(fmt: dict, extra_bytes: int = 0) -> float | None:
     size = fmt.get("filesize") or fmt.get("filesize_approx")
-    return round(float(size) / (1024 * 1024), 2) if size else None
+    if not size:
+        return None
+    return round((float(size) + extra_bytes) / (1024 * 1024), 2)
 
 
 @app.get("/health")
 def health():
     return {
         "ok": True,
-        "mode": "direct-links-only",
+        "ffmpeg": shutil.which("ffmpeg") is not None,
+        "deno": Path("/usr/local/bin/deno").is_file(),
         "cookies_configured": bool(COOKIES_FILE and Path(COOKIES_FILE).is_file()),
     }
 
 
-def extract_info_via_cli(url: str) -> dict:
-    yt_dlp_bin = str(Path(__file__).resolve().parent / ".venv" / "bin" / "yt-dlp")
-    if not Path(yt_dlp_bin).is_file():
-        yt_dlp_bin = "yt-dlp"
-
-    cmd = [
-        yt_dlp_bin,
-        "--dump-single-json",
-        "--no-warnings",
-        "--no-playlist",
-        "--remote-components",
-        "ejs:github",
-    ]
-    if Path("/usr/local/bin/deno").is_file():
-        cmd.extend(["--js-runtimes", "deno:/usr/local/bin/deno"])
-    if COOKIES_FILE and Path(COOKIES_FILE).is_file():
-        cmd.extend(["--cookies", COOKIES_FILE])
-    if PROXY_URL:
-        cmd.extend(["--proxy", PROXY_URL])
-    cmd.append(url)
-
-    env = os.environ.copy()
-    env["HOME"] = "/root"
-    env["XDG_CACHE_HOME"] = "/tmp/yt-dlp-cache"
-    env["PATH"] = f"/usr/local/bin:{env.get('PATH', '/usr/bin:/bin')}"
-
-    proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=30)
-    if proc.returncode != 0 or not proc.stdout.strip():
-        err = (proc.stderr or proc.stdout or "yt-dlp failed").strip()
-        raise RuntimeError(err)
-    return json.loads(proc.stdout)
-
-
 @app.post("/api/info")
 def get_video_info(payload: InfoRequest):
-    try:
-        info = extract_info_via_cli(str(payload.url))
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=f"Could not fetch video info: {exc}") from exc
+    cmd = [*yt_base_cmd(), "--dump-single-json", str(payload.url)]
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=yt_env(), timeout=35)
+    if proc.returncode != 0 or not proc.stdout.strip():
+        err = (proc.stderr or proc.stdout or "yt-dlp failed").strip()
+        raise HTTPException(status_code=400, detail=f"Could not fetch video info: {err}")
 
+    info = json.loads(proc.stdout)
     formats = info.get("formats") or []
 
-    # Direct muxed (video + audio together) and video-only streams
+    audio_only = [
+        f for f in formats
+        if f.get("acodec") not in (None, "none")
+        and f.get("vcodec") in (None, "none")
+        and f.get("url")
+    ]
+    audio_only.sort(key=lambda f: (1 if f.get("ext") == "m4a" else 0, float(f.get("abr") or 0)), reverse=True)
+    best_audio_bytes = int((audio_only[0].get("filesize") or audio_only[0].get("filesize_approx") or 0)) if audio_only else 0
+
     by_height: dict[int, dict] = {}
     for f in formats:
         h = f.get("height")
@@ -104,7 +135,7 @@ def get_video_info(payload: InfoRequest):
         if h not in [2160, 1440, 1080, 720, 480, 360, 240, 144]:
             continue
         has_audio = f.get("acodec") not in (None, "none")
-        score = (1 if has_audio else 0, 1 if f.get("ext") == "mp4" else 0, float(f.get("tbr") or 0))
+        score = (1 if f.get("ext") == "mp4" else 0, 1 if has_audio else 0, float(f.get("tbr") or 0))
         existing = by_height.get(h)
         if not existing or score > existing["_score"]:
             by_height[h] = {**f, "_score": score, "_has_audio": has_audio}
@@ -112,55 +143,45 @@ def get_video_info(payload: InfoRequest):
     video_formats = []
     for h in sorted(by_height.keys(), reverse=True):
         f = by_height[h]
+        has_audio = bool(f["_has_audio"])
         video_formats.append(
             {
                 "height": h,
                 "label": quality_tag(h),
-                "ext": (f.get("ext") or "mp4").upper(),
-                "size_mb": size_mb(f),
-                "has_audio": bool(f["_has_audio"]),
-                "direct_url": f["url"],
+                "ext": "MP4",
+                "size_mb": size_mb(f, 0 if has_audio else best_audio_bytes),
+                "needs_processing": True,
             }
         )
 
-    audio_only = [
-        f for f in formats
-        if f.get("acodec") not in (None, "none")
-        and f.get("vcodec") in (None, "none")
-        and f.get("url")
+    audio_formats = [
+        {
+            "id": "mp3-192",
+            "format_type": "mp3",
+            "label": "MP3 · 192 kbps",
+            "ext": "MP3",
+            "size_mb": round((float(info.get("duration") or 0) * 192 * 1000 / 8) / (1024 * 1024), 2)
+            if info.get("duration")
+            else None,
+        },
+        {
+            "id": "m4a-best",
+            "format_type": "m4a",
+            "label": "M4A · Original AAC",
+            "ext": "M4A",
+            "size_mb": round(best_audio_bytes / (1024 * 1024), 2) if best_audio_bytes else None,
+        },
     ]
-    audio_only.sort(key=lambda f: float(f.get("abr") or 0), reverse=True)
-
-    audio_formats = []
-    seen_abr = set()
-    for f in audio_only:
-        abr = int(round(float(f.get("abr") or 0)))
-        if abr in seen_abr or abr <= 0:
-            continue
-        seen_abr.add(abr)
-        audio_formats.append(
-            {
-                "id": f.get("format_id"),
-                "label": f"{abr} kbps",
-                "ext": (f.get("ext") or "m4a").upper(),
-                "size_mb": size_mb(f),
-                "direct_url": f["url"],
-            }
-        )
-        if len(audio_formats) >= 6:
-            break
 
     raw_subs = info.get("subtitles") or {}
-    subtitles = []
-    for lang, items in list(raw_subs.items())[:12]:
-        first = items[0] if items else {}
-        subtitles.append(
-            {
-                "lang": lang,
-                "name": first.get("name") or lang,
-                "direct_url": first.get("url") or "",
-            }
-        )
+    subtitles = [
+        {
+            "lang": lang,
+            "name": (items[0].get("name") if items else lang) or lang,
+            "direct_url": (items[0].get("url") if items else "") or "",
+        }
+        for lang, items in list(raw_subs.items())[:12]
+    ]
 
     return {
         "id": info.get("id"),
@@ -175,3 +196,184 @@ def get_video_info(payload: InfoRequest):
         "audio_formats": audio_formats,
         "subtitles": subtitles,
     }
+
+
+def run_prepare_job(job_id: str, url: str, format_type: str, quality: int):
+    job_dir = JOBS_ROOT / job_id
+    job_dir.mkdir(parents=True, exist_ok=True)
+    out_template = str(job_dir / "%(title).80s.%(ext)s")
+
+    cmd = [*yt_base_cmd(), "--newline", "-o", out_template]
+    if format_type == "mp3":
+        cmd.extend(["-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "192K"])
+    elif format_type == "m4a":
+        cmd.extend(["-f", "bestaudio[ext=m4a]/bestaudio/best", "-x", "--audio-format", "m4a"])
+    else:
+        cmd.extend(
+            [
+                "-f",
+                f"bv*[height<={quality}][ext=mp4]+ba[ext=m4a]/bv*[height<={quality}]+ba/b[height<={quality}]/bv*+ba/b",
+                "--merge-output-format",
+                "mp4",
+            ]
+        )
+    cmd.append(url)
+
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        env=yt_env(),
+    )
+    with JOBS_LOCK:
+        if job_id in JOBS:
+            JOBS[job_id]["proc"] = proc
+
+    stream_idx = 0
+    last_lines: list[str] = []
+
+    try:
+        assert proc.stdout is not None
+        for raw_line in proc.stdout:
+            line = raw_line.strip()
+            if not line:
+                continue
+            last_lines.append(line)
+            if len(last_lines) > 12:
+                last_lines.pop(0)
+
+            with JOBS_LOCK:
+                job = JOBS.get(job_id)
+                if not job or job["status"] == "cancelled":
+                    break
+
+                if "[download] Destination:" in line:
+                    stream_idx += 1
+                    if format_type == "mp4":
+                        job["status"] = "video" if stream_idx == 1 else "audio"
+                    else:
+                        job["status"] = "audio"
+                elif "[Merger]" in line or "[ExtractAudio]" in line or "Merging formats" in line:
+                    job["status"] = "merge"
+                    job["progress"] = max(job["progress"], 92)
+                else:
+                    m = re.search(r"\[download\]\s+(\d+(?:\.\d+)?)%", line)
+                    if m:
+                        pct = float(m.group(1))
+                        if format_type == "mp4":
+                            if stream_idx <= 1:
+                                job["status"] = "video"
+                                job["progress"] = int(pct * 0.65)
+                            else:
+                                job["status"] = "audio"
+                                job["progress"] = 65 + int(pct * 0.25)
+                        else:
+                            job["status"] = "audio"
+                            job["progress"] = int(pct * 0.85)
+
+        rc = proc.wait()
+        with JOBS_LOCK:
+            job = JOBS.get(job_id)
+            if not job or job["status"] == "cancelled":
+                shutil.rmtree(job_dir, ignore_errors=True)
+                return
+
+            if rc != 0:
+                job["status"] = "error"
+                job["error"] = " | ".join(last_lines[-3:]) or "Processing failed"
+                shutil.rmtree(job_dir, ignore_errors=True)
+                return
+
+            files = [p for p in job_dir.iterdir() if p.is_file()]
+            if not files:
+                job["status"] = "error"
+                job["error"] = "Output file was not created"
+                shutil.rmtree(job_dir, ignore_errors=True)
+                return
+
+            target = files[0]
+            job["file_path"] = str(target)
+            job["filename"] = f"{sanitize_filename(target.stem)}{target.suffix}"
+            job["status"] = "done"
+            job["progress"] = 100
+    except Exception as exc:
+        with JOBS_LOCK:
+            if job_id in JOBS:
+                JOBS[job_id]["status"] = "error"
+                JOBS[job_id]["error"] = str(exc)
+        shutil.rmtree(job_dir, ignore_errors=True)
+
+
+@app.post("/api/prepare")
+def prepare_download(payload: PrepareRequest):
+    job_id = uuid.uuid4().hex
+    with JOBS_LOCK:
+        JOBS[job_id] = {
+            "status": "video" if payload.format_type == "mp4" else "audio",
+            "progress": 2,
+            "file_path": None,
+            "filename": None,
+            "error": None,
+            "proc": None,
+        }
+
+    t = threading.Thread(
+        target=run_prepare_job,
+        args=(job_id, str(payload.url), payload.format_type, payload.quality),
+        daemon=True,
+    )
+    t.start()
+    return {"job_id": job_id}
+
+
+@app.get("/api/job/{job_id}")
+def get_job_status(job_id: str):
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            raise HTTPException(status_code=404, detail="Job not found")
+        return {
+            "status": job["status"],
+            "progress": job["progress"],
+            "filename": job["filename"],
+            "error": job["error"],
+        }
+
+
+@app.post("/api/job/{job_id}/cancel")
+def cancel_job(job_id: str):
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return {"ok": True}
+        job["status"] = "cancelled"
+        proc = job.get("proc")
+        if proc and proc.poll() is None:
+            proc.terminate()
+    shutil.rmtree(JOBS_ROOT / job_id, ignore_errors=True)
+    return {"ok": True}
+
+
+def cleanup_job(job_id: str):
+    with JOBS_LOCK:
+        JOBS.pop(job_id, None)
+    shutil.rmtree(JOBS_ROOT / job_id, ignore_errors=True)
+
+
+@app.get("/api/job/{job_id}/file")
+def download_prepared_file(job_id: str, background_tasks: BackgroundTasks):
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job or job["status"] != "done" or not job["file_path"]:
+            raise HTTPException(status_code=404, detail="File not ready")
+        file_path = Path(job["file_path"])
+        filename = job["filename"] or file_path.name
+
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="File missing")
+
+    ext = file_path.suffix.lower()
+    media_type = "audio/mpeg" if ext == ".mp3" else "audio/mp4" if ext == ".m4a" else "video/mp4"
+    background_tasks.add_task(cleanup_job, job_id)
+    return FileResponse(path=file_path, media_type=media_type, filename=filename)
