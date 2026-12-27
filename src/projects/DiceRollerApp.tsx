@@ -99,7 +99,7 @@ export default function DiceRollerApp() {
   )
 
   useEffect(() => {
-    document.title = 'RollCraft — 3D Dice Studio'
+    document.title = 'RollCraft - 3D Dice Studio'
     return () => {
       document.title = 'David - software engineer'
     }
@@ -650,7 +650,7 @@ export default function DiceRollerApp() {
             </div>
 
             {history.length === 0 ? (
-              <p className="dr-drawer-empty">No rolls yet — click the stage or press Spacebar.</p>
+              <p className="dr-drawer-empty">No rolls yet. Click the stage or press Spacebar.</p>
             ) : (
               <div className="dr-drawer-list">
                 {history.map((item) => (

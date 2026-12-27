@@ -5,6 +5,7 @@ import { getCoverIconAt, loadDuoIllustrations, renderCoverSpread, renderOpenSpre
 import { FoldablePhone, PhoneBackground, useFoldablePhone } from './iphone-duo/FoldablePhone'
 import { getProjectArtwork, getProjectBackdrop, isPhonePortraitProject, SelectedWorkCarousel, type CarouselProject } from './SelectedWorkCarousel'
 import { BuiltProjectsSection } from './BuiltProjectsSection'
+import { ProjectInquiryModal } from './ProjectInquiryModal'
 import { ScrollCue } from './ScrollCue'
 import { createStoryLiveScreen } from './story-canvas'
 import { ToolLogo } from './ToolLogos'
@@ -21,14 +22,14 @@ const projects: Project[] = [
     title: 'Careerflow',
     subtitle: 'AI Resume & Application Tailoring Workspace',
     description:
-      'An AI-powered job application workspace built with Next.js, Supabase, and OpenAI—parsing uploaded PDF/DOCX CVs, matching requirements against job descriptions, and drafting role-specific resumes and cover letters without inventing experience.',
+      'An AI-powered job application workspace built with Next.js, Supabase, and OpenAI, parsing uploaded PDF/DOCX CVs, matching requirements against job descriptions, and drafting role-specific resumes and cover letters without inventing experience.',
     stack: ['Next.js', 'TypeScript', 'React', 'REST APIs', 'AI agent workflows'],
     type: 'Full-Stack · AI',
     url: 'https://idavid.dev/careerflow',
   },
   {
     id: 'youtube-downloader',
-    title: 'YTDL — YouTube Downloader',
+    title: 'YTDL: YouTube Downloader',
     subtitle: 'FastAPI · yt-dlp · FFmpeg on VPS',
     description: 'Full-stack YouTube video and audio extractor backed by a Python FastAPI + yt-dlp + FFmpeg worker running on a dedicated VPS, streaming 1080p/4K MP4 and 192kbps MP3 directly to the browser.',
     stack: ['Python', 'FastAPI', 'REST APIs', 'TypeScript', 'React'],
@@ -85,7 +86,7 @@ const projects: Project[] = [
     id: 'invoice-generator',
     title: 'Invoice Generator',
     subtitle: 'Python Invoice Generator · Decimal & PDF Engine',
-    description: 'A clean, interactive invoice studio backed by a Python REST API—supporting logo uploads, customizable header designs, multi-currency billing, flexible %/flat tax & discounts, and pure-Python binary PDF generation.',
+    description: 'A clean, interactive invoice studio backed by a Python REST API, supporting logo uploads, customizable header designs, multi-currency billing, flexible %/flat tax & discounts, and pure-Python binary PDF generation.',
     stack: ['Python', 'REST APIs', 'TypeScript', 'React', 'HTML', 'CSS'],
     type: 'SaaS Tool · Python',
     url: 'https://idavid.dev/invoiceGenerator',
@@ -94,7 +95,7 @@ const projects: Project[] = [
     id: 'qr-studio',
     title: 'QR Studio',
     subtitle: 'Python Vector QR Encoder · ISO/IEC 18004',
-    description: 'A customizable QR code studio powered by a zero-dependency Python Reed-Solomon encoder—supporting URL, Wi-Fi, vCard, and Email payloads with styled modules, gradients, center logo cutouts, and SVG/PNG exports.',
+    description: 'A customizable QR code studio powered by a zero-dependency Python Reed-Solomon encoder, supporting URL, Wi-Fi, vCard, and Email payloads with styled modules, gradients, center logo cutouts, and SVG/PNG exports.',
     stack: ['Python', 'REST APIs', 'TypeScript', 'React', 'HTML', 'CSS'],
     type: 'SaaS Tool · Python',
     url: 'https://idavid.dev/qr',
@@ -103,7 +104,7 @@ const projects: Project[] = [
     id: 'sydhustle',
     title: 'sydHustle',
     subtitle: 'Service marketplace · iOS, Android & Backend',
-    description: 'A two-sided mobile marketplace for getting tasks done and finding paid work—post requests, discover skilled providers nearby, chat in-app, moderate content, and settle payments through an integrated wallet.',
+    description: 'A two-sided mobile marketplace for getting tasks done and finding paid work: post requests, discover skilled providers nearby, chat in-app, moderate content, and settle payments through an integrated wallet.',
     stack: ['React Native', 'Expo', 'Node.js', 'Express', 'REST APIs', 'Webhooks', 'OpenAI Moderation API'],
     type: 'Live marketplace',
     url: 'https://sydhustle.com',
@@ -121,7 +122,7 @@ const projects: Project[] = [
     id: 'stakewell',
     title: 'Stakewell',
     subtitle: 'Prediction markets & Python quant forecaster',
-    description: 'A real-time prediction market and quantitative forecasting platform powered by Python—combining live Polymarket YES/NO odds, interactive USDC order tickets, and 90-day Bear/Base/Bull volatility cones.',
+    description: 'A real-time prediction market and quantitative forecasting platform powered by Python, combining live Polymarket YES/NO odds, interactive USDC order tickets, and 90-day Bear/Base/Bull volatility cones.',
     stack: ['Python', 'REST APIs', 'TypeScript', 'React', 'Motion', 'API integration'],
     type: 'Web3 · Quant',
     url: 'https://idavid.dev/stakewell',
@@ -139,7 +140,7 @@ const projects: Project[] = [
     id: 'gooey-text',
     title: 'Gooey Text',
     subtitle: 'Interactive typography · Fluid WebGL motion',
-    description: 'An interactive typography experiment exploring fluid, morphing letterforms—combining creative shader motion with smooth 60fps front-end engineering.',
+    description: 'An interactive typography experiment exploring fluid, morphing letterforms, combining creative shader motion with smooth 60fps front-end engineering.',
     stack: ['HTML', 'CSS', 'Three.js', 'Motion', 'WebGL'],
     type: 'Creative engineering',
     url: 'https://idavid.dev/gooey-text',
@@ -164,7 +165,7 @@ const projects: Project[] = [
   },
   {
     id: 'video-converter',
-    title: 'LocalMux — MKV to MP4',
+    title: 'LocalMux: MKV to MP4',
     subtitle: '100% local in-browser video converter · WebAssembly',
     description: 'Privacy-first client-side video converter powered by FFmpeg WebAssembly in a Web Worker. Remuxes MKV, WebM, MOV, and AVI streams to MP4 losslessly on-device so videos never leave your browser.',
     stack: ['TypeScript', 'React', 'Vite', 'HTML', 'CSS'],
@@ -423,6 +424,7 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [deviceReady, setDeviceReady] = useState(false)
   const [storyFullscreen, setStoryFullscreen] = useState(false)
+  const [inquiryOpen, setInquiryOpen] = useState(false)
   const skipHello = (() => {
     if (typeof window === 'undefined') return false
     if (Boolean((document as Document & { wasDiscarded?: boolean }).wasDiscarded)) return true
@@ -1061,6 +1063,7 @@ export default function App() {
 
       <BuiltProjectsSection
         projects={projects}
+        onOpenInquiry={() => setInquiryOpen(true)}
         onInspectProject={project => {
           const match = toolFolders.find(folder => folder.tools.some(tool => project.stack.includes(tool)))
           if (match) {
@@ -1124,9 +1127,10 @@ export default function App() {
       />
 
       <section className="contact-section" id="contact">
-        <div className="contact-inner"><p className="eyebrow">Have something in mind?</p><h2>Let’s make it<br /><span>mean something.</span></h2><a className="contact-link" href="mailto:hello@idavid.dev">Start a conversation <span>↗</span></a></div>
+        <div className="contact-inner"><p className="eyebrow">Have something in mind?</p><h2>Let’s make it<br /><span>mean something.</span></h2><a className="contact-link" href="#contact" onClick={e => { e.preventDefault(); setInquiryOpen(true) }}>Start a conversation <span>↗</span></a></div>
         <div className="contact-bottom"><span>David - software engineer</span><div className="footer-links"><a href="mailto:hello@idavid.dev">Email</a><a href="https://t.me/iamdaviid" target="_blank" rel="noreferrer">Telegram</a><a href="https://www.linkedin.com/in/idevdavid" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/ozoneeT" target="_blank" rel="noreferrer">GitHub</a><a href="#top">Back to top ↑</a></div></div>
       </section>
+      <ProjectInquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
       <footer className="site-footer"><span>© {new Date().getFullYear()} iDavid</span><span>Made with curiosity and care.</span><span>Designed for people, not just pixels.</span></footer>
       {storyFullscreen && storyScreenRef.current && (
         <div

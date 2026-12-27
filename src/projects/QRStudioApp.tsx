@@ -56,7 +56,7 @@ export default function QRStudioApp() {
   const logoInputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
-    document.title = 'QR Studio — Python Vector QR Generator'
+    document.title = 'QR Studio - Python Vector QR Generator'
     return () => {
       document.title = 'David - software engineer'
     }

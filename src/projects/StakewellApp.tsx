@@ -565,8 +565,8 @@ export default function StakewellApp() {
 
   useEffect(() => {
     document.title = selectedCoinId
-      ? `${coinDetail.pair} — ${coinDetail.name} · Stakewell`
-      : 'Stakewell — Crypto Market & Python Prediction'
+      ? `${coinDetail.pair} - ${coinDetail.name} · Stakewell`
+      : 'Stakewell - Crypto Market & Python Prediction'
     return () => { document.title = 'David - software engineer' }
   }, [selectedCoinId, coinDetail.pair, coinDetail.name])
 

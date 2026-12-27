@@ -510,7 +510,7 @@ export default function CampingPlanApp() {
   })
 
   useEffect(() => {
-    document.title = detailMode && selectedSite ? `${selectedSite.name} — CampingPlan` : 'CampingPlan'
+    document.title = detailMode && selectedSite ? `${selectedSite.name} - CampingPlan` : 'CampingPlan'
     return () => { document.title = 'David - software engineer' }
   }, [detailMode, selectedSite])
 
@@ -778,11 +778,11 @@ export default function CampingPlanApp() {
           <div>
             <div className="cp-sb-section-label">☀ WEATHER</div>
             <div className="cp-sb-weather" style={{ marginBottom: 8 }}>
-              <span>🔥 Fire Danger: <strong>Low</strong> — Campfires likely permitted</span>
+              <span>🔥 Fire Danger: <strong>Low</strong> · Campfires likely permitted</span>
             </div>
             {minLow <= 2 && (
               <div className="cp-sb-weather" style={{ background: '#f8dfd6', color: '#8f341a', marginBottom: 10 }}>
-                <span>🌡 Cold nights expected ({minLow}°C) — Pack a 4-season sleeping bag.</span>
+                <span>🌡 Cold nights expected ({minLow}°C) · Pack a 4-season sleeping bag.</span>
               </div>
             )}
 

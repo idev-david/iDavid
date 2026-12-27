@@ -136,7 +136,7 @@ export default function SoundwaveApp() {
   })
 
   useEffect(() => {
-    document.title = 'Soundwave — Music Streaming'
+    document.title = 'Soundwave - Music Streaming'
     return () => {
       document.title = 'David - software engineer'
     }
@@ -357,7 +357,7 @@ export default function SoundwaveApp() {
                 <div>
                   <p className="sw-hero-kicker">Featured Playlist</p>
                   <h1>{activePlaylist.title}</h1>
-                  <p>{activePlaylist.subtitle} — Live 30-second high-definition previews streamed directly via API integration.</p>
+                  <p>{activePlaylist.subtitle} · Live 30-second high-definition previews streamed directly via API integration.</p>
                   <div className="sw-hero-actions">
                     <button
                       type="button"

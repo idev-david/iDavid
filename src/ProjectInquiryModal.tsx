@@ -104,7 +104,7 @@ export function ProjectInquiryModal({ open, onClose }: ProjectInquiryModalProps)
               <div className="inquiry-success">
                 <div className="inquiry-success-icon" aria-hidden="true">✓</div>
                 <h4>Inquiry sent</h4>
-                <p>Thanks for reaching out—your message has been delivered to hello@idavid.dev. I’ll reply soon.</p>
+                <p>Thanks for reaching out, your message has been delivered to hello@idavid.dev. I’ll reply soon.</p>
                 <button
                   type="button"
                   className="built-btn built-btn-primary"

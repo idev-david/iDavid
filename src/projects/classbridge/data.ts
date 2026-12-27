@@ -820,7 +820,7 @@ export const PORTAL_MESSAGES: PortalMessage[] = [
     role: 'Subject Teacher',
     initials: 'KM',
     avatarColor: '#D97706',
-    subject: 'Literature Room Preparation — Poetry Recitation',
+    subject: 'Literature Room Preparation: Poetry Recitation',
     preview: 'Please bring your graph notebook and protective eyewear ahead of Period 2...',
     body: [
       'Good morning Tobi,',
@@ -880,7 +880,7 @@ export const PORTAL_MESSAGES: PortalMessage[] = [
       'Hi everyone,',
       'Following last week’s heap visualizer submission, we’d love for you to demo your Python algorithm walkthrough at Friday’s Innovation Hub showcase.',
       'Reply here if you’d like the 1:35 PM slot.',
-      '— Mr. Balogun',
+      '- Mr. Balogun',
     ],
     time: 'Mar 12',
     category: 'Club',

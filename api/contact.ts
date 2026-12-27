@@ -65,7 +65,7 @@ export default async function handler(req: Request): Promise<Response> {
       from: fromAddress,
       to: [toAddress],
       reply_to: email,
-      subject: `New Project Inquiry (${projectType}) — ${name}`,
+      subject: `New Project Inquiry (${projectType}) - ${name}`,
       text: `Name: ${name}\nEmail: ${email}\nProject Type: ${projectType}\n\nMessage:\n${message}`,
     }),
   })

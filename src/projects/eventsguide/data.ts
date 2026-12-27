@@ -246,7 +246,7 @@ export const INITIAL_LUMO_EVENTS: LumaEvent[] = [
     gradient: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #f59e0b 100%)',
     posterTag: 'PITCH IDEA',
     description:
-      'Eight builders showcase live demos on the projector in 4 minutes flat—zero slide decks, real shipping products only.',
+      'Eight builders showcase live demos on the projector in 4 minutes flat. Zero slide decks, real shipping products only.',
   },
   {
     id: 'reading-night',

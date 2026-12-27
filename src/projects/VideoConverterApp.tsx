@@ -21,7 +21,7 @@ const FAQS = [
   },
   {
     q: 'What is remuxing vs re-encoding?',
-    a: 'Remuxing (-c copy) moves H.264/HEVC video and audio streams into an MP4 container without altering pixels—lossless and finished in seconds. Incompatible audio tracks automatically fall back to local AAC transcoding.',
+    a: 'Remuxing (-c copy) moves H.264/HEVC video and audio streams into an MP4 container without altering pixels, lossless and finished in seconds. Incompatible audio tracks automatically fall back to local AAC transcoding.',
   },
   {
     q: 'Is there a file size limit?',
@@ -55,7 +55,7 @@ export default function VideoConverterApp() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
 
   useEffect(() => {
-    document.title = 'LocalMux — Local Video Converter'
+    document.title = 'LocalMux - Local Video Converter'
     return () => {
       document.title = 'David - software engineer'
     }
@@ -261,7 +261,7 @@ export default function VideoConverterApp() {
           <span className="vc-eyebrow">ZERO-UPLOAD · WEBASSEMBLY ENGINE</span>
           <h1>Local Video Converter</h1>
           <p>
-            Remux MKV, WebM, MOV, or AVI to MP4 directly inside your browser. Lossless stream copy when compatible—your
+            Remux MKV, WebM, MOV, or AVI to MP4 directly inside your browser. Lossless stream copy when compatible, so your
             files never leave your device.
           </p>
         </section>
@@ -483,7 +483,7 @@ export default function VideoConverterApp() {
           </div>
 
           <div className="vc-privacy-foot">
-            <span aria-hidden="true">🛡</span> Converted locally — videos never leave your device
+            <span aria-hidden="true">🛡</span> Converted locally. Videos never leave your device
           </div>
         </section>
 

@@ -100,7 +100,7 @@ export default function EventsGuideApp() {
   const activePortal = PORTAL_THEMES[portalIdx]
 
   useEffect(() => {
-    document.title = 'LUMO — Delightful events start here'
+    document.title = 'LUMO - Delightful events start here'
     return () => {
       document.title = 'David - software engineer'
     }
@@ -644,7 +644,7 @@ export default function EventsGuideApp() {
             <button type="button" onClick={() => setCreateOpen(true)}>Create</button>
             <a href="/">Back to iDavid</a>
           </div>
-          <span className="lumo-footer-copy">LUMO — Luma Replica</span>
+          <span className="lumo-footer-copy">LUMO - Luma Replica</span>
         </div>
       </footer>
 

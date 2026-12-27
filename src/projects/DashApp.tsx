@@ -247,7 +247,7 @@ export default function DashApp() {
   }, [])
 
   useEffect(() => {
-    document.title = 'Dash 3D — WebGL Arcade Racer'
+    document.title = 'Dash 3D - WebGL Arcade Racer'
     return () => {
       clearCountdownTimers()
       document.title = 'David - software engineer'

@@ -30,12 +30,13 @@ type BuiltFilter = 'all' | 'live' | 'mobile' | 'backend'
 interface BuiltProjectsSectionProps {
   projects: CarouselProject[]
   onInspectProject: (project: CarouselProject) => void
+  onOpenInquiry?: () => void
 }
 
-export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjectsSectionProps) {
+export function BuiltProjectsSection({ projects, onInspectProject, onOpenInquiry }: BuiltProjectsSectionProps) {
   const [filter, setFilter] = useState<BuiltFilter>('all')
   const [ctaHovered, setCtaHovered] = useState(false)
-  const [inquiryOpen, setInquiryOpen] = useState(false)
+  const [localInquiryOpen, setLocalInquiryOpen] = useState(false)
 
   const filtered = projects.filter((p) => {
     if (filter === 'all') return true
@@ -55,7 +56,7 @@ export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjec
         </div>
         <div className="built-header-right">
           <p className="section-aside">
-            Every project crafted end to end—inspect the artwork, tools used, and live builds.
+            Every project crafted end to end. Inspect the artwork, tools used, and live builds.
           </p>
           <div className="built-filter-bar" role="tablist" aria-label="Filter projects">
             {(
@@ -189,7 +190,7 @@ export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjec
           <p className="built-closing-eyebrow">Beyond this list</p>
           <h3>This isn’t the end of what I’ve built.</h3>
           <p>
-            Most of my work is confidential under NDA, still evolving privately on GitHub, archived, or retired—yet
+            Most of my work is confidential under NDA, still evolving privately on GitHub, archived, or retired, yet
             every build sharpened how I engineer. Reach out and let’s create something remarkable for your project too.
           </p>
           <span className="built-closing-cta-spacer" aria-hidden="true" />
@@ -200,9 +201,9 @@ export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjec
           <div className="built-closing-portal-mesh" />
           <div className="built-closing-inner is-portal">
             <p className="built-closing-eyebrow">Great decision</p>
-            <h3>YES — that’s the right choice to make.</h3>
+            <h3>YES, that’s the right choice to make.</h3>
             <p>
-              Let’s turn your idea into something fast, refined, and built to stand out—send a message and let’s make
+              Let’s turn your idea into something fast, refined, and built to stand out. Send a message and let’s make
               magic happen.
             </p>
             <span className="built-closing-cta-spacer" aria-hidden="true" />
@@ -212,7 +213,7 @@ export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjec
         <button
           type="button"
           className="built-btn built-btn-primary built-closing-cta"
-          onClick={() => setInquiryOpen(true)}
+          onClick={() => (onOpenInquiry ? onOpenInquiry() : setLocalInquiryOpen(true))}
           onMouseEnter={() => setCtaHovered(true)}
           onMouseLeave={() => setCtaHovered(false)}
           onFocus={() => setCtaHovered(true)}
@@ -222,7 +223,9 @@ export function BuiltProjectsSection({ projects, onInspectProject }: BuiltProjec
         </button>
       </motion.div>
 
-      <ProjectInquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
+      {!onOpenInquiry && (
+        <ProjectInquiryModal open={localInquiryOpen} onClose={() => setLocalInquiryOpen(false)} />
+      )}
 
       <div className="section-scroll-cue">
         <ScrollCue sectionId="built" targetId="skills" label="Scroll down to expertise" />

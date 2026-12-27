@@ -77,7 +77,7 @@ export default function YoutubeDownloaderApp() {
   const [activeJob, setActiveJob] = useState<ActiveJob | null>(null)
 
   useEffect(() => {
-    document.title = 'YouTube Downloader — YTDL'
+    document.title = 'YouTube Downloader - YTDL'
     return () => {
       document.title = 'David - software engineer'
     }

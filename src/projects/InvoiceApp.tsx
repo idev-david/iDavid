@@ -202,7 +202,7 @@ export default function InvoiceApp() {
   const logoInputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
-    document.title = 'Invoice Generator — Python PDF Studio'
+    document.title = 'Invoice Generator - Python PDF Studio'
     return () => {
       document.title = 'David - software engineer'
     }

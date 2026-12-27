@@ -437,15 +437,15 @@ export default function ClassBridgeApp() {
     if (!q) return
     const nowLabel = 'Just now'
     const lower = q.toLowerCase()
-    let answer = `With your ${data.shortLabel} average at ${data.average}%, dedicating 70% of revision to ${data.focusSubjects.join(' & ')} yields the fastest class position improvement—adding +${boost}% projects ${data.simulatedAverage}% (position #${data.projectedRank} of ${data.classSize}).`
+    let answer = `With your ${data.shortLabel} average at ${data.average}%, dedicating 70% of revision to ${data.focusSubjects.join(' & ')} yields the fastest class position improvement, adding +${boost}% and projecting ${data.simulatedAverage}% (position #${data.projectedRank} of ${data.classSize}).`
 
     if (lower.includes('weakest') || lower.includes('focus')) {
       const lowest = [...data.subjects].sort((a, b) => a.total - b.total)[0]
       answer = `${lowest.name} (${lowest.total}%, ${lowest.grade}) is currently your highest-leverage opportunity. Focus on ${lowest.modules.join(', ')}. ${lowest.teacher} recommends: "${lowest.remark}"`
     } else if (lower.includes('weekend')) {
-      answer = `Weekend blueprint: Sat 09:30 AM — 50m ${data.focusSubjects[0]} timed set; Sat 11:00 AM — 45m ${data.focusSubjects[1]} lab diagram recap; Sun 04:00 PM — 30m mixed quiz covering Economics & Government. Total load: 2h 05m.`
+      answer = `Weekend blueprint: Sat 09:30 AM (50m ${data.focusSubjects[0]} timed set), Sat 11:00 AM (45m ${data.focusSubjects[1]} lab diagram recap), Sun 04:00 PM (30m mixed quiz covering Economics & Government). Total load: 2h 05m.`
     } else if (lower.includes('term 1') || lower.includes('compare') || lower.includes('summarize')) {
-      answer = `Term 2 shows strong upward momentum: cumulative average rose from 77.6% (Term 1, #6) to 81.9% (Term 2, #4) — a +4.3 point climb. Christian Religious Studies leads at 95% (#1 in cohort) while Visual Arts reached 89% (#2).`
+      answer = `Term 2 shows strong upward momentum: cumulative average rose from 77.6% (Term 1, #6) to 81.9% (Term 2, #4), a +4.3 point climb. Christian Religious Studies leads at 95% (#1 in cohort) while Visual Arts reached 89% (#2).`
     } else if (lower.includes('#2') || lower.includes('rank') || lower.includes('move')) {
       answer = `To climb from #4 to #2, you need roughly +2.1 average points overall (+15 combined subject marks). Raising History (68% → 77%) and Literature in English (71% → 78%) closes that gap completely without altering your top-performing subjects.`
     }
@@ -1436,7 +1436,7 @@ export default function ClassBridgeApp() {
                       <article className="cb-card cb-streak-card">
                         <span className="cb-kpi-label">Punctuality Streak</span>
                         <div className="cb-streak-num">14 <small>school days</small></div>
-                        <p>Consistent arrival between 07:38 AM and 07:52 AM — 12 minutes ahead of morning assembly.</p>
+                        <p>Consistent arrival between 07:38 AM and 07:52 AM, 12 minutes ahead of morning assembly.</p>
                         <div className="cb-streak-foot">Target threshold: ≥ 92% term attendance</div>
                       </article>
 
@@ -1470,7 +1470,7 @@ export default function ClassBridgeApp() {
                           <div
                             key={day.dayNumber}
                             className={`cb-heat-tile is-${day.status.toLowerCase()}`}
-                            title={`${day.weekday}, ${day.dateLabel} — ${day.note}${day.checkIn ? ` (${day.checkIn})` : ''}`}
+                            title={`${day.weekday}, ${day.dateLabel} · ${day.note}${day.checkIn ? ` (${day.checkIn})` : ''}`}
                           >
                             <span className="cb-heat-date">{day.dateLabel.replace('Feb ', 'F').replace('Mar ', 'M')}</span>
                             <strong>{day.status}</strong>
@@ -1834,7 +1834,7 @@ export default function ClassBridgeApp() {
                               type="button"
                               className="cb-filter-pill"
                               onClick={() => {
-                                setReplyDraft('Thank you for the update — noted and confirmed.')
+                                setReplyDraft('Thank you for the update. Noted and confirmed.')
                               }}
                             >
                               Quick Ack: Noted
