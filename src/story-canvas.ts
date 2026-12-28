@@ -176,6 +176,30 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
   let lastRaf = performance.now()
   let lastTickAt = -Infinity
   let lastActiveIdx = MAIN_START_INDEX
+  let lastClockSec = Math.floor(Date.now() / 1000)
+
+  function formatDigitalClock(nowMs: number, timeZone?: string) {
+    const opts: Intl.DateTimeFormatOptions = {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+      ...(timeZone ? { timeZone } : {}),
+    }
+    const parts = new Intl.DateTimeFormat('en-US', opts).formatToParts(nowMs)
+    const h = parts.find(p => p.type === 'hour')?.value ?? '12'
+    const m = parts.find(p => p.type === 'minute')?.value ?? '00'
+    const s = parts.find(p => p.type === 'second')?.value ?? '00'
+    const period = (parts.find(p => p.type === 'dayPeriod')?.value ?? '').toUpperCase()
+    const zone =
+      new Intl.DateTimeFormat('en-US', {
+        timeZoneName: 'short',
+        ...(timeZone ? { timeZone } : {}),
+      })
+        .formatToParts(nowMs)
+        .find(p => p.type === 'timeZoneName')?.value ?? ''
+    return { clock: `${h}:${m}:${s}`, period, zone }
+  }
 
   function getBufferedAhead(): number {
     const t = audio.currentTime || 0
@@ -599,6 +623,64 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     // ---------------- LEFT PANE: AUDIO CONTROLLER ----------------
     const leftX = 128
 
+    // Minimalist dual digital clock (Yours vs Mine) with live seconds
+    const clockNow = Date.now()
+    const yoursClock = formatDigitalClock(clockNow)
+    const mineClock = formatDigitalClock(clockNow, 'Africa/Lagos')
+    const clockCardW = 768
+    const clockColW = 368
+    const clockTopY = 148
+
+    const drawClockCol = (
+      colX: number,
+      label: string,
+      data: { clock: string; period: string; zone: string },
+    ) => {
+      ctx.fillStyle = muted
+      ctx.font = `600 20px ${SANS}`
+      ctx.fillText(label, colX, clockTopY + 24)
+
+      ctx.fillStyle = ink
+      ctx.font = `650 56px ui-monospace, SFMono-Regular, Menlo, monospace`
+      ctx.fillText(data.clock, colX, clockTopY + 90)
+      const cw = ctx.measureText(data.clock).width
+
+      if (data.period) {
+        ctx.fillStyle = muted
+        ctx.font = `600 22px ${SANS}`
+        ctx.fillText(data.period, colX + cw + 10, clockTopY + 90)
+      }
+    }
+
+    drawClockCol(leftX, `YOURS${yoursClock.zone ? ` · ${yoursClock.zone}` : ''}`, yoursClock)
+
+    // Subtle vertical divider
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(29,29,31,0.12)'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.moveTo(leftX + clockColW + 12, clockTopY + 8)
+    ctx.lineTo(leftX + clockColW + 12, clockTopY + 100)
+    ctx.stroke()
+
+    drawClockCol(leftX + clockColW + 44, `MINE · ${mineClock.zone || 'WAT'}`, mineClock)
+
+    // Bottom availability note
+    ctx.fillStyle = muted
+    ctx.font = `450 22px ${SANS}`
+    ctx.fillText(
+      'Time is not a limit for me — I can work anytime of the day using any time zone.',
+      leftX,
+      clockTopY + 150,
+    )
+
+    // Subtle horizontal rule separating clock block from title
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(29,29,31,0.08)'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.moveTo(leftX, clockTopY + 188)
+    ctx.lineTo(leftX + clockCardW, clockTopY + 188)
+    ctx.stroke()
+
     // Title
     ctx.fillStyle = ink
     ctx.font = `680 82px ${SANS}`
@@ -889,6 +971,12 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
       lastTickAt = now
       const dt = Math.min(0.05, Math.max(0.001, (now - lastRaf) / 1000))
       lastRaf = now
+
+      const nowSec = Math.floor(Date.now() / 1000)
+      if (nowSec !== lastClockSec) {
+        lastClockSec = nowSec
+        dirty = true
+      }
 
       const isPlayingNow = !audio.paused && !audio.ended && !rebuffering
       if (isPlayingNow !== playing) {
