@@ -587,10 +587,70 @@
 }
 
 @media (max-width: 640px) {
-  .yt-search-form,
-  .yt-media-preview {
-    grid-template-columns: 1fr;
+  .yt-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 14px;
+  }
+
+  .yt-shell {
+    padding: 28px 0 64px;
+    gap: 18px;
+  }
+
+  .yt-glass-card {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .yt-endpoint-row {
+    flex-direction: column;
+  }
+
+  .yt-endpoint-row input {
+    width: 100%;
+    font-size: 16px;
+  }
+
+  .yt-endpoint-row button {
+    width: 100%;
+    height: 40px;
+  }
+
+  .yt-search-form {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .yt-search-form input {
+    flex: none;
+    width: 100%;
+    font-size: 16px;
+  }
+
+  .yt-clear-btn,
+  .yt-search-form button[type='submit'] {
+    width: 100%;
+  }
+
+  .yt-media-preview {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .yt-tabs-bar button {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+
+  .yt-format-row {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .yt-proc-stages {
+    flex-wrap: wrap;
+    gap: 6px;
   }
 }

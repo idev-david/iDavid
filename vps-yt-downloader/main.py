@@ -11,12 +11,12 @@ import uuid
 from pathlib import Path
 from typing import Literal
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, HttpUrl
 
-app = FastAPI(title="iDavid YouTube Downloader API", version="4.0.0")
+app = FastAPI(title="iDavid YouTube Downloader API", version="4.1.0")
 
 allowed_origins = os.getenv("ALLOWED_ORIGINS", "*").split(",")
 app.add_middleware(
@@ -28,12 +28,18 @@ app.add_middleware(
 )
 
 COOKIES_FILE = os.getenv("YT_COOKIES_FILE", "").strip()
+COOKIES_DIR = os.getenv("YT_COOKIES_DIR", str(Path(__file__).resolve().parent / "cookies")).strip()
 PROXY_URL = os.getenv("YT_PROXY_URL", "").strip()
+ADMIN_TOKEN = os.getenv("YT_ADMIN_TOKEN", "").strip()
+COOKIE_COOLDOWN_SEC = float(os.getenv("YT_COOKIE_COOLDOWN_SEC", "21600"))
 JOBS_ROOT = Path(tempfile.gettempdir()) / "idavid-yt-jobs"
 JOBS_ROOT.mkdir(parents=True, exist_ok=True)
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
+COOKIES_LOCK = threading.Lock()
+REJECTED_COOKIES: dict[str, tuple[float, float]] = {}
+ACTIVE_COOKIE_INDEX = 0
 INFO_CACHE: dict[str, tuple[float, dict]] = {}
 INFO_CACHE_TTL = 900.0
 
@@ -46,6 +52,11 @@ class PrepareRequest(BaseModel):
     url: HttpUrl
     format_type: Literal["mp4", "mp3", "m4a"] = "mp4"
     quality: int = 720
+
+
+class CookieUploadRequest(BaseModel):
+    filename: str
+    content: str
 
 
 def sanitize_filename(name: str) -> str:
@@ -61,7 +72,115 @@ def yt_env() -> dict:
     return env
 
 
-def yt_base_cmd() -> list[str]:
+def list_cookie_files() -> list[Path]:
+    """Return all configured .txt cookie files from YT_COOKIES_DIR and YT_COOKIES_FILE."""
+    files: list[Path] = []
+    seen: set[Path] = set()
+    if COOKIES_DIR:
+        d = Path(COOKIES_DIR)
+        if d.is_dir():
+            for p in sorted(d.glob("*.txt")):
+                if p.is_file():
+                    rp = p.resolve()
+                    if rp not in seen:
+                        seen.add(rp)
+                        files.append(p)
+    if COOKIES_FILE:
+        p = Path(COOKIES_FILE)
+        if p.is_file():
+            rp = p.resolve()
+            if rp not in seen:
+                seen.add(rp)
+                files.append(p)
+    return files
+
+
+def _prune_rejected_cookies(files: list[Path]) -> list[Path]:
+    """Clear expired cooldowns or replaced files and return currently healthy cookie files."""
+    now = time.time()
+    healthy: list[Path] = []
+    for p in files:
+        key = str(p.resolve())
+        rec = REJECTED_COOKIES.get(key)
+        if rec is None:
+            healthy.append(p)
+            continue
+        rejected_at, recorded_mtime = rec
+        try:
+            current_mtime = p.stat().st_mtime
+        except OSError:
+            continue
+        if current_mtime != recorded_mtime or (now - rejected_at) >= COOKIE_COOLDOWN_SEC:
+            REJECTED_COOKIES.pop(key, None)
+            healthy.append(p)
+    return healthy
+
+
+def get_cookie_candidates() -> list[Path]:
+    """Return healthy cookie files ordered from the active index; falls back to oldest rejected if all failed."""
+    with COOKIES_LOCK:
+        files = list_cookie_files()
+        if not files:
+            return []
+        healthy = _prune_rejected_cookies(files)
+        if healthy:
+            start = ACTIVE_COOKIE_INDEX % len(healthy)
+            return healthy[start:] + healthy[:start]
+        # All cookies are in cooldown: try the oldest-rejected one as a last resort
+        oldest = min(
+            files,
+            key=lambda p: REJECTED_COOKIES.get(str(p.resolve()), (0.0, 0.0))[0],
+        )
+        return [oldest]
+
+
+def mark_cookie_rejected(cookie_path: Path | None) -> None:
+    """Mark a cookie file as rejected and advance the active index to the next healthy cookie."""
+    global ACTIVE_COOKIE_INDEX
+    if cookie_path is None:
+        return
+    with COOKIES_LOCK:
+        key = str(cookie_path.resolve())
+        try:
+            mtime = cookie_path.stat().st_mtime
+        except OSError:
+            mtime = 0.0
+        REJECTED_COOKIES[key] = (time.time(), mtime)
+        ACTIVE_COOKIE_INDEX += 1
+
+
+def get_cookie_pool_status() -> dict:
+    with COOKIES_LOCK:
+        files = list_cookie_files()
+        healthy = _prune_rejected_cookies(files)
+        active = healthy[ACTIVE_COOKIE_INDEX % len(healthy)].name if healthy else None
+        return {
+            "total": len(files),
+            "healthy": len(healthy),
+            "rejected": len(files) - len(healthy),
+            "active": active,
+            "files": [
+                {
+                    "name": p.name,
+                    "healthy": p in healthy,
+                }
+                for p in files
+            ],
+        }
+
+
+def is_cookie_rejection_error(text: str) -> bool:
+    low = text.lower()
+    return (
+        "sign in to confirm you" in low
+        or "confirm you're not a bot" in low
+        or "confirm you\u2019re not a bot" in low
+        or "use --cookies" in low
+        or "cookies are no longer valid" in low
+    )
+
+
+def yt_base_cmd(cookie_path: Path | None = None) -> list[str]:
     yt_dlp_bin = str(Path(__file__).resolve().parent / ".venv" / "bin" / "yt-dlp")
     if not Path(yt_dlp_bin).is_file():
         yt_dlp_bin = "yt-dlp"
@@ -74,8 +193,8 @@ def yt_base_cmd() -> list[str]:
     ]
     if Path("/usr/local/bin/deno").is_file():
         cmd.extend(["--js-runtimes", "deno:/usr/local/bin/deno"])
-    if COOKIES_FILE and Path(COOKIES_FILE).is_file():
-        cmd.extend(["--cookies", COOKIES_FILE])
+    if cookie_path and cookie_path.is_file():
+        cmd.extend(["--cookies", str(cookie_path)])
     if PROXY_URL:
         cmd.extend(["--proxy", PROXY_URL])
     return cmd
@@ -102,12 +221,57 @@ def size_mb(fmt: dict, extra_bytes: int = 0) -> float | None:
 
 @app.get("/health")
 def health():
+    pool = get_cookie_pool_status()
     return {
         "ok": True,
         "ffmpeg": shutil.which("ffmpeg") is not None,
         "deno": Path("/usr/local/bin/deno").is_file(),
-        "cookies_configured": bool(COOKIES_FILE and Path(COOKIES_FILE).is_file()),
+        "proxy_configured": bool(PROXY_URL),
+        "cookies_configured": pool["total"] > 0,
+        "cookies_total": pool["total"],
+        "cookies_healthy": pool["healthy"],
+        "active_cookie": pool["active"],
     }
+
+
+def _require_admin(authorization: str | None, x_admin_token: str | None) -> None:
+    if not ADMIN_TOKEN:
+        raise HTTPException(status_code=503, detail="YT_ADMIN_TOKEN is not configured on the server")
+    token = (x_admin_token or "").strip()
+    if not token and authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    if token != ADMIN_TOKEN:
+        raise HTTPException(status_code=401, detail="Invalid admin token")
+
+
+@app.post("/api/admin/cookies")
+def upload_cookie_file(
+    payload: CookieUploadRequest,
+    authorization: str | None = Header(default=None),
+    x_admin_token: str | None = Header(default=None),
+):
+    _require_admin(authorization, x_admin_token)
+    safe_name = Path(payload.filename).name
+    if not safe_name.endswith(".txt") or not re.fullmatch(r"[A-Za-z0-9._-]+", safe_name):
+        raise HTTPException(status_code=400, detail="Filename must be a valid .txt name (e.g. cookies1.txt)")
+    target_dir = Path(COOKIES_DIR or str(Path(__file__).resolve().parent / "cookies"))
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / safe_name
+    target.write_text(payload.content, encoding="utf-8")
+    with COOKIES_LOCK:
+        REJECTED_COOKIES.pop(str(target.resolve()), None)
+    return {"ok": True, "saved": safe_name, "pool": get_cookie_pool_status()}
+
+
+@app.post("/api/admin/cookies/reset")
+def reset_cookie_pool(
+    authorization: str | None = Header(default=None),
+    x_admin_token: str | None = Header(default=None),
+):
+    _require_admin(authorization, x_admin_token)
+    with COOKIES_LOCK:
+        REJECTED_COOKIES.clear()
+    return {"ok": True, "pool": get_cookie_pool_status()}
 
 
 def extract_video_id(url: str) -> str | None:
@@ -230,10 +394,20 @@ def get_video_info(payload: InfoRequest):
     except Exception:
         pass
 
-    cmd = [*yt_base_cmd(), "--dump-single-json", url_str]
-    proc = subprocess.run(cmd, capture_output=True, text=True, env=yt_env(), timeout=35)
-    if proc.returncode != 0 or not proc.stdout.strip():
+    candidates: list[Path | None] = list(get_cookie_candidates()) or [None]
+    proc = None
+    err = "yt-dlp failed"
+    for idx, cookie_path in enumerate(candidates):
+        cmd = [*yt_base_cmd(cookie_path), "--dump-single-json", url_str]
+        proc = subprocess.run(cmd, capture_output=True, text=True, env=yt_env(), timeout=35)
+        if proc.returncode == 0 and proc.stdout.strip():
+            break
         err = (proc.stderr or proc.stdout or "yt-dlp failed").strip()
+        if cookie_path is not None and is_cookie_rejection_error(err) and idx < len(candidates) - 1:
+            mark_cookie_rejected(cookie_path)
+            continue
+        raise HTTPException(status_code=400, detail=f"Could not fetch video info: {err}")
+    if proc is None or proc.returncode != 0 or not proc.stdout.strip():
         raise HTTPException(status_code=400, detail=f"Could not fetch video info: {err}")
 
     info = json.loads(proc.stdout)
@@ -341,109 +515,138 @@ def get_video_info(payload: InfoRequest):
 
 def run_prepare_job(job_id: str, url: str, format_type: str, quality: int):
     job_dir = JOBS_ROOT / job_id
-    job_dir.mkdir(parents=True, exist_ok=True)
     out_template = str(job_dir / "%(title).80s.%(ext)s")
-
-    cmd = [*yt_base_cmd(), "--newline", "-o", out_template]
-    if format_type == "mp3":
-        cmd.extend(["-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "192K"])
-    elif format_type == "m4a":
-        cmd.extend(["-f", "bestaudio[ext=m4a]/bestaudio/best", "-x", "--audio-format", "m4a"])
-    else:
-        cmd.extend(
-            [
-                "-f",
-                (
-                    f"bv*[height<={quality}][vcodec^=avc1]+ba[acodec^=mp4a]/"
-                    f"bv*[height<={quality}][ext=mp4][vcodec!^=av01][vcodec!^=vp9]+ba[ext=m4a]/"
-                    f"bv*[height<={quality}]+ba/b[height<={quality}]/bv*+ba/b"
-                ),
-                "--merge-output-format",
-                "mp4",
-                "--postprocessor-args",
-                "Merger:-movflags +faststart",
-            ]
-        )
-    cmd.append(url)
-
-    proc = subprocess.Popen(
-        cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        env=yt_env(),
-    )
-    with JOBS_LOCK:
-        if job_id in JOBS:
-            JOBS[job_id]["proc"] = proc
-
-    stream_idx = 0
-    last_lines: list[str] = []
+    candidates: list[Path | None] = list(get_cookie_candidates()) or [None]
 
     try:
-        assert proc.stdout is not None
-        for raw_line in proc.stdout:
-            line = raw_line.strip()
-            if not line:
-                continue
-            last_lines.append(line)
-            if len(last_lines) > 12:
-                last_lines.pop(0)
-
+        for attempt_idx, cookie_path in enumerate(candidates):
             with JOBS_LOCK:
                 job = JOBS.get(job_id)
                 if not job or job["status"] == "cancelled":
-                    break
+                    shutil.rmtree(job_dir, ignore_errors=True)
+                    return
+                job["status"] = "preparing"
+                job["progress"] = 0
 
-                if "[download] Destination:" in line:
-                    stream_idx += 1
-                    if format_type == "mp4":
-                        job["status"] = "video" if stream_idx == 1 else "audio"
-                    else:
-                        job["status"] = "audio"
-                elif "[Merger]" in line or "[ExtractAudio]" in line or "Merging formats" in line:
-                    job["status"] = "merge"
-                    job["progress"] = max(job["progress"], 92)
-                else:
-                    m = re.search(r"\[download\]\s+(\d+(?:\.\d+)?)%", line)
-                    if m:
-                        pct = float(m.group(1))
+            shutil.rmtree(job_dir, ignore_errors=True)
+            job_dir.mkdir(parents=True, exist_ok=True)
+
+            cmd = [*yt_base_cmd(cookie_path), "--newline", "-o", out_template]
+            if format_type == "mp3":
+                cmd.extend(["-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "192K"])
+            elif format_type == "m4a":
+                cmd.extend(["-f", "bestaudio[ext=m4a]/bestaudio/best", "-x", "--audio-format", "m4a"])
+            else:
+                cmd.extend(
+                    [
+                        "-f",
+                        (
+                            f"bv*[height<={quality}][vcodec^=avc1]+ba[acodec^=mp4a]/"
+                            f"bv*[height<={quality}][ext=mp4][vcodec!^=av01][vcodec!^=vp9]+ba[ext=m4a]/"
+                            f"bv*[height<={quality}]+ba/b[height<={quality}]/bv*+ba/b"
+                        ),
+                        "--merge-output-format",
+                        "mp4",
+                        "--postprocessor-args",
+                        "Merger:-movflags +faststart",
+                    ]
+                )
+            cmd.append(url)
+
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                env=yt_env(),
+            )
+            with JOBS_LOCK:
+                if job_id in JOBS:
+                    JOBS[job_id]["proc"] = proc
+
+            stream_idx = 0
+            last_lines: list[str] = []
+
+            assert proc.stdout is not None
+            for raw_line in proc.stdout:
+                line = raw_line.strip()
+                if not line:
+                    continue
+                last_lines.append(line)
+                if len(last_lines) > 12:
+                    last_lines.pop(0)
+
+                with JOBS_LOCK:
+                    job = JOBS.get(job_id)
+                    if not job or job["status"] == "cancelled":
+                        break
+
+                    if "[download] Destination:" in line:
+                        stream_idx += 1
                         if format_type == "mp4":
-                            if stream_idx <= 1:
-                                job["status"] = "video"
-                                job["progress"] = max(job["progress"], int(pct * 0.65))
-                            else:
-                                job["status"] = "audio"
-                                job["progress"] = max(job["progress"], 65 + int(pct * 0.25))
+                            job["status"] = "video" if stream_idx == 1 else "audio"
                         else:
                             job["status"] = "audio"
-                            job["progress"] = max(job["progress"], int(pct * 0.85))
+                    elif "[Merger]" in line or "[ExtractAudio]" in line or "Merging formats" in line:
+                        job["status"] = "merge"
+                        job["progress"] = max(job["progress"], 92)
+                    else:
+                        m = re.search(r"\[download\]\s+(\d+(?:\.\d+)?)%", line)
+                        if m:
+                            pct = float(m.group(1))
+                            if format_type == "mp4":
+                                if stream_idx <= 1:
+                                    job["status"] = "video"
+                                    job["progress"] = max(job["progress"], int(pct * 0.65))
+                                else:
+                                    job["status"] = "audio"
+                                    job["progress"] = max(job["progress"], 65 + int(pct * 0.25))
+                            else:
+                                job["status"] = "audio"
+                                job["progress"] = max(job["progress"], int(pct * 0.85))
 
-        rc = proc.wait()
-        with JOBS_LOCK:
-            job = JOBS.get(job_id)
-            if not job or job["status"] == "cancelled":
-                shutil.rmtree(job_dir, ignore_errors=True)
-                return
+            rc = proc.wait()
+            with JOBS_LOCK:
+                job = JOBS.get(job_id)
+                if not job or job["status"] == "cancelled":
+                    shutil.rmtree(job_dir, ignore_errors=True)
+                    return
 
             if rc != 0:
-                job["status"] = "error"
-                job["error"] = " | ".join(last_lines[-3:]) or "Processing failed"
+                err_text = " | ".join(last_lines[-3:]) or "Processing failed"
+                if (
+                    cookie_path is not None
+                    and is_cookie_rejection_error(err_text)
+                    and attempt_idx < len(candidates) - 1
+                ):
+                    mark_cookie_rejected(cookie_path)
+                    continue
+                if cookie_path is not None and is_cookie_rejection_error(err_text):
+                    mark_cookie_rejected(cookie_path)
+                with JOBS_LOCK:
+                    if job_id in JOBS:
+                        JOBS[job_id]["status"] = "error"
+                        JOBS[job_id]["error"] = err_text
                 shutil.rmtree(job_dir, ignore_errors=True)
                 return
 
             files = [p for p in job_dir.iterdir() if p.is_file()]
             if not files:
-                job["status"] = "error"
-                job["error"] = "Output file was not created"
+                with JOBS_LOCK:
+                    if job_id in JOBS:
+                        JOBS[job_id]["status"] = "error"
+                        JOBS[job_id]["error"] = "Output file was not created"
                 shutil.rmtree(job_dir, ignore_errors=True)
                 return
 
             target = files[0]
-            job["file_path"] = str(target)
-            job["filename"] = f"{sanitize_filename(target.stem)}{target.suffix}"
-            job["status"] = "done"
-            job["progress"] = 100
+            with JOBS_LOCK:
+                if job_id in JOBS:
+                    JOBS[job_id]["file_path"] = str(target)
+                    JOBS[job_id]["filename"] = f"{sanitize_filename(target.stem)}{target.suffix}"
+                    JOBS[job_id]["status"] = "done"
+                    JOBS[job_id]["progress"] = 100
+            return
     except Exception as exc:
         with JOBS_LOCK:
             if job_id in JOBS:

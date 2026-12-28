@@ -423,6 +423,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [deviceReady, setDeviceReady] = useState(false)
+  const [fallbackAllowed, setFallbackAllowed] = useState(false)
   const [storyFullscreen, setStoryFullscreen] = useState(false)
   const [inquiryOpen, setInquiryOpen] = useState(false)
   const skipHello = (() => {
@@ -698,6 +699,12 @@ export default function App() {
   }, [isMobile])
 
   useEffect(() => {
+    if (isMobile || deviceReady) return
+    const timer = window.setTimeout(() => setFallbackAllowed(true), 3000)
+    return () => window.clearTimeout(timer)
+  }, [isMobile, deviceReady])
+
+  useEffect(() => {
     if (!helloComplete) return
     setLoaderLeaving(true)
     const timer = window.setTimeout(() => setLoaderVisible(false), 220)
@@ -865,11 +872,10 @@ export default function App() {
   const visitorDate = dateParts()
   const davidDate = dateParts('Africa/Lagos')
   return <main className={`portfolio ${dark ? 'portfolio-dark' : ''}`}>
-    {helloComplete && <>
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="iDavid home"><img src="/id-logo.svg" alt="" /><span>iDavid</span></a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#work">My Works</a>
+          <a href="#built">My Works</a>
           <a href="#skills">My Expertise</a>
           <a href="/cv/Alatise_David_Professional_CV.pdf" target="_blank" rel="noreferrer">My Resume</a>
           <div
@@ -965,7 +971,7 @@ export default function App() {
             </button>
             {mobileMenuOpen && (
               <div className="mobile-nav-drawer" role="menu" aria-label="Mobile navigation">
-                <a role="menuitem" href="#work" onClick={() => setMobileMenuOpen(false)}>My Works <span>↓</span></a>
+                <a role="menuitem" href="#built" onClick={() => setMobileMenuOpen(false)}>My Works <span>↓</span></a>
                 <a role="menuitem" href="#skills" onClick={() => setMobileMenuOpen(false)}>My Expertise <span>↓</span></a>
                 <a role="menuitem" href="/cv/Alatise_David_Professional_CV.pdf" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)}>My Resume <span>↗</span></a>
                 <div className="mobile-nav-divider" />
@@ -991,7 +997,7 @@ export default function App() {
                 {storyScreenRef.current && (
                   <PhoneFallbackDevice
                     liveScreen={storyScreenRef.current}
-                    visible={!deviceReady}
+                    visible={!deviceReady && fallbackAllowed}
                   />
                 )}
                 <Suspense fallback={<div className="duo-device" aria-hidden="true" />}>
@@ -1243,7 +1249,6 @@ export default function App() {
           </>}
         </section>
       </div>}
-    </>}
     {loaderVisible && <HelloLoader leaving={loaderLeaving} onCycle={handleHelloComplete} />}
   </main>
 }

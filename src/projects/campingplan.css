@@ -996,3 +996,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 640px) {
+  .cp-top-left {
+    top: 12px;
+    left: 12px;
+  }
+
+  .cp-brand-pill {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+
+  .cp-top-right {
+    top: 56px;
+    left: 12px;
+    right: 12px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .cp-map-root.has-sidebar .cp-top-right {
+    right: 12px;
+  }
+
+  .cp-search-pill {
+    width: min(100%, 280px);
+    flex: 1 1 180px;
+  }
+
+  .cp-search-pill input {
+    font-size: 16px;
+  }
+
+  .cp-pill-bar {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
