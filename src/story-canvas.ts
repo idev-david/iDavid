@@ -971,7 +971,7 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
           else if (hitDock.id === 'mail') window.location.href = 'mailto:hello@idavid.dev'
           else if (hitDock.id === 'work') {
             if (fullscreen) onToggleFullscreen?.()
-            document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' })
+            document.getElementById('built')?.scrollIntoView({ behavior: 'smooth' })
           }
           return true
         }

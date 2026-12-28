@@ -1025,7 +1025,7 @@ export default function App() {
                       return true
                     }
                     if (icon === 'pages-home' || icon === 'pages-work') {
-                      const target = icon === 'pages-home' ? 'top' : 'work'
+                      const target = icon === 'pages-home' ? 'top' : 'built'
                       document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                       return true
                     }

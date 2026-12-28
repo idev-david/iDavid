@@ -478,7 +478,7 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
           <button
             type="button"
             className="mobile-dock-item"
-            onClick={() => document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' })}
+            onClick={() => document.getElementById('built')?.scrollIntoView({ behavior: 'smooth' })}
           >
             <span className="mobile-dock-icon is-work" aria-hidden="true">
               <svg viewBox="0 0 40 40">
@@ -491,7 +491,7 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
           </button>
       </div>
 
-      <ScrollCue sectionId="top" targetId="skills" label="Scroll down to expertise" />
+      <ScrollCue sectionId="top" targetId="built" label="Scroll down to projects I have built" />
     </div>
   )
 }
