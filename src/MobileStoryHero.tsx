@@ -436,14 +436,8 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
                           setCurrentTime(w.start)
                           userScrolledRef.current = false
                           setShowNow(false)
-                          if (!playing && audioRef.current) {
-                            if (audioRef.current.readyState < 3) setLoading(true)
-                            void audioRef.current.play()
-                              .then(() => {
-                                setPlaying(true)
-                                if ((audioRef.current?.readyState ?? 0) >= 3) setLoading(false)
-                              })
-                              .catch(() => setLoading(false))
+                          if (!playing) {
+                            startOrBufferPlay()
                           }
                         }}
                       >
@@ -456,19 +450,7 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
             })}
           </div>
 
-          {isIdle && playPillScale > 0.04 && (
-            <button
-              type="button"
-              className="mobile-story-pill"
-              style={{ opacity: playPillScale, transform: `translateX(-50%) scale(${playPillScale})` }}
-              onClick={startFromBeginning}
-            >
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5V3.5Z" fill="currentColor" stroke="none" /></svg>
-              Play
-            </button>
-          )}
-
-          {!isIdle && showNow && (
+          {!isIdle && showNow ? (
             <button
               type="button"
               className="mobile-story-pill"
@@ -486,6 +468,28 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
                 )}
               </svg>
               Now
+            </button>
+          ) : (!isIdle || playPillScale > 0.04) && (
+            <button
+              type="button"
+              className="mobile-story-pill"
+              style={isIdle ? { opacity: playPillScale, transform: `translateX(-50%) scale(${playPillScale})` } : undefined}
+              onClick={togglePlay}
+            >
+              {playing || loading ? (
+                <>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="4" y="3.5" width="2.8" height="9" rx="0.8" fill="currentColor" stroke="none" />
+                    <rect x="9.2" y="3.5" width="2.8" height="9" rx="0.8" fill="currentColor" stroke="none" />
+                  </svg>
+                  Pause
+                </>
+              ) : (
+                <>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5V3.5Z" fill="currentColor" stroke="none" /></svg>
+                  Play
+                </>
+              )}
             </button>
           )}
 

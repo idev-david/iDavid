@@ -623,62 +623,66 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     // ---------------- LEFT PANE: AUDIO CONTROLLER ----------------
     const leftX = 128
 
-    // Minimalist dual digital clock (Yours vs Mine) with live seconds
+    // Minimalist dual digital clock (Yours vs Mine) with live seconds, centered in left pane
     const clockNow = Date.now()
     const yoursClock = formatDigitalClock(clockNow)
     const mineClock = formatDigitalClock(clockNow, 'Africa/Lagos')
-    const clockCardW = 768
-    const clockColW = 368
+    const paneCenterX = 512
     const clockTopY = 148
 
     const drawClockCol = (
-      colX: number,
+      centerX: number,
       label: string,
       data: { clock: string; period: string; zone: string },
     ) => {
+      ctx.textAlign = 'center'
       ctx.fillStyle = muted
-      ctx.font = `600 20px ${SANS}`
-      ctx.fillText(label, colX, clockTopY + 24)
+      ctx.font = `600 17px ${SANS}`
+      ctx.fillText(label, centerX, clockTopY + 18)
 
-      ctx.fillStyle = ink
-      ctx.font = `650 56px ui-monospace, SFMono-Regular, Menlo, monospace`
-      ctx.fillText(data.clock, colX, clockTopY + 90)
+      ctx.font = `650 44px ui-monospace, SFMono-Regular, Menlo, monospace`
       const cw = ctx.measureText(data.clock).width
+      ctx.font = `600 18px ${SANS}`
+      const pw = data.period ? ctx.measureText(data.period).width + 8 : 0
+      const startX = centerX - (cw + pw) / 2
+
+      ctx.textAlign = 'left'
+      ctx.fillStyle = ink
+      ctx.font = `650 44px ui-monospace, SFMono-Regular, Menlo, monospace`
+      ctx.fillText(data.clock, startX, clockTopY + 70)
 
       if (data.period) {
         ctx.fillStyle = muted
-        ctx.font = `600 22px ${SANS}`
-        ctx.fillText(data.period, colX + cw + 10, clockTopY + 90)
+        ctx.font = `600 18px ${SANS}`
+        ctx.fillText(data.period, startX + cw + 8, clockTopY + 70)
       }
     }
 
-    drawClockCol(leftX, `YOURS${yoursClock.zone ? ` · ${yoursClock.zone}` : ''}`, yoursClock)
+    drawClockCol(paneCenterX - 160, `YOURS${yoursClock.zone ? ` · ${yoursClock.zone}` : ''}`, yoursClock)
 
     // Subtle vertical divider
     ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(29,29,31,0.12)'
     ctx.lineWidth = 1.5
     ctx.beginPath()
-    ctx.moveTo(leftX + clockColW + 12, clockTopY + 8)
-    ctx.lineTo(leftX + clockColW + 12, clockTopY + 100)
+    ctx.moveTo(paneCenterX, clockTopY + 6)
+    ctx.lineTo(paneCenterX, clockTopY + 78)
     ctx.stroke()
 
-    drawClockCol(leftX + clockColW + 44, `MINE · ${mineClock.zone || 'WAT'}`, mineClock)
+    drawClockCol(paneCenterX + 160, `MINE · ${mineClock.zone || 'WAT'}`, mineClock)
 
-    // Bottom availability note
+    // Centered availability note
+    ctx.textAlign = 'center'
     ctx.fillStyle = muted
-    ctx.font = `450 22px ${SANS}`
-    ctx.fillText(
-      'Time is not a limit for me — I can work anytime of the day using any time zone.',
-      leftX,
-      clockTopY + 150,
-    )
+    ctx.font = `450 20px ${SANS}`
+    ctx.fillText('Time is not a limit for me.', paneCenterX, clockTopY + 114)
+    ctx.textAlign = 'left'
 
     // Subtle horizontal rule separating clock block from title
     ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(29,29,31,0.08)'
     ctx.lineWidth = 1.5
     ctx.beginPath()
-    ctx.moveTo(leftX, clockTopY + 188)
-    ctx.lineTo(leftX + clockCardW, clockTopY + 188)
+    ctx.moveTo(paneCenterX - 280, clockTopY + 146)
+    ctx.lineTo(paneCenterX + 280, clockTopY + 146)
     ctx.stroke()
 
     // Title
