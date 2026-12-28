@@ -16,6 +16,7 @@ const MOBILE_WAVEFORM = [
 
 export function MobileStoryHero({ dark }: { dark: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null)
+  const rebufferingRef = useRef(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const paraRefs = useRef<(HTMLParagraphElement | null)[]>([])
   const scrubbingRef = useRef(false)
@@ -74,16 +75,85 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
     if (audioRef.current) audioRef.current.playbackRate = playbackRate
   }, [playbackRate])
 
+  const getBufferedAhead = useCallback((audio: HTMLAudioElement) => {
+    const t = audio.currentTime || 0
+    for (let i = 0; i < audio.buffered.length; i++) {
+      const start = audio.buffered.start(i)
+      const end = audio.buffered.end(i)
+      if (t >= start - 0.05 && t <= end + 0.05) {
+        return Math.max(0, end - t)
+      }
+    }
+    return 0
+  }, [])
+
+  const hasEnoughLeadBuffer = useCallback((audio: HTMLAudioElement, minSec = 1.5) => {
+    if (audio.readyState >= 4) return true
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : TOTAL_DURATION
+    const remaining = Math.max(0, dur - (audio.currentTime || 0))
+    const required = Math.min(minSec, Math.max(0.25, remaining))
+    return audio.readyState >= 3 && getBufferedAhead(audio) >= required
+  }, [getBufferedAhead])
+
+  const tryResumeFromRebuffer = useCallback(() => {
+    const audio = audioRef.current
+    if (!audio || !rebufferingRef.current) return
+    if (!hasEnoughLeadBuffer(audio, 1.5)) return
+    rebufferingRef.current = false
+    void audio.play()
+      .then(() => {
+        setPlaying(true)
+        setLoading(false)
+      })
+      .catch(() => {
+        setPlaying(false)
+        setLoading(false)
+      })
+  }, [hasEnoughLeadBuffer])
+
+  const startOrBufferPlay = useCallback(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (hasEnoughLeadBuffer(audio, 1.5)) {
+      rebufferingRef.current = false
+      setLoading(false)
+      void audio.play()
+        .then(() => {
+          setPlaying(true)
+          setLoading(false)
+        })
+        .catch(() => {
+          setPlaying(false)
+          setLoading(false)
+        })
+      return
+    }
+    rebufferingRef.current = true
+    setLoading(true)
+    if (!audio.paused) audio.pause()
+    audio.load()
+  }, [hasEnoughLeadBuffer])
+
   useEffect(() => {
     if (!playing) return
     let rafId = 0
     const sync = () => {
-      if (audioRef.current) setCurrentTime(audioRef.current.currentTime)
+      const audio = audioRef.current
+      if (audio) {
+        if (!hasEnoughLeadBuffer(audio, 0.15)) {
+          rebufferingRef.current = true
+          setLoading(true)
+          setPlaying(false)
+          audio.pause()
+          return
+        }
+        setCurrentTime(audio.currentTime)
+      }
       rafId = window.requestAnimationFrame(sync)
     }
     rafId = window.requestAnimationFrame(sync)
     return () => window.cancelAnimationFrame(rafId)
-  }, [playing])
+  }, [playing, hasEnoughLeadBuffer])
 
   const scrollToParagraph = useCallback((idx: number, smooth = true) => {
     const scroller = scrollRef.current
@@ -108,44 +178,27 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
     userScrolledRef.current = false
     setShowNow(false)
     scrollToParagraph(0, true)
-    if (audio.readyState < 3) setLoading(true)
-    void audio.play()
-      .then(() => {
-        setPlaying(true)
-        if (audio.readyState >= 3) setLoading(false)
-      })
-      .catch(() => {
-        setPlaying(false)
-        setLoading(false)
-      })
-  }, [scrollToParagraph])
+    startOrBufferPlay()
+  }, [scrollToParagraph, startOrBufferPlay])
 
   const togglePlay = useCallback(() => {
     const audio = audioRef.current
     if (!audio) return
-    if (audio.paused) {
+    if (audio.paused && !rebufferingRef.current) {
       if (audio.ended || audio.currentTime >= (audio.duration || TOTAL_DURATION) - 0.2 || audio.currentTime === 0) {
         startFromBeginning()
         return
       }
       userScrolledRef.current = false
       setShowNow(false)
-      if (audio.readyState < 3) setLoading(true)
-      void audio.play()
-        .then(() => {
-          setPlaying(true)
-          if (audio.readyState >= 3) setLoading(false)
-        })
-        .catch(() => {
-          setPlaying(false)
-          setLoading(false)
-        })
+      startOrBufferPlay()
     } else {
+      rebufferingRef.current = false
       audio.pause()
       setPlaying(false)
       setLoading(false)
     }
-  }, [startFromBeginning])
+  }, [startFromBeginning, startOrBufferPlay])
 
   const seekByClientX = useCallback((clientX: number, el: HTMLDivElement) => {
     const rect = el.getBoundingClientRect()
@@ -165,37 +218,71 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
       <audio
         ref={audioRef}
         src={AUDIO_SRC}
-        preload="metadata"
+        preload="auto"
         onLoadedMetadata={e => {
           if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
             setDuration(e.currentTarget.duration)
           }
         }}
         onPlay={() => {
+          const audio = audioRef.current
+          if (!audio || !hasEnoughLeadBuffer(audio, 0.35)) {
+            rebufferingRef.current = true
+            setLoading(true)
+            setPlaying(false)
+            audio?.pause()
+            return
+          }
           setPlaying(true)
-          if ((audioRef.current?.readyState ?? 0) < 3) setLoading(true)
+          setLoading(false)
         }}
         onPlaying={() => {
+          rebufferingRef.current = false
           setPlaying(true)
           setLoading(false)
         }}
         onWaiting={() => {
-          if (!audioRef.current?.paused) setLoading(true)
+          if (!audioRef.current?.paused || rebufferingRef.current) {
+            rebufferingRef.current = true
+            setLoading(true)
+            setPlaying(false)
+            audioRef.current?.pause()
+          }
         }}
         onStalled={() => {
-          if (!audioRef.current?.paused) setLoading(true)
+          const audio = audioRef.current
+          if (audio && (!audio.paused || rebufferingRef.current) && !hasEnoughLeadBuffer(audio, 0.35)) {
+            rebufferingRef.current = true
+            setLoading(true)
+            setPlaying(false)
+            audio.pause()
+          }
         }}
-        onCanPlay={() => setLoading(false)}
+        onProgress={tryResumeFromRebuffer}
+        onCanPlay={() => {
+          tryResumeFromRebuffer()
+          const audio = audioRef.current
+          if (audio && !rebufferingRef.current && hasEnoughLeadBuffer(audio, 0.5)) {
+            setLoading(false)
+          }
+        }}
+        onCanPlayThrough={tryResumeFromRebuffer}
+        onSeeked={() => {
+          if (audioRef.current) setCurrentTime(audioRef.current.currentTime)
+          if (rebufferingRef.current) tryResumeFromRebuffer()
+        }}
         onPause={() => {
           setPlaying(false)
-          setLoading(false)
+          if (!rebufferingRef.current) setLoading(false)
         }}
         onEnded={() => {
+          rebufferingRef.current = false
           setPlaying(false)
           setLoading(false)
           setShowNow(false)
         }}
         onError={() => {
+          rebufferingRef.current = false
           setPlaying(false)
           setLoading(false)
         }}
@@ -325,11 +412,12 @@ export function MobileStoryHero({ dark }: { dark: boolean }) {
                   className={`mobile-story-para ${stateCls}`}
                 >
                   {para.words.map((w, wIdx) => {
-                    const isCurrent = isActive && playing && currentTime >= w.start && currentTime < w.end
+                    const isHighlighterActive = playing && !loading
+                    const isCurrent = isActive && isHighlighterActive && currentTime >= w.start && currentTime < w.end
                     const fillPct = isCurrent
                       ? Math.round(Math.max(0, Math.min(1, (currentTime - w.start) / Math.max(0.06, w.end - w.start))) * 100)
                       : 0
-                    const cls = !playing
+                    const cls = !isHighlighterActive
                       ? 'mobile-word is-solid'
                       : isActive
                         ? isCurrent

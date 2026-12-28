@@ -150,10 +150,12 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
   // Reading starts on "I’m a software engineer..." (index MAIN_START_INDEX) before audio plays
   const LYRICS_READING_TOP_Y = 210
 
+  const MIN_LEAD_BUFFER_SEC = 1.5
   let dark = false
   let fullscreen = false
   let playing = false
   let loading = false
+  let rebuffering = false
   let spinnerAngle = 0
   let speedIndex = 0
   let currentTime = 0
@@ -175,6 +177,68 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
   let lastTickAt = -Infinity
   let lastActiveIdx = MAIN_START_INDEX
 
+  function getBufferedAhead(): number {
+    const t = audio.currentTime || 0
+    for (let i = 0; i < audio.buffered.length; i++) {
+      const start = audio.buffered.start(i)
+      const end = audio.buffered.end(i)
+      if (t >= start - 0.05 && t <= end + 0.05) {
+        return Math.max(0, end - t)
+      }
+    }
+    return 0
+  }
+
+  function hasEnoughLeadBuffer(minSec = MIN_LEAD_BUFFER_SEC): boolean {
+    if (audio.readyState >= 4) return true
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : TOTAL_DURATION
+    const remaining = Math.max(0, dur - (audio.currentTime || 0))
+    const required = Math.min(minSec, Math.max(0.25, remaining))
+    return audio.readyState >= 3 && getBufferedAhead() >= required
+  }
+
+  function tryResumeFromRebuffer() {
+    if (!rebuffering) return
+    if (!hasEnoughLeadBuffer(MIN_LEAD_BUFFER_SEC)) return
+    rebuffering = false
+    void audio.play()
+      .then(() => {
+        playing = true
+        loading = false
+        dirty = true
+      })
+      .catch(() => {
+        playing = false
+        loading = false
+        dirty = true
+      })
+  }
+
+  function startOrBufferPlay() {
+    if (hasEnoughLeadBuffer(MIN_LEAD_BUFFER_SEC)) {
+      rebuffering = false
+      loading = false
+      void audio.play()
+        .then(() => {
+          playing = true
+          loading = false
+          dirty = true
+        })
+        .catch(() => {
+          playing = false
+          loading = false
+          dirty = true
+        })
+      return
+    }
+    loading = true
+    rebuffering = true
+    if (!audio.paused) audio.pause()
+    // Nudge browser to fetch from current position
+    audio.load()
+    dirty = true
+  }
+
   audio.addEventListener('loadedmetadata', () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
       duration = audio.duration
@@ -182,42 +246,58 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     }
   })
   audio.addEventListener('play', () => {
+    if (!hasEnoughLeadBuffer(0.35)) {
+      loading = true
+      rebuffering = true
+      audio.pause()
+      dirty = true
+      return
+    }
     playing = true
-    if (audio.readyState < 3) loading = true
+    loading = false
     userScrolled = false
     dirty = true
   })
   audio.addEventListener('playing', () => {
     playing = true
     loading = false
+    rebuffering = false
     dirty = true
   })
   audio.addEventListener('waiting', () => {
-    if (!audio.paused) {
+    if (!audio.paused || rebuffering) {
       loading = true
+      rebuffering = true
+      if (!audio.paused) audio.pause()
       dirty = true
     }
   })
   audio.addEventListener('stalled', () => {
-    if (!audio.paused) {
+    if ((!audio.paused || rebuffering) && !hasEnoughLeadBuffer(0.35)) {
       loading = true
+      rebuffering = true
+      if (!audio.paused) audio.pause()
       dirty = true
     }
   })
+  audio.addEventListener('progress', tryResumeFromRebuffer)
   audio.addEventListener('canplay', () => {
-    if (loading) {
+    tryResumeFromRebuffer()
+    if (loading && !rebuffering && hasEnoughLeadBuffer(0.5)) {
       loading = false
       dirty = true
     }
   })
+  audio.addEventListener('canplaythrough', tryResumeFromRebuffer)
   audio.addEventListener('pause', () => {
     playing = false
-    loading = false
+    if (!rebuffering) loading = false
     dirty = true
   })
   audio.addEventListener('error', () => {
     playing = false
     loading = false
+    rebuffering = false
     dirty = true
   })
   audio.addEventListener('seeked', () => {
@@ -225,10 +305,13 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     const idx = getActiveIndex(currentTime)
     lastActiveIdx = idx
     if (!userScrolled) focusTime(currentTime)
+    if (rebuffering) tryResumeFromRebuffer()
     dirty = true
   })
   audio.addEventListener('ended', () => {
     playing = false
+    loading = false
+    rebuffering = false
     userScrolled = false
     dirty = true
   })
@@ -303,7 +386,8 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     ctx.fillRect(W / 2 - 2, 140, 4, H - 280)
 
     // ---------------- RIGHT PANE: HIGH-END LYRICS CAPTIONS ----------------
-    const isIdle = !playing && currentTime === 0
+    const isIdle = !playing && !rebuffering && currentTime === 0
+    const isHighlighterActive = playing && !loading && !rebuffering && audio.readyState >= 3
     const activeIdx = isIdle ? MAIN_START_INDEX : getActiveIndex(currentTime)
 
     ctx.save()
@@ -323,15 +407,15 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
 
       const dist = Math.abs(i - activeIdx)
       const isActive = i === activeIdx
-      // - When paused or idle (!playing): all text stays full ink for effortless reading.
-      // - When playing: past paragraphs & spoken words remain full ink, while upcoming text is dimmed.
-      const baseAlpha = !playing ? 1 : i <= activeIdx ? 1 : dist === 1 ? 0.34 : 0.18
+      // - When paused, buffering, or idle (!isHighlighterActive): all text stays full ink without advancing highlight.
+      // - When actively playing with buffered audio: past paragraphs & spoken words remain full ink, upcoming text is dimmed.
+      const baseAlpha = !isHighlighterActive ? 1 : i <= activeIdx ? 1 : dist === 1 ? 0.34 : 0.18
 
       for (const w of p.words) {
         const wy = w.y - scrollY
         if (wy < -60 || wy > H + 60) continue
 
-        if (isActive && playing) {
+        if (isActive && isHighlighterActive) {
           if (currentTime >= w.start && currentTime < w.end) {
             ctx.font = `620 42px ${SANS}`
             const wordW = Math.max(12, ctx.measureText(w.text).width)
@@ -806,7 +890,7 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
       const dt = Math.min(0.05, Math.max(0.001, (now - lastRaf) / 1000))
       lastRaf = now
 
-      const isPlayingNow = !audio.paused && !audio.ended
+      const isPlayingNow = !audio.paused && !audio.ended && !rebuffering
       if (isPlayingNow !== playing) {
         playing = isPlayingNow
         dirty = true
@@ -817,18 +901,25 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
         dirty = true
       }
 
-      if (playing) {
-        currentTime = audio.currentTime
-        if (Math.abs(currentTime - lastDrawTime) > 0.015) {
+      if (playing && !loading && !rebuffering) {
+        if (!hasEnoughLeadBuffer(0.15)) {
+          loading = true
+          rebuffering = true
+          audio.pause()
           dirty = true
-        }
-        const activeIdx = getActiveIndex(currentTime)
-        if (activeIdx !== lastActiveIdx) {
-          lastActiveIdx = activeIdx
-          dirty = true
-        }
-        if (!userScrolled) {
-          focusTime(currentTime)
+        } else {
+          currentTime = audio.currentTime
+          if (Math.abs(currentTime - lastDrawTime) > 0.015) {
+            dirty = true
+          }
+          const activeIdx = getActiveIndex(currentTime)
+          if (activeIdx !== lastActiveIdx) {
+            lastActiveIdx = activeIdx
+            dirty = true
+          }
+          if (!userScrolled) {
+            focusTime(currentTime)
+          }
         }
       }
 
@@ -912,7 +1003,7 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     handleTap(x, y) {
       // Play / pause
       if (Math.hypot(x - HIT.playCx, y - HIT.playCy) <= HIT.playR) {
-        if (audio.paused) {
+        if (audio.paused && !rebuffering) {
           if (audio.ended || audio.currentTime >= (audio.duration || TOTAL_DURATION) - 0.2) {
             audio.currentTime = 0
             currentTime = 0
@@ -922,9 +1013,9 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
           lastActiveIdx = targetIdx
           // Smoothly glide up to "Good day, and thanks for tuning in." centered in the right pane
           targetScrollY = Math.max(minScrollY, Math.min(maxScrollY, (layout[targetIdx]?.centerY ?? 0) - LYRICS_FOCUS_Y))
-          if (audio.readyState < 3) loading = true
-          void audio.play().then(() => { playing = true; if (audio.readyState >= 3) loading = false; dirty = true }).catch(() => { playing = false; loading = false; dirty = true })
+          startOrBufferPlay()
         } else {
+          rebuffering = false
           audio.pause()
           playing = false
           loading = false
