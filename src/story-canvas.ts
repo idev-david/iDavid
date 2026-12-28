@@ -177,6 +177,7 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
   let lastTickAt = -Infinity
   let lastActiveIdx = MAIN_START_INDEX
   let lastClockSec = Math.floor(Date.now() / 1000)
+  let lastShimmerAt = -Infinity
 
   function formatDigitalClock(nowMs: number, timeZone?: string) {
     const opts: Intl.DateTimeFormatOptions = {
@@ -627,6 +628,7 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
     const clockNow = Date.now()
     const yoursClock = formatDigitalClock(clockNow)
     const mineClock = formatDigitalClock(clockNow, 'Africa/Lagos')
+    const sameTimeZone = yoursClock.clock === mineClock.clock && yoursClock.period === mineClock.period
     const paneCenterX = 512
     const clockTopY = 148
 
@@ -658,31 +660,64 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
       }
     }
 
-    drawClockCol(paneCenterX - 160, `YOURS${yoursClock.zone ? ` · ${yoursClock.zone}` : ''}`, yoursClock)
+    const drawTimezoneLimitLine = (lineY: number) => {
+      const text = 'Timezone is not a limit for me.'
+      ctx.textAlign = 'center'
+      ctx.font = `600 20px ${SANS}`
+      const textW = ctx.measureText(text).width
+      const sweepSpan = textW * 2.2
+      const phase = ((performance.now() / 3600) % 1 + 1) % 1
+      const gradStart = paneCenterX - textW * 1.1 + phase * sweepSpan - textW * 0.6
+      const grad = ctx.createLinearGradient(gradStart, 0, gradStart + textW * 1.2, 0)
+      if (dark) {
+        grad.addColorStop(0, '#a1a1aa')
+        grad.addColorStop(0.28, '#60a5fa')
+        grad.addColorStop(0.5, '#34d399')
+        grad.addColorStop(0.72, '#a78bfa')
+        grad.addColorStop(1, '#a1a1aa')
+      } else {
+        grad.addColorStop(0, '#4b5563')
+        grad.addColorStop(0.28, '#0a84ff')
+        grad.addColorStop(0.5, '#1c7c6c')
+        grad.addColorStop(0.72, '#6366f1')
+        grad.addColorStop(1, '#4b5563')
+      }
+      ctx.fillStyle = grad
+      ctx.fillText(text, paneCenterX, lineY)
+      ctx.textAlign = 'left'
+    }
 
-    // Subtle vertical divider
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(29,29,31,0.12)'
-    ctx.lineWidth = 1.5
-    ctx.beginPath()
-    ctx.moveTo(paneCenterX, clockTopY + 6)
-    ctx.lineTo(paneCenterX, clockTopY + 78)
-    ctx.stroke()
+    if (sameTimeZone) {
+      drawClockCol(paneCenterX, `SAME TIME ZONE · ${mineClock.zone || 'WAT'}`, mineClock)
+      ctx.textAlign = 'center'
+      ctx.fillStyle = muted
+      ctx.font = `450 18px ${SANS}`
+      ctx.fillText('You and I share the same time zone.', paneCenterX, clockTopY + 112)
+      drawTimezoneLimitLine(clockTopY + 142)
+    } else {
+      drawClockCol(paneCenterX - 160, `YOURS${yoursClock.zone ? ` · ${yoursClock.zone}` : ''}`, yoursClock)
 
-    drawClockCol(paneCenterX + 160, `MINE · ${mineClock.zone || 'WAT'}`, mineClock)
+      // Subtle vertical divider
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(29,29,31,0.12)'
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.moveTo(paneCenterX, clockTopY + 6)
+      ctx.lineTo(paneCenterX, clockTopY + 78)
+      ctx.stroke()
 
-    // Centered availability note
-    ctx.textAlign = 'center'
-    ctx.fillStyle = muted
-    ctx.font = `450 20px ${SANS}`
-    ctx.fillText('Time is not a limit for me.', paneCenterX, clockTopY + 114)
-    ctx.textAlign = 'left'
+      drawClockCol(paneCenterX + 160, `MINE · ${mineClock.zone || 'WAT'}`, mineClock)
+
+      // Centered animated gradient availability note
+      drawTimezoneLimitLine(clockTopY + 116)
+    }
 
     // Subtle horizontal rule separating clock block from title
+    const ruleY = sameTimeZone ? clockTopY + 172 : clockTopY + 146
     ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(29,29,31,0.08)'
     ctx.lineWidth = 1.5
     ctx.beginPath()
-    ctx.moveTo(paneCenterX - 280, clockTopY + 146)
-    ctx.lineTo(paneCenterX + 280, clockTopY + 146)
+    ctx.moveTo(paneCenterX - 280, ruleY)
+    ctx.lineTo(paneCenterX + 280, ruleY)
     ctx.stroke()
 
     // Title
@@ -979,6 +1014,11 @@ export function createStoryLiveScreen(onContact?: () => void, onToggleFullscreen
       const nowSec = Math.floor(Date.now() / 1000)
       if (nowSec !== lastClockSec) {
         lastClockSec = nowSec
+        dirty = true
+      }
+
+      if (now - lastShimmerAt >= 33) {
+        lastShimmerAt = now
         dirty = true
       }
 
