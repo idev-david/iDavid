@@ -15,6 +15,7 @@ const GooeyTextApp = lazy(() => import('./projects/GooeyTextApp'))
 const EventsGuideApp = lazy(() => import('./projects/EventsGuideApp'))
 const VideoConverterApp = lazy(() => import('./projects/VideoConverterApp'))
 const YoutubeDownloaderApp = lazy(() => import('./projects/YoutubeDownloaderApp'))
+const DoodleQrApp = lazy(() => import('./projects/DoodleQrApp'))
 
 const pathname = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : ''
 const isSoundwave = pathname === '/soundwave'
@@ -29,6 +30,7 @@ const isGooeyText = pathname === '/gooey-text'
 const isEventsGuide = pathname === '/eventguide'
 const isVideoConverter = pathname === '/videoconverter'
 const isYoutubeDownloader = pathname === '/youtube'
+const isDoodleQr = pathname === '/doodleqr'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')
@@ -81,6 +83,10 @@ createRoot(root).render(
     ) : isYoutubeDownloader ? (
       <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#07070b' }} />}>
         <YoutubeDownloaderApp />
+      </Suspense>
+    ) : isDoodleQr ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#faf9fd' }} />}>
+        <DoodleQrApp />
       </Suspense>
     ) : (
       <App />

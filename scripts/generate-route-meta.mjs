@@ -115,6 +115,15 @@ const ROUTES = [
     image: '/work/landscape/youtube-downloader.jpg',
     themeColor: '#07070b',
   },
+  {
+    route: '/doodleqr',
+    title: 'DoodleQR — Make a Scannable Doodle QR Code | iDavid',
+    ogTitle: 'DoodleQR — Scannable Doodle QR Code Generator',
+    description:
+      'Turn any link and a short message or freehand drawing into a scan-verified doodle QR code in your browser.',
+    image: '/work/qr-studio.jpg',
+    themeColor: '#faf9fd',
+  },
 ]
 
 function escapeHtmlAttr(value) {
